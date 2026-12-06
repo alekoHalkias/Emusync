@@ -107,4 +107,5 @@ Docs
 - 2026-12-06 bplan: 7 steps written, backend_pattern=API-layer owner resolution via games.save_owner
 - 2026-12-06 fplan: 5 steps written, visual_pattern=input-group in GameConfig Advanced + EmulatorSwitchModal-style keep modal
 - 2026-12-06 merge: 3 conflicts resolved, 0 unresolved
-\n- 2026-12-06 tplan: test_file=src/tests/test_save_links.py, 11 test cases defined\n
+
+- 2026-12-06 tplan: test_file=src/tests/test_save_links.py, 11 test cases defined
