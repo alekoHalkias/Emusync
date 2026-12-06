@@ -39,7 +39,7 @@ PC games (no ROM; executable + per-device save file or folder) can be added from
   - Files: src/gui/renderer/src/components/GameConfig.tsx, src/gui/renderer/src/components/game-config/useGameEmulator.ts
   - Reuses: `showPicker` raw-input branch, `pickFile`
   - New: none
-- [ ] 8. `GameDeviceModal`: hide the copy-ROM-from-another-device path for PC games.
+- [x] 8. `GameDeviceModal`: hide the copy-ROM-from-another-device path for PC games.
   - Files: src/gui/renderer/src/components/game-list/GameDeviceModal.tsx
   - Reuses: `isPcConsole`
   - New: none

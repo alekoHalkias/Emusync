@@ -9,6 +9,7 @@ import {
 import { useDevices } from "../../DeviceContext";
 import type { DeviceModalTarget, TransferState } from "./types";
 import Modal from "../Modal";
+import { isPcConsole } from "../console-import/helpers";
 import { DotIcon, MonitorIcon } from "../icons";
 
 type Props = DeviceModalTarget & { onClose: () => void; embedded?: boolean };
@@ -67,6 +68,8 @@ export default function GameDeviceModal({ slug, name, gameConsole, gameIsLocal, 
   const [installed, setInstalled] = useState<Device[] | null>(null);
   const [missing, setMissing] = useState<Device[] | null>(null);
   const [transfers, setTransfers] = useState<Record<string, TransferState>>({});
+  // PC games (#759): the executable is useless without its install folder, so no ROM push/pull.
+  const pcGame = isPcConsole(gameConsole ?? "");
 
   useEffect(() => {
     window.emusync.server.localIp().then(setLocalIp).catch(() => {});
@@ -157,7 +160,7 @@ export default function GameDeviceModal({ slug, name, gameConsole, gameIsLocal, 
                 <ul style={{ listStyle: "none", padding: 0, margin: "0 0 12px" }}>
                   {installed.map(d => {
                     const ts = transfers[d.id];
-                    const canPull = !gameIsLocal && d.id !== currentDeviceId;
+                    const canPull = !pcGame && !gameIsLocal && d.id !== currentDeviceId;
                     return (
                       <li key={d.id} style={{ borderBottom: "2px solid var(--border)" }}>
                         <DeviceRow d={d} dim={false} displayIp={d.id === currentDeviceId ? localIp : undefined} />
@@ -186,7 +189,7 @@ export default function GameDeviceModal({ slug, name, gameConsole, gameIsLocal, 
                 <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
                   {missing.map(d => {
                     const ts = transfers[d.id];
-                    const canPush = gameIsLocal && d.id !== currentDeviceId;
+                    const canPush = !pcGame && gameIsLocal && d.id !== currentDeviceId;
                     return (
                       <li key={d.id} style={{ borderBottom: "2px solid var(--border)" }}>
                         <DeviceRow d={d} dim={true} displayIp={d.id === currentDeviceId ? localIp : undefined} />
