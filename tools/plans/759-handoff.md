@@ -64,12 +64,25 @@ Out of scope (follow-up): Recomp Launcher import, recomp runners + #756 save gro
 ### Unresolved Conflicts: none
 
 ## 6. Testing Plan
-### Test File: TBD
-### Test Cases: TBD
-### Edge Cases: TBD
-### Integration Points: TBD
-### Outline: TBD
-### Summary: TBD
+### Test File: src/tests/test_defs_api.py, src/tests/test_devices.py, src/tests/test_run_reconcile.py (extended)
+### Test Cases: pc seeded in console defs; pc device PUT creates no console row (GBA control); _launch_cwd units (exe, umu+.exe, emulator, blank).
+### Edge Cases: paths with spaces; offline launch uses cached gd.
+### Integration Points: 9 existing _launch_and_wait stubs gain cwd=None; folder save sync already covered (test_memcard_folder_sync.py).
+### Outline:
+Backend
+- 1. `pc` console def in consoles_data.py (folder_names ["pc"], no emulator).
+- 2. Device PUT skips console upsert for PC games.
+- 3. Launch from the executable's folder (`_launch_cwd`, online + offline), update 9 test stubs.
+Frontend
+- 4. `isPcConsole()` helper.
+- 5. PC hidden from Add console / Import library.
+- 6. "Add PC game" choice + PcGameModal (exe, %ROM% / umu-run, save file or folder).
+- 7. GameConfig PC mode (Executable, raw launch command, no network/move/states panels).
+- 8. GameDeviceModal hides ROM copy for PC.
+Tests
+- 9. Extend test_defs_api, test_devices, test_run_reconcile; manual renderer script.
+- 10. Docs: CLAUDE.md rule line, ARCHITECTURE.md.
+### Summary: Adds a ROM-less `pc` console: PC games store their executable as rom_path, launch from its folder, and sync a manually chosen save file or folder through the existing save pipeline, with no schema change.
 
 ## 7. Test Design
 ### Test Scope: TBD
@@ -113,3 +126,4 @@ Out of scope (follow-up): Recomp Launcher import, recomp runners + #756 save gro
 - 2026-12-06 bplan: 4 steps written, backend_pattern=data-only console def + device PUT guard, no schema
 - 2026-12-06 fplan: 7 steps written, visual_pattern=ImportWizard choice card + settings-form modal, GameConfig reuse
 - 2026-12-06 merge: 4 conflicts resolved, 0 unresolved
+- 2026-12-06 tplan: test_file=test_defs_api/test_devices/test_run_reconcile (extended), 4 test cases defined

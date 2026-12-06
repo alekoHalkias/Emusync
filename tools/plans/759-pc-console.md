@@ -22,6 +22,7 @@ PC games (no ROM; executable + per-device save file or folder) can be added from
   - Files: src/cli/run_offline.py, src/cli/run.py
   - Reuses: existing `_launch_and_wait`, cached `gd`
   - New: `_launch_cwd` (3 lines) - nothing sets a launch cwd today
+  - Affected tests: the 9 `_launch_and_wait` stubs in src/tests/test_run_reconcile.py and src/tests/test_switch_profile.py (`lambda argv, pid_file: 0`, `_fake_launch`) gain a `cwd=None` parameter in the same step, or they fail with TypeError.
 - [ ] 4. Renderer helper `isPcConsole(consoleKeyOrAbbr)` (case-insensitive `"pc"`).
   - Files: src/gui/renderer/src/components/console-import/helpers.ts
   - Reuses: sits beside `usesSharedSaveLayout`
@@ -42,14 +43,26 @@ PC games (no ROM; executable + per-device save file or folder) can be added from
   - Files: src/gui/renderer/src/components/game-list/GameDeviceModal.tsx
   - Reuses: `isPcConsole`
   - New: none
-- [ ] 9. Tests (new src/tests/test_pc_console.py, real SQLite, `client` fixture + `AUTH`):
-  - `pc` is seeded in console defs with `shared_memcard` false.
-  - Happy path: `POST /games` console `PC` + `PUT /games/{slug}/device` (exe `rom_path`, `%ROM%` command, folder `save_path`) returns ok and creates no `consoles` row for that device.
-  - Folder save round trip: push `blob_tree.pack_tree(folder)` to `/games/{slug}/save`, pull it back, the hash equals the manifest hash.
-  - Main error: device PUT for an unknown slug returns 404.
-  - `_launch_cwd`: exe as argv[0] gives its folder; `umu-run` + `.exe` gives its folder; emulator command + ROM gives None.
-  - Renderer: manual check, noted in the PR (add PC game, launch, push/pull folder save, Add to Steam).
+- [ ] 9. Tests (extend existing files, real SQLite, no mocks):
+  - src/tests/test_defs_api.py (`seeded_client`): `pc` is in the seeded console defs with `shared_memcard` false, and `pc` in `/console-folder-names`.
+  - src/tests/test_devices.py (after the #539/#629 console-row tests): `POST /games` console `PC` + `PUT /games/{slug}/device` with exe `rom_path`, `%ROM%` command and folder `save_path` returns ok; `GET /devices/{id}/consoles` has no PC row. Control: the same PUT for a `GBA` game still creates its row (existing behavior, one assert).
+  - src/tests/test_run_reconcile.py: `_launch_cwd` units (exe as argv[0] gives its folder; `umu-run` + `.exe` gives its folder; `retroarch -L core.so rom.gba` gives None; blank rom_path gives None).
+  - Renderer: manual script in the Testing section, noted in the PR.
 - [ ] 10. Docs: CLAUDE.md Rules line for the PC console (#759: `pc` key, `rom_path` = executable, manual save file/folder, device PUT skips console upsert, launch cwd rule); ARCHITECTURE.md: console list, `PcGameModal`, ImportWizard third mode.
+
+## Testing
+- **Test File**: src/tests/test_defs_api.py, src/tests/test_devices.py, src/tests/test_run_reconcile.py (extended; no new test file)
+- **Test Cases**:
+  - pc seeded: console def present, not shared_memcard, folder name `pc`.
+  - pc device PUT: ok, no console row created; GBA control still creates one.
+  - `_launch_cwd`: native exe, umu-run + .exe, emulator command, blank rom_path.
+- **Edge Cases**:
+  - Paths with spaces (`~/Games/Recomp Library/...`): `%ROM%` resolution already quotes (#702); `_launch_cwd` gets the unquoted `gd.rom_path`, so the test uses a folder name with a space.
+  - Offline launch: `_launch_cwd` uses the cached `gd`, no console lookup.
+- **Integration Points**:
+  - Existing `_launch_and_wait` stubs (9) updated for the new `cwd` parameter.
+  - Folder save sync reuses the per-game save path already covered by test_memcard_folder_sync.py; no new round-trip test.
+- **Manual script (renderer)**: dev server + GUI; Add games > Add PC game with a temp folder holding a script executable and a save folder; check the PC tile (abbr fallback); Play launches it from its folder; GameConfig shows Executable and Save location with no emulator picker, network panels or states; push/pull the save folder; Add to Steam; Add console / Import library do not list PC.
 
 ## Checklist
 Schema bump: no. New IPC channel (+ emusync.d.ts): no. New CLI subcommand: no. Config/data file change: no.
