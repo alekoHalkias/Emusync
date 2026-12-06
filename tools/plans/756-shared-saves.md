@@ -49,7 +49,7 @@ Linked games on the same console resolve to one server save/state timeline, lock
   - Files: src/gui/renderer/src/components/game-config/SharedSavePanel.tsx (new)
   - Reuses: `listGames`, `getSaveMeta`, `Modal`, `EmulatorSwitchModal` layout, `input-group` + status-line patterns.
   - New: panel - no existing component edits cross-game links.
-- [ ] 9. Render `<SharedSavePanel slug={slug!} console={gameConsole} />` in GameConfig's Advanced section when `!isNew && !sharedLayout && gameConsole`.
+- [x] 9. Render `<SharedSavePanel slug={slug!} console={gameConsole} />` in GameConfig's Advanced section when `!isNew && !sharedLayout && gameConsole`.
   - Files: src/gui/renderer/src/components/GameConfig.tsx
   - Reuses: existing `sharedLayout`, `gameConsole`.
 - [ ] 10. Docs: CLAUDE.md (Saves/sync rule: `games.save_owner` v40, resolve only in the API via `store.save_owner`, flat groups, never on shared-memcard consoles; GUI line for SharedSavePanel), src/docs/ARCHITECTURE.md (save-link routes, SharedSavePanel), backend-design-guide already updated.
