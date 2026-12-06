@@ -60,7 +60,7 @@ Frontend
 - 8 `game-config/SharedSavePanel.tsx`: "Share save with" select, keep-which-save modal when both have saves, Unlink.
 - 9 Rendered in GameConfig Advanced (hidden on new games and shared-layout consoles).
 Tests
-- 6 `src/tests/test_save_links.py`: 11 cases + edge cases above; existing sync suites as regression net.
+- [done] 6 `src/tests/test_save_links.py`: 11 cases + edge cases above; existing sync suites as regression net.
 Docs
 - 10 CLAUDE.md and ARCHITECTURE.md.
 ### Summary: Linked games on one console share a single server save/state timeline, lock and conflict record, resolved server-side, while each game keeps writing its own local save file.
@@ -114,3 +114,4 @@ Docs
 - 2026-12-06 implement: step 3 done (API routes resolve the group root)
 - 2026-12-06 implement: step 4 done (link_save/unlink_save mixin, root removal promotes a member)
 - 2026-12-06 implement: step 5 done (PUT/DELETE /games/{slug}/save-link)
+- 2026-12-06 implement: step 6 done (test_save_links.py, 14 cases)
