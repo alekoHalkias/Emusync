@@ -93,9 +93,9 @@ Docs
 - 13 docs. [done]
 
 ## 9. Review
-### Findings: TBD
-### Blocked: TBD
-### Blockers: TBD
+### Findings: 2 nits, both style. (1) GameGrid.tsx:163: if the card star is double-clicked quickly, both clicks send the same value. (2) useGameList.ts:83: the cold-offline fallback rows have no favorite flag (the warm cache keeps it).
+### Blocked: no
+### Blockers: none
 
 ## 10. Ship
 ### Status: shipped
@@ -130,3 +130,4 @@ Docs
 - 2026-12-06 implement: step 13 done (docs for favorites)
 - 2026-12-06 implement: all 13 steps done
 - 2026-12-06 ship: tests pass (812 passed), PR #757 opened
+- 2026-12-06 review: 2 findings, blocked=no
