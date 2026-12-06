@@ -49,6 +49,23 @@ Store one shared favorite flag per game on the server, and let the GUI star game
 - [ ] 12. Frontend verification: `make lint` and `tsc --noEmit` (no new errors beyond the known pre-existing list); manual run: star from card and modal, tile appears/disappears, filter narrows, second device sees the star.
 - [ ] 13. Docs: ARCHITECTURE.md (`PUT /games/{slug}/favorite`, `games.favorite` v39, Favorites pseudo-console); CLAUDE.md GUI rule line (favorites are global and server-stored; `favorites` pseudo-console key).
 
+## Testing
+- **Test File**: src/tests/test_favorites.py (new: no existing file covers the games flag; test_games.py stays CRUD-only). Reuses conftest `client`, `AUTH`, `_device_auth`; migration case follows `test_v32_migration_adds_switch_profile_id`.
+- **Test Cases**:
+  - default_false: a new game reports `favorite: false` in `GET /games`, `GET /games/{slug}`, `GET /games/overview`.
+  - toggle_round_trip: `PUT /games/{slug}/favorite {favorite: true}` returns the game with true and all three reads show true; PUT false clears it.
+  - unknown_slug_404: PUT on a missing slug returns 404.
+  - shared_across_devices: favorite set by AUTH is true in `/games/overview` for `_device_auth("dev-2", "Deck")`.
+  - delete_resets: delete then re-add the same name yields `favorite: false`.
+  - store_round_trip: `Store(tmp_path).set_game_favorite` then `get_game(...).favorite` and `list_games()` agree; returned as bool.
+  - v39_migration: minimal v38 `games` table with a row, `schema._migrate(conn, from_version=38)`, column exists defaulting 0, `user_version == _SCHEMA_VERSION`.
+- **Edge Cases**:
+  - Request body without `favorite` defaults to false (old/blank client cannot error).
+  - `PUT /games/{slug}` rename leaves `favorite` unchanged.
+- **Integration Points**:
+  - `games_overview` LEFT JOINs must not duplicate rows when favorite is set (assert overview length == 1 for one game).
+  - Renderer (no JS runner): `tsc --noEmit` for both projects, `make lint`, and manual script: start `make dev-server` + `make dev-gui`, star a game from the card (tile "Favorites" appears with 1 game), unstar from the modal (tile disappears), filter "Favorites" in a console grid narrows the list, stop the server and toggle (status line error, star unchanged).
+
 ## Checklist
 Schema bump: yes (v39). New IPC channel (+ emusync.d.ts): no. New CLI subcommand: no. Config/data file change: no.
 

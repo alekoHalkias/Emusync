@@ -69,3 +69,6 @@ When a store core is generalized (owner column), the existing per-feature suites
 
 ### Blob format changes (#739)
 Tests build wire blobs through the real codec, never hand-written bytes: `conftest.tree(data)` gives a single-file blob and `raw_env` returns the same, so a format change touches one helper. Packing must be deterministic (mtime/uid 0) so pulled bytes compare equal. Conversion migrations follow the #737 backfill pattern plus: originals kept aside, DB backup present, hashes remapped in rows, baselines and conflicts together.
+
+### Additive response fields (#755)
+A new field on an existing payload is asserted on every route that returns it (list, get, overview) plus a second-device read when the value is meant to be shared; check no exact key-set assertion covers that payload before adding it.

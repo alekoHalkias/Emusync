@@ -45,12 +45,29 @@ See issue #755: toggle from card/modal; Favorites section across consoles hidden
 ### Plan file: tools/plans/755-favorites.md (fplan file folded in and removed)
 
 ## 6. Testing Plan
-### Test File: TBD
-### Test Cases: TBD
-### Edge Cases: TBD
-### Integration Points: TBD
-### Outline: TBD
-### Summary: TBD
+### Test File: src/tests/test_favorites.py
+### Test Cases: default_false, toggle_round_trip, unknown_slug_404, shared_across_devices, delete_resets, store_round_trip, v39_migration
+### Edge Cases: body without `favorite` defaults false; rename via `PUT /games/{slug}` keeps favorite; overview row not duplicated
+### Integration Points: games_overview query; renderer verified by tsc + lint + manual script (no JS runner)
+### Outline:
+Backend
+- 1 schema v39 `games.favorite` (store/schema.py)
+- 2 `Game.favorite`, reads select it, `set_game_favorite` (store/models.py, store/games.py)
+- 3 `PUT /games/{slug}/favorite`, `_game_dict` field (api/games.py)
+Frontend
+- 5 `setFavorite` + overview mapping (api.ts, useGameList.ts)
+- 6 `StarIcon` (icons.tsx)
+- 7 star button on game card (GameCard.tsx, styles.css)
+- 8 grid toggle wiring, favorites as cross-console view (GameGrid.tsx)
+- 9 star in game modal header (GameModal.tsx)
+- 10 Favorites tile after All games, shown only when any exist (ConsoleGrid.tsx, App.tsx)
+- 11 Favorites filter group (GameFilterButton.tsx)
+Tests
+- 4 test_favorites.py: 7 cases + 3 edge checks, real SQLite
+- 12 tsc + lint + manual GUI script
+Docs
+- 13 ARCHITECTURE.md + CLAUDE.md
+### Summary: Adds a server-stored favorite flag per game (shared by all devices) with a star toggle on cards and the game modal, a Favorites tile in the console grid, and a Favorites filter.
 
 ## 7. Test Design
 ### Test Scope: TBD
@@ -97,3 +114,4 @@ See issue #755: toggle from card/modal; Favorites section across consoles hidden
 - 2026-12-06 bplan: 6 steps written, backend_pattern=additive column + dedicated toggle route
 - 2026-12-06 fplan: 9 steps written, visual_pattern=pseudo-console tile + icon toggle
 - 2026-12-06 merge: 3 conflicts resolved, 0 unresolved
+- 2026-12-06 tplan: test_file=src/tests/test_favorites.py, 7 test cases defined
