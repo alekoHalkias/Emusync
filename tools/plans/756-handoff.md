@@ -4,7 +4,7 @@
 - Issue: #756
 - Branch: feature/756-shared-saves
 - PR: none
-- Status: designed
+- Status: planned
 - Created: 2026-12-06
 - Fix attempts: 0
 
@@ -35,9 +35,9 @@ See issue #756: link/unlink in settings; push from one pulled by the other at it
 ### Recommendations: TBD
 
 ## 4. Backend Plan
-### Design Alignment: TBD
-### Backend Pattern: TBD
-### Recommendations: TBD
+### Design Alignment: Owner resolution at the API layer (mirrors the #737 owner_col core); store blob/lock/baseline/conflict methods unchanged; CLI unchanged.
+### Backend Pattern: `games.save_owner` (v40, '' = own), `store.save_owner(slug)`, flat groups, link/unlink in new mixin `store/save_links.py`.
+### Recommendations: Flat groups; a game in a group must unlink before relinking. No FK on save_owner; root deletion promotes a member.
 
 ## 5. Merged Plan
 ### Conflicts Resolved: none
@@ -59,7 +59,14 @@ See issue #756: link/unlink in settings; push from one pulled by the other at it
 ### Implementation Checklist: TBD
 
 ## 8. Implementation Steps
-### Steps: TBD (written by /plan skills)
+### Steps (backend, tools/plans/756-shared-saves.md)
+- B1 schema v40 `games.save_owner` - schema.py, models.py, games.py; reuses v39 favorite pattern.
+- B2 `store.save_owner` + overview COALESCE joins - games.py; new one-column lookup, nothing existing returns it.
+- B3 API resolution - api/blobs.py, locks.py, conflicts.py; reuses all `_BlobKind` handlers and store methods unchanged.
+- B4 `link_save`/`unlink_save` - store/save_links.py (new, games.py near 300 lines); reuses `_push_blob`, `_restore_blob`, `_newest_row`, `_set_baseline`; nothing existing moves generations between owners.
+- B5 `PUT/DELETE /games/{slug}/save-link` - api/games.py; reuses `set_favorite` route shape; no existing linking endpoint.
+- B6 tests - src/tests/test_save_links.py.
+- B7 docs - CLAUDE.md, ARCHITECTURE.md, backend-design-guide.
 
 ## 9. Review
 ### Findings: TBD
@@ -80,3 +87,4 @@ See issue #756: link/unlink in settings; push from one pulled by the other at it
 ## 12. Log
 - 2026-12-06 issue: workflow initialized
 - 2026-12-06 design: scope=backend+ui, plan_target=both, difficulty=6/10, breaking=no
+- 2026-12-06 bplan: 7 steps written, backend_pattern=API-layer owner resolution via games.save_owner
