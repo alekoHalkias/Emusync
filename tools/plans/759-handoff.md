@@ -50,9 +50,9 @@ Out of scope (follow-up): Recomp Launcher import, recomp runners + #756 save gro
 ### Backwards Compatibility: non-breaking; additive console entry, no schema/API/IPC/config removals.
 
 ## 3. Frontend Plan
-### Design Alignment: TBD
-### Visual Pattern: TBD
-### Recommendations: TBD
+### Design Alignment: fits; third ImportWizard choice card, PcGameModal in settings-form modal style, GameConfig reuses its no-console-key branch.
+### Visual Pattern: Modal + input-group/input-row + modal-actions; abbr fallback tile.
+### Recommendations: single isPcConsole() helper beside usesSharedSaveLayout.
 
 ## 4. Backend Plan
 ### Design Alignment: fits; console stays data-only in consoles_data.py; PC game reuses game_devices (rom_path = executable) and the existing per-game blob path, which already supports folders.
@@ -85,6 +85,14 @@ Out of scope (follow-up): Recomp Launcher import, recomp runners + #756 save gro
 - B3 Tests. Files: src/tests/test_pc_console.py. Reuses: client fixture/AUTH, blob_tree.pack_tree. New: test file - no existing test covers a ROM-less console.
 - B4 Docs. Files: CLAUDE.md, src/docs/ARCHITECTURE.md.
 
+### Steps (frontend, tools/plans/759-pc-console-frontend.md)
+- F1 isPcConsole helper. Files: console-import/helpers.ts. Reuses: beside usesSharedSaveLayout. New: helper - no ROM-less console check exists.
+- F2 filter pc from import wizards. Files: useConsoleImport.ts, LibraryImport.tsx, electron/emulator/library.ts. Reuses: existing lists/alias loop.
+- F3 PcGameModal + ImportWizard choice. Files: PcGameModal.tsx (new), ImportWizard.tsx. Reuses: Modal, addGame, setGameDevice, dialog.openFile/openFolder, files.size. New: modal - ConsoleImport is emulator/ROM-scan specific.
+- F4 GameConfig pc mode. Files: GameConfig.tsx, useGameEmulator.ts. Reuses: showPicker raw-input branch, pickFile.
+- F5 GameDeviceModal hides ROM copy for pc. Files: GameDeviceModal.tsx. Reuses: isPcConsole.
+- F6 Tests: manual (no renderer harness). F7 Docs: ARCHITECTURE.md.
+
 ## 9. Review
 ### Findings: TBD
 ### Blocked: TBD
@@ -105,3 +113,4 @@ Out of scope (follow-up): Recomp Launcher import, recomp runners + #756 save gro
 - 2026-12-06 issue: workflow initialized
 - 2026-12-06 design: scope=backend+ui, plan_target=both, difficulty=4/10, breaking=no
 - 2026-12-06 bplan: 4 steps written, backend_pattern=data-only console def + device PUT guard, no schema
+- 2026-12-06 fplan: 7 steps written, visual_pattern=ImportWizard choice card + settings-form modal, GameConfig reuse
