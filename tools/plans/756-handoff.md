@@ -30,9 +30,9 @@ See issue #756: link/unlink in settings; push from one pulled by the other at it
 ### Backwards Compatibility: non-breaking. Additive nullable column at next free version (v40; v39 = favorites), new routes only; old clients get the shared save transparently.
 
 ## 3. Frontend Plan
-### Design Alignment: TBD
-### Visual Pattern: TBD
-### Recommendations: TBD
+### Design Alignment: Fits the settings-form pattern: one input-group in GameConfig's Advanced section, applied immediately like the favorite star.
+### Visual Pattern: select + btn-ghost action, muted helper text, inline status line; keep-which-save Modal shaped like EmulatorSwitchModal.
+### Recommendations: New game-config/SharedSavePanel.tsx (GameConfig.tsx is 722 lines); hidden on new games and shared-layout consoles.
 
 ## 4. Backend Plan
 ### Design Alignment: Owner resolution at the API layer (mirrors the #737 owner_col core); store blob/lock/baseline/conflict methods unchanged; CLI unchanged.
@@ -67,6 +67,12 @@ See issue #756: link/unlink in settings; push from one pulled by the other at it
 - B5 `PUT/DELETE /games/{slug}/save-link` - api/games.py; reuses `set_favorite` route shape; no existing linking endpoint.
 - B6 tests - src/tests/test_save_links.py.
 - B7 docs - CLAUDE.md, ARCHITECTURE.md, backend-design-guide.
+### Steps (frontend, tools/plans/756-shared-saves-frontend.md)
+- F1 api.ts save_owner + linkSave/unlinkSave - reuses setFavorite shape; new wrappers for new routes.
+- F2 SharedSavePanel.tsx (new) - reuses listGames, getSaveMeta, Modal, EmulatorSwitchModal layout; no existing component edits cross-game links.
+- F3 render in GameConfig Advanced - reuses sharedLayout/gameConsole.
+- F4 tests: backend routes cover behavior; no renderer harness.
+- F5 docs - CLAUDE.md, ARCHITECTURE.md.
 
 ## 9. Review
 ### Findings: TBD
@@ -88,3 +94,4 @@ See issue #756: link/unlink in settings; push from one pulled by the other at it
 - 2026-12-06 issue: workflow initialized
 - 2026-12-06 design: scope=backend+ui, plan_target=both, difficulty=6/10, breaking=no
 - 2026-12-06 bplan: 7 steps written, backend_pattern=API-layer owner resolution via games.save_owner
+- 2026-12-06 fplan: 5 steps written, visual_pattern=input-group in GameConfig Advanced + EmulatorSwitchModal-style keep modal
