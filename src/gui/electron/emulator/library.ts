@@ -23,6 +23,7 @@ export function scanLibraryFolders(libraryRoot: string): LibraryFolderMatch[] {
   // to claim an alias wins (defs don't currently overlap on any of these).
   const aliasToKey = new Map<string, string>();
   for (const def of consoleDefs) {
+    if (def.key === "pc") continue; // PC games (#759) are not ROM folders
     const aliases = [def.key, def.abbr, def.label, ...(folderNames[def.key] ?? [])];
     for (const alias of aliases) {
       if (!alias) continue;

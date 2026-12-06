@@ -27,7 +27,7 @@ PC games (no ROM; executable + per-device save file or folder) can be added from
   - Files: src/gui/renderer/src/components/console-import/helpers.ts
   - Reuses: sits beside `usesSharedSaveLayout`
   - New: helper - no ROM-less console check exists
-- [ ] 5. Keep `pc` out of the ROM import wizards: filter it from the console options in `useConsoleImport.ts` and `LibraryImport.tsx`; skip `def.key === "pc"` in `electron/emulator/library.ts`'s `aliasToKey` loop.
+- [x] 5. Keep `pc` out of the ROM import wizards: filter it from the console options in `useConsoleImport.ts` and `LibraryImport.tsx`; skip `def.key === "pc"` in `electron/emulator/library.ts`'s `aliasToKey` loop.
   - Files: src/gui/renderer/src/components/console-import/useConsoleImport.ts, src/gui/renderer/src/components/LibraryImport.tsx, src/gui/electron/emulator/library.ts
   - Reuses: existing lists, alias loop
   - New: none
