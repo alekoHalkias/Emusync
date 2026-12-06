@@ -47,7 +47,7 @@ Store one shared favorite flag per game on the server, and let the GUI star game
   - Files: src/gui/renderer/src/components/GameFilterButton.tsx
   - Reuses: `FilterGroup`, `toggle`.
 - [x] 12. Frontend verification: `make lint` and `tsc --noEmit` (no new errors beyond the known pre-existing list); manual run: star from card and modal, tile appears/disappears, filter narrows, second device sees the star.
-- [ ] 13. Docs: ARCHITECTURE.md (`PUT /games/{slug}/favorite`, `games.favorite` v39, Favorites pseudo-console); CLAUDE.md GUI rule line (favorites are global and server-stored; `favorites` pseudo-console key).
+- [x] 13. Docs: ARCHITECTURE.md (`PUT /games/{slug}/favorite`, `games.favorite` v39, Favorites pseudo-console); CLAUDE.md GUI rule line (favorites are global and server-stored; `favorites` pseudo-console key).
 
 ## Testing
 - **Test File**: src/tests/test_favorites.py (new: no existing file covers the games flag; test_games.py stays CRUD-only). Reuses conftest `client`, `AUTH`, `_device_auth`; migration case follows `test_v32_migration_adds_switch_profile_id`.

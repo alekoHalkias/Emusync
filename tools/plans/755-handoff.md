@@ -66,7 +66,7 @@ Tests
 - 4 test_favorites.py: 7 cases + 3 edge checks, real SQLite [done]
 - 12 tsc + lint + manual GUI script [done]
 Docs
-- 13 ARCHITECTURE.md + CLAUDE.md
+- 13 ARCHITECTURE.md + CLAUDE.md [done]
 ### Summary: Adds a server-stored favorite flag per game (shared by all devices) with a star toggle on cards and the game modal, a Favorites tile in the console grid, and a Favorites filter.
 
 ## 7. Test Design
@@ -90,7 +90,7 @@ Docs
 - 10 ConsoleGrid tile + App.tsx route - reuses "all" pseudo-console. [done]
 - 11 GameFilterButton group - reuses `FilterGroup`. [done]
 - 12 tsc/lint + manual verification. [done]
-- 13 docs.
+- 13 docs. [done]
 
 ## 9. Review
 ### Findings: TBD
@@ -127,3 +127,4 @@ Docs
 - 2026-12-06 implement: step 10 done (Favorites tile and route)
 - 2026-12-06 implement: step 11 done (Favorites filter group)
 - 2026-12-06 implement: step 12 done (frontend verification (tsc, build))
+- 2026-12-06 implement: step 13 done (docs for favorites)
