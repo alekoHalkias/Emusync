@@ -63,7 +63,7 @@ Frontend
 - 10 Favorites tile after All games, shown only when any exist (ConsoleGrid.tsx, App.tsx)
 - 11 Favorites filter group (GameFilterButton.tsx)
 Tests
-- 4 test_favorites.py: 7 cases + 3 edge checks, real SQLite
+- 4 test_favorites.py: 7 cases + 3 edge checks, real SQLite [done]
 - 12 tsc + lint + manual GUI script
 Docs
 - 13 ARCHITECTURE.md + CLAUDE.md
@@ -81,7 +81,7 @@ Docs
 - 1 schema v39 - store/schema.py - reuses `_try` ALTER - new v39 block required by recipe. [done]
 - 2 model/reads/`set_game_favorite` - store/models.py, store/games.py - reuses `Game(**dict(r))`, overview dict - new setter, no updater for the column. [done]
 - 3 `PUT /games/{slug}/favorite` + `_game_dict` - api/games.py - reuses 404 check, `_game_dict` - new route since `PUT /games/{slug}` needs name. [done]
-- 4 tests/test_favorites.py - reuses conftest fixtures.
+- 4 tests/test_favorites.py - reuses conftest fixtures. [done]
 - 5 api.ts `setFavorite`, useGameList mapping - reuses `_fetch`, `writeCache`.
 - 6 icons.tsx `StarIcon` - new, none exists.
 - 7 GameCard star + styles.css - reuses `game-card-btn`.
@@ -118,3 +118,4 @@ Docs
 - 2026-12-06 implement: step 1 done (schema v39 adds games.favorite)
 - 2026-12-06 implement: step 2 done (Game.favorite, reads select it, set_game_favorite)
 - 2026-12-06 implement: step 3 done (PUT /games/{slug}/favorite and favorite in game dict)
+- 2026-12-06 implement: step 4 done (favorites integration tests)

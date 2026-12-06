@@ -23,7 +23,7 @@ Store one shared favorite flag per game on the server, and let the GUI star game
   - Files: src/server/api/games.py
   - Reuses: `_game_dict`, `update_game`'s 404 check, `_auth`/`_get_store`.
   - New: route - `PUT /games/{slug}` requires `name` and renames.
-- [ ] 4. Backend tests, src/tests/test_favorites.py (real SQLite, `client`, `AUTH`, `_device_auth`): default false in `/games`, `/games/{slug}`, `/games/overview`; PUT true/false round trip in all three; unknown slug 404; second device sees it; delete + re-add resets; store `set_game_favorite` round trip; v38 DB migrates with column defaulting 0.
+- [x] 4. Backend tests, src/tests/test_favorites.py (real SQLite, `client`, `AUTH`, `_device_auth`): default false in `/games`, `/games/{slug}`, `/games/overview`; PUT true/false round trip in all three; unknown slug 404; second device sees it; delete + re-add resets; store `set_game_favorite` round trip; v38 DB migrates with column defaulting 0.
 - [ ] 5. Renderer types + API: `Game.favorite?: boolean`, `GameOverview.favorite: boolean`, `setFavorite(slug, favorite)` -> `PUT /games/{slug}/favorite`; `useGameList` maps `favorite: !!g.favorite` (offline cache via `writeCache`).
   - Files: src/gui/renderer/src/api.ts, src/gui/renderer/src/components/game-list/useGameList.ts
   - Reuses: `_fetch`, overview mapping, `writeCache`.
