@@ -37,7 +37,7 @@ Store one shared favorite flag per game on the server, and let the GUI star game
 - [x] 8. GameGrid: `toggleFavorite(g)` awaits `setFavorite`, then `onChanged()`, error to `bulkMsg`; passes it to every `GameCard`; `isAll` also true for `"favorites"`; `favorite` added to `GameModalTarget` in `openSettings`; filter call passes `!!g.favorite`.
   - Files: src/gui/renderer/src/components/GameGrid.tsx
   - Reuses: `bulkMsg`, `onChanged`, `isAll`/`keyFor`, `matchesFilters`.
-- [ ] 9. Modal star: `GameModalTarget.favorite?: boolean`; header `btn btn-ghost` with `StarIcon` before Close; local `fav` state, `setFavorite` then `onChanged()`, revert + 12px danger text on failure.
+- [x] 9. Modal star: `GameModalTarget.favorite?: boolean`; header `btn btn-ghost` with `StarIcon` before Close; local `fav` state, `setFavorite` then `onChanged()`, revert + 12px danger text on failure.
   - Files: src/gui/renderer/src/components/GameModal.tsx
   - Reuses: `onChanged`, `modal-header`.
 - [ ] 10. Favorites tile + route: `ConsoleGrid` inserts `{ key: "favorites", label: "Favorites", abbr: "FAV" }` after "All games" when any `g.favorite`; `App.tsx` `consoleGames` returns `g.favorite` for key `"favorites"`; icon falls back to abbr.
@@ -87,3 +87,4 @@ Schema bump: yes (v39). New IPC channel (+ emusync.d.ts): no. New CLI subcommand
 Step 6: StarIcon + StarFilledIcon via existing glyph() helper instead of one icon with a filled prop.
 Step 7: onToggleFavorite optional on GameCard so tsc stays green per step; keydown stopPropagation added so Enter on the star does not open settings.
 Step 8: GameModalTarget.favorite added here (needed by openSettings); the matchesFilters favorite argument moves to step 11 with its signature.
+Step 9: added GameModal prop onFavoriteChanged (GameGrid passes its plain onChanged) because the existing onChanged closes the modal.

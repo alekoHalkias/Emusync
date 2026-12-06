@@ -690,6 +690,7 @@ export default function GameGrid({ consoleKey, games: gamesIn, onPlay, onChanged
           target={gameModal}
           onClose={closeGameModal}
           onChanged={() => { closeGameModal(); onChanged(); }}
+          onFavoriteChanged={onChanged}
           onLaunch={onPlay}
         />
       )}
