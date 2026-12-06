@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import type { GameRow } from "./game-list/types";
 import { RelTime } from "../time";
-import { BoltIcon, GlobeIcon, LockIcon, PlayIcon, SaveIcon } from "./icons";
+import { BoltIcon, GlobeIcon, LockIcon, PlayIcon, SaveIcon, StarFilledIcon, StarIcon } from "./icons";
 
 // Mirrors the ArtType union in src/gui/electron/art.ts (issue #324).
 type ArtType = "grid" | "hero" | "logo" | "icon" | "wide_grid";
@@ -17,9 +17,10 @@ type Props = {
   onPlay: (slug: string, name: string) => void;
   onSettings: (game: GameRow) => void;
   onArtStatus?: (slug: string, hasArt: boolean) => void;
+  onToggleFavorite?: (game: GameRow) => void;  // star button shown only when set (#755)
 };
 
-export default function GameCard({ game, consoleKey, consoleAccent, artType, selected, inSteam, onToggleSelect, onPlay, onSettings, onArtStatus }: Props): React.ReactElement {
+export default function GameCard({ game, consoleKey, consoleAccent, artType, selected, inSteam, onToggleSelect, onPlay, onSettings, onArtStatus, onToggleFavorite }: Props): React.ReactElement {
   const [artUrl, setArtUrl] = useState<string | null>(null);
   const [artFailed, setArtFailed] = useState(false);
   const fetchedRef = useRef(false);
@@ -128,6 +129,18 @@ export default function GameCard({ game, consoleKey, consoleAccent, artType, sel
 
       {/* Action buttons */}
       <div className="game-card-actions">
+        {onToggleFavorite && (
+          <button
+            className="game-card-btn game-card-btn-fav"
+            aria-pressed={!!game.favorite}
+            aria-label={game.favorite ? `Remove ${game.name} from favorites` : `Add ${game.name} to favorites`}
+            title={game.favorite ? "Remove from favorites" : "Add to favorites"}
+            onClick={(e) => { e.stopPropagation(); onToggleFavorite(game); }}
+            onKeyDown={(e) => e.stopPropagation()}
+          >
+            {game.favorite ? <StarFilledIcon /> : <StarIcon />}
+          </button>
+        )}
         <button
           className="game-card-btn game-card-btn-play"
           title={canPlay ? "Play" : game.locked ? "Locked — running elsewhere" : "Not set up on this device"}
