@@ -60,7 +60,7 @@ Out of scope (follow-up): Recomp Launcher import, recomp runners + #756 save gro
 ### Recommendations: identify PC by console key `pc` in a single condition in server/api/games.py.
 
 ## 5. Merged Plan
-### Conflicts Resolved: none
+### Conflicts Resolved: no shared files; launch-cwd backend step added (found in fplan); folder_names reduced to ["pc"]; backend steps ordered before UI.
 ### Unresolved Conflicts: none
 
 ## 6. Testing Plan
@@ -79,19 +79,17 @@ Out of scope (follow-up): Recomp Launcher import, recomp runners + #756 save gro
 ### Implementation Checklist: TBD
 
 ## 8. Implementation Steps
-### Steps (backend, tools/plans/759-pc-console.md)
-- B1 `pc` console def. Files: src/cli/consoles_data.py. Reuses: _IMPORT_CONSOLES shape, seed_console_defs. New: none.
-- B2 device PUT skips upsert_console_for_game for pc. Files: src/server/api/games.py. Reuses: existing guard. New: none.
-- B3 Tests. Files: src/tests/test_pc_console.py. Reuses: client fixture/AUTH, blob_tree.pack_tree. New: test file - no existing test covers a ROM-less console.
-- B4 Docs. Files: CLAUDE.md, src/docs/ARCHITECTURE.md.
-
-### Steps (frontend, tools/plans/759-pc-console-frontend.md)
-- F1 isPcConsole helper. Files: console-import/helpers.ts. Reuses: beside usesSharedSaveLayout. New: helper - no ROM-less console check exists.
-- F2 filter pc from import wizards. Files: useConsoleImport.ts, LibraryImport.tsx, electron/emulator/library.ts. Reuses: existing lists/alias loop.
-- F3 PcGameModal + ImportWizard choice. Files: PcGameModal.tsx (new), ImportWizard.tsx. Reuses: Modal, addGame, setGameDevice, dialog.openFile/openFolder, files.size. New: modal - ConsoleImport is emulator/ROM-scan specific.
-- F4 GameConfig pc mode. Files: GameConfig.tsx, useGameEmulator.ts. Reuses: showPicker raw-input branch, pickFile.
-- F5 GameDeviceModal hides ROM copy for pc. Files: GameDeviceModal.tsx. Reuses: isPcConsole.
-- F6 Tests: manual (no renderer harness). F7 Docs: ARCHITECTURE.md.
+### Steps (merged, tools/plans/759-pc-console.md)
+1. pc console def - src/cli/consoles_data.py - reuses _IMPORT_CONSOLES/seed_console_defs.
+2. device PUT skips console upsert for pc - src/server/api/games.py - reuses existing guard.
+3. launch cwd for executables - cli/run_offline.py, cli/run.py - reuses _launch_and_wait; new _launch_cwd (nothing sets cwd today).
+4. isPcConsole helper - console-import/helpers.ts - new (no ROM-less check exists).
+5. filter pc from import wizards - useConsoleImport.ts, LibraryImport.tsx, electron/emulator/library.ts.
+6. PcGameModal + ImportWizard choice - new modal (ConsoleImport is emulator/ROM-scan specific); reuses addGame/setGameDevice/dialogs.
+7. GameConfig pc mode - GameConfig.tsx, useGameEmulator.ts - reuses raw-input branch.
+8. GameDeviceModal hides ROM copy for pc.
+9. Tests - src/tests/test_pc_console.py (new; no ROM-less coverage exists).
+10. Docs - CLAUDE.md, ARCHITECTURE.md.
 
 ## 9. Review
 ### Findings: TBD
@@ -114,3 +112,4 @@ Out of scope (follow-up): Recomp Launcher import, recomp runners + #756 save gro
 - 2026-12-06 design: scope=backend+ui, plan_target=both, difficulty=4/10, breaking=no
 - 2026-12-06 bplan: 4 steps written, backend_pattern=data-only console def + device PUT guard, no schema
 - 2026-12-06 fplan: 7 steps written, visual_pattern=ImportWizard choice card + settings-form modal, GameConfig reuse
+- 2026-12-06 merge: 4 conflicts resolved, 0 unresolved
