@@ -416,6 +416,7 @@ export default function GameGrid({ consoleKey, games: gamesIn, onPlay, onChanged
       g.romSource !== "network" || !!g.hasLocalCopy,
       hasArt[g.slug],
       steamSlugs === null ? undefined : steamSlugs.has(g.slug),
+      !!g.favorite,
     )
   );
   const allFilteredSelected = filtered.length > 0 && filtered.every((g) => selectedSlugs.has(g.slug));

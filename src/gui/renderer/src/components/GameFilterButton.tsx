@@ -8,12 +8,14 @@ export type ArtworkFilterValue = "with" | "without";
 export type SavesFilterValue = "on" | "off";
 export type LocalizedFilterValue = "yes" | "no";
 export type SteamFilterValue = "in" | "out";
+export type FavoriteFilterValue = "yes" | "no";
 
 export type GameFilters = {
   artwork: Set<ArtworkFilterValue>;
   saves: Set<SavesFilterValue>;
   localized: Set<LocalizedFilterValue>;
   steam: Set<SteamFilterValue>;
+  favorite: Set<FavoriteFilterValue>;
 };
 
 export const EMPTY_FILTERS: GameFilters = {
@@ -21,10 +23,11 @@ export const EMPTY_FILTERS: GameFilters = {
   saves: new Set(),
   localized: new Set(),
   steam: new Set(),
+  favorite: new Set(),
 };
 
 export function activeFilterCount(filters: GameFilters): number {
-  return filters.artwork.size + filters.saves.size + filters.localized.size + filters.steam.size;
+  return filters.artwork.size + filters.saves.size + filters.localized.size + filters.steam.size + filters.favorite.size;
 }
 
 type Props = {
@@ -85,6 +88,12 @@ export default function GameFilterButton({ filters, onChange }: Props): React.Re
             boxShadow: "var(--shadow-card)",
           }}
         >
+          <FilterGroup
+            label="Favorites"
+            options={[["yes", "Favorites"], ["no", "Not favorites"]]}
+            selected={filters.favorite}
+            onToggle={(v) => onChange({ ...filters, favorite: toggle(filters.favorite, v as FavoriteFilterValue) })}
+          />
           <FilterGroup
             label="Artwork"
             options={[["with", "With artwork"], ["without", "Without artwork"]]}
@@ -155,7 +164,12 @@ export function matchesFilters(
   isLocalized: boolean,
   hasArt: boolean | undefined,
   inSteam: boolean | undefined,
+  isFavorite = false,
 ): boolean {
+  if (filters.favorite.size > 0) {
+    const matches = (filters.favorite.has("yes") && isFavorite) || (filters.favorite.has("no") && !isFavorite);
+    if (!matches) return false;
+  }
   if (filters.artwork.size > 0 && hasArt !== undefined) {
     const matches = (filters.artwork.has("with") && hasArt) || (filters.artwork.has("without") && !hasArt);
     if (!matches) return false;

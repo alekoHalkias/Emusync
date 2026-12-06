@@ -43,7 +43,7 @@ Store one shared favorite flag per game on the server, and let the GUI star game
 - [x] 10. Favorites tile + route: `ConsoleGrid` inserts `{ key: "favorites", label: "Favorites", abbr: "FAV" }` after "All games" when any `g.favorite`; `App.tsx` `consoleGames` returns `g.favorite` for key `"favorites"`; icon falls back to abbr.
   - Files: src/gui/renderer/src/components/ConsoleGrid.tsx, src/gui/renderer/src/App.tsx
   - Reuses: "all" pseudo-console path (#720).
-- [ ] 11. Filter: `GameFilters.favorite: Set<"yes" | "no">`, group "Favorites" (`yes` Favorites / `no` Not favorites), in `EMPTY_FILTERS` and `activeFilterCount`; `matchesFilters` gains `isFavorite`.
+- [x] 11. Filter: `GameFilters.favorite: Set<"yes" | "no">`, group "Favorites" (`yes` Favorites / `no` Not favorites), in `EMPTY_FILTERS` and `activeFilterCount`; `matchesFilters` gains `isFavorite`.
   - Files: src/gui/renderer/src/components/GameFilterButton.tsx
   - Reuses: `FilterGroup`, `toggle`.
 - [ ] 12. Frontend verification: `make lint` and `tsc --noEmit` (no new errors beyond the known pre-existing list); manual run: star from card and modal, tile appears/disappears, filter narrows, second device sees the star.
