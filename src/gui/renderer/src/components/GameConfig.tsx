@@ -299,7 +299,9 @@ export default function GameConfig({ slug, name: initialName, onBack, onSaved, o
         // changed and the game has a ROM on this device (the rename is keyed off
         // the ROM's base name); reorganize:false renames in place — settings
         // never re-nests a ROM into a new per-game subfolder.
-        if (nameChanged && finalRom) {
+        // Never for PC games (#759): the "ROM" is the executable and its save
+        // belongs to the port, so renaming them would break the game.
+        if (nameChanged && finalRom && !isPc) {
           const newBase = sanitizeFilename(newName);
           // PS2-style consoles share one memory card + sstates folder across all
           // games, so those must never be renamed per-game (#294/#295) — rename

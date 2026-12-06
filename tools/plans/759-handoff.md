@@ -4,7 +4,7 @@
 - Issue: #759
 - Branch: feature/759-pc-console
 - PR: none
-- Status: implementing
+- Status: implemented
 - Created: 2026-12-06
 - Fix attempts: 0
 
@@ -108,7 +108,7 @@ Tests
 ### Findings:
 1. important/correctness GameConfig.tsx:302 - renaming a PC game runs renameGameFiles and renames the executable and save on disk. Fix: skip the rename for isPc.
 2. important/correctness PcGameModal.tsx:51 - addGame with rom identity can merge different PC games sharing a generic exe name+size (AppRun). Fix: call addGame(name, "PC") without rom identity.
-### Blocked: yes (until fixed)
+### Blocked: no (fixed in R1-R2)
 ### Blockers: findings 1-2
 
 ## 10. Ship
@@ -142,3 +142,4 @@ Tests
 - 2026-12-06 implement: step 10 done (docs for pc console)
 - 2026-12-06 implement: all steps done
 - 2026-12-06 review: 2 findings, blocked=yes
+- 2026-12-06 implement: R1 R2 done (no on-disk rename for PC games; no ROM identity dedup for PC games)

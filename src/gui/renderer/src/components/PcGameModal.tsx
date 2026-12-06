@@ -48,7 +48,9 @@ export default function PcGameModal({ onClose, onImported }: Props): ReactElemen
     setError("");
     try {
       const size = await emusync.files.size(exe).catch(() => 0);
-      const game = await addGame(name.trim(), "PC", { filename: baseName(exe), size });
+      // No ROM identity (#731): generic executable names (AppRun, start.sh) of equal
+      // size would otherwise merge two different games and their saves.
+      const game = await addGame(name.trim(), "PC");
       await setGameDevice(game.slug, {
         rom_path: exe.trim(), launch_command: command.trim(), save_path: savePath.trim(),
         ...(size > 0 ? { rom_size: size } : {}),
