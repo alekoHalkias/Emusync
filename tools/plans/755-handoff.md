@@ -4,7 +4,7 @@
 - Issue: #755
 - Branch: feature/755-favorites
 - PR: none
-- Status: created
+- Status: designed
 - Created: 2026-12-06
 - Fix attempts: 0
 
@@ -21,13 +21,13 @@ Server: store/schema.py, store/games.py, api/games.py (/games/overview). GUI: Ga
 See issue #755: toggle from card/modal; Favorites section across consoles hidden when empty; filter option; persists and syncs across devices; deleted game drops favorite; integration tests for store method + API route.
 
 ## 2. Design
-### Scope: TBD
-### Backend Changes: TBD
-### UI Changes: TBD
-### Plan Target: TBD (bplan / fplan / both)
-### Sub-issues: TBD
-### Difficulty: TBD
-### Backwards Compatibility: TBD
+### Scope: backend + ui
+### Backend Changes: Schema v39 (free on all branches) adds `games.favorite INTEGER NOT NULL DEFAULT 0` via `if from_version < 39` in `_migrate()`, `_SCHEMA_VERSION = 39`, column in `_SCHEMA`. `Game` dataclass gains `favorite: bool = False`; `list_games`, `get_game`, `games_overview` select it. New `store.set_game_favorite(slug, favorite)`. New `PUT /games/{slug}/favorite` body `{favorite: bool}`, 404 on unknown slug; `_game_dict` returns `favorite`. Decision (user, 2026-12-06): favorites are global, shared by all devices, not per device.
+### UI Changes: `api.ts` setFavorite; star toggle on `GameCard` and `GameModal` (optimistic, revert + error on failure); Favorites tile in `ConsoleGrid` only when any favorite exists, opening `GameGrid` with all favorites across consoles; "Favorites" group in `GameFilterButton`; overview type + offline cache in `game-list/useGameList.ts` carry `favorite`. No new IPC channel.
+### Plan Target: both
+### Sub-issues: none
+### Difficulty: 3/10
+### Backwards Compatibility: non-breaking. Additive column with default, additive response field, new route. New GUI on old server: favorite undefined = false, toggle errors.
 
 ## 3. Frontend Plan
 ### Design Alignment: TBD
@@ -79,3 +79,4 @@ See issue #755: toggle from card/modal; Favorites section across consoles hidden
 
 ## 12. Log
 - 2026-12-06 issue: workflow initialized
+- 2026-12-06 design: scope=backend+ui, plan_target=both, difficulty=3/10, breaking=no
