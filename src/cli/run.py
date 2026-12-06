@@ -46,6 +46,7 @@ from cli.run_conflicts import (  # noqa: F401 — re-exported for existing calle
 from cli.run_offline import (  # noqa: F401 — re-exported for existing callers/tests
     _cache_game_device,
     _launch_and_wait,
+    _launch_cwd,
     _load_cached_game_device,
     _log_offline_play,
     _run_offline,
@@ -292,6 +293,7 @@ def run_game(game_slug: str, command: tuple[str, ...], detach: bool = False) -> 
             )
         sys.exit(1)
 
+    launch_gd = gd
     if command:
         # Fallback (old method): honor the externally supplied command — e.g.
         # RetroArch's own launch file via a Steam '%command%' wrapper — while still
@@ -308,7 +310,6 @@ def run_game(game_slug: str, command: tuple[str, ...], detach: bool = False) -> 
         # The emulator invocation lives in the game config — parse it into argv.
         # For a network-sourced ROM this prefers the live NAS master, falls back
         # to a localized copy, or refuses if neither is reachable.
-        launch_gd = gd
         if getattr(gd, "rom_size", 0) and _rom_missing(gd):
             try:
                 console_name = (client.get_game(game_slug) or {}).get("console", "")
@@ -545,7 +546,7 @@ def run_game(game_slug: str, command: tuple[str, ...], detach: bool = False) -> 
         # session when reconciling RetroArch's content-name folder afterwards.
         launch_start = datetime.now(timezone.utc).timestamp() - 1.0
         try:
-            exit_code = _launch_and_wait(launch_argv, game_pid_file)
+            exit_code = _launch_and_wait(launch_argv, game_pid_file, _launch_cwd(launch_gd.rom_path, launch_argv))
         except Exception as exc:
             stop_heartbeat.set()
             click.echo(f"Emulator error: {exc}", err=True)

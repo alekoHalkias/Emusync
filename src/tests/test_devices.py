@@ -646,3 +646,22 @@ def test_v31_to_v32_migration_adds_mac(tmp_path):
     conn.execute("INSERT INTO devices (id, name) VALUES ('d1', 'pc')")
     schema._migrate(conn, from_version=31)
     assert conn.execute("SELECT id, mac FROM devices").fetchone() == ("d1", None)
+
+
+@pytest.mark.asyncio
+async def test_pc_game_device_put_creates_no_console_row(client):
+    """#759: a PC game's install folder never becomes a console row or extra folder."""
+    await client.post("/games", json={"name": "Metal Arms", "console": "PC"}, headers=AUTH)
+    r = await client.put(
+        "/games/metal-arms/device",
+        json={"rom_path": "/home/u/Games/Recomp Library/metal-arms/ma_win.exe",
+              "launch_command": "umu-run %ROM%",
+              "save_path": "/home/u/.local/share/metal-arms/save"},
+        headers=AUTH,
+    )
+    assert r.status_code == 200
+    gd = (await client.get("/games/metal-arms/device", headers=AUTH)).json()
+    assert gd["rom_path"].endswith("ma_win.exe") and gd["save_path"].endswith("/save")
+    assert (await client.get(f"/devices/{DEVICE_ID}/consoles", headers=AUTH)).json() == []
+    # Control: an emulated game still gets its console row.
+    await _seed_console(client)

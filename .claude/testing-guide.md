@@ -78,3 +78,6 @@ A new field on an existing payload is asserted on every route that returns it (l
 
 ### Server-side resolution (#756)
 When routes start resolving a slug to another owner, the existing per-route suites must pass unchanged; new tests drive each resolved route through the alias slug and assert against the owner slug, plus one CLI `live_server` case proving the client writes its own local path.
+
+## Launch helper stubs (#759)
+Tests stub `run_mod._launch_and_wait` with lambdas; when its signature grows, update every stub (grep `_launch_and_wait` in src/tests) in the same step. Pure launch helpers (`_launch_cwd`) get plain unit tests in test_run_reconcile.py.

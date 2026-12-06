@@ -14,6 +14,7 @@ import {
   usesSharedSaveLayout,
   usesSharedStateLayout,
   stepIndex,
+  isPcConsole,
 } from "./helpers";
 import { autoPush, backfillSwitchTitleIds, prefetchArt, pullFromServerIfNewer } from "./postImport";
 import { resolveImportPaths } from "./resolveRomPaths";
@@ -80,7 +81,8 @@ export function useConsoleImport({ onClose, onImported, initialConsole, initialR
   const [nameWarnings, setNameWarnings] = useState<string[]>([]);
 
   useEffect(() => {
-    emusync.emulator.consoles().then(setConsoles);
+    // PC games (#759) have no ROMs to scan; they're added via "Add PC game".
+    emusync.emulator.consoles().then((list) => setConsoles((list as ConsoleOption[]).filter((c) => !isPcConsole(c.key))));
   }, []);
 
   const { share, saveShareId } = useNetworkShare(getConsoleAbbreviation(consoleSel, consoles), networkRoot);

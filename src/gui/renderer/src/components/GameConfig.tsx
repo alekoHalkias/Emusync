@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { addGame, getGame, getGameDevice, setGameDevice, updateGame, type GameDeviceConfig } from "../api";
 import { deleteGame } from "../gameDelete";
-import { sanitizeFilename, usesSharedSaveLayout, usesSharedStateLayout } from "./console-import/helpers";
+import { isPcConsole, sanitizeFilename, usesSharedSaveLayout, usesSharedStateLayout } from "./console-import/helpers";
 import { NetworkRomPanel } from "./game-config/NetworkRomPanel";
 import { MoveLocalRomPanel } from "./game-config/MoveLocalRomPanel";
 import { SyncLine } from "./game-config/SyncLine";
@@ -101,6 +101,8 @@ export default function GameConfig({ slug, name: initialName, onBack, onSaved, o
   // True once getGame (or the offline cache) has answered, so a blank console is real (#753).
   const [consoleReady, setConsoleReady] = useState(isNew);
   const sharedLayout = usesSharedSaveLayout(gameConsole);
+  // PC games (#759): rom_path is the executable; no emulator, network or states UI.
+  const isPc = isPcConsole(gameConsole);
   // PS2 only: states are shared too, so their per-game controls hide as well;
   // dc/gamecube/psp keep normal per-game state rename/push/pull (#402).
   const sharedStateLayout = usesSharedStateLayout(gameConsole);
@@ -242,7 +244,7 @@ export default function GameConfig({ slug, name: initialName, onBack, onSaved, o
     // Switch's real save path is unknowable until learned after first play
     // (cli/run_switch.py, #441) — never require it up front like every other
     // console's save path.
-    if (!romPath.trim()) e.romPath = "ROM file is required.";
+    if (!romPath.trim()) e.romPath = isPc ? "Executable is required." : "ROM file is required.";
     if (!launchCommand.trim()) e.launchCommand = "Launch command is required.";
     if (!savePath.trim() && gameConsole !== "Switch") e.savePath = "Save file path is required.";
     setErrors(e);
@@ -297,7 +299,9 @@ export default function GameConfig({ slug, name: initialName, onBack, onSaved, o
         // changed and the game has a ROM on this device (the rename is keyed off
         // the ROM's base name); reorganize:false renames in place — settings
         // never re-nests a ROM into a new per-game subfolder.
-        if (nameChanged && finalRom) {
+        // Never for PC games (#759): the "ROM" is the executable and its save
+        // belongs to the port, so renaming them would break the game.
+        if (nameChanged && finalRom && !isPc) {
           const newBase = sanitizeFilename(newName);
           // PS2-style consoles share one memory card + sstates folder across all
           // games, so those must never be renamed per-game (#294/#295) — rename
@@ -416,7 +420,7 @@ export default function GameConfig({ slug, name: initialName, onBack, onSaved, o
               type="text"
               value={launchCommand}
               onChange={(e) => setLaunchCommand(e.target.value)}
-              placeholder="retroarch -L snes.so %ROM%"
+              placeholder={isPc ? "%ROM%" : "retroarch -L snes.so %ROM%"}
               className={errors.launchCommand ? "error" : ""}
               style={showPicker ? { marginTop: 6 } : undefined}
             />
@@ -428,20 +432,21 @@ export default function GameConfig({ slug, name: initialName, onBack, onSaved, o
         </div>
 
         <div className="input-group">
-          <label htmlFor="gc-rom">ROM file</label>
+          <label htmlFor="gc-rom">{isPc ? "Executable" : "ROM file"}</label>
           <div className="input-row">
             <input id="gc-rom"
               type="text"
               value={shownRomPath}
               onChange={(e) => setShownRomPath(e.target.value)}
               className={errors.romPath ? "error" : ""}
-              placeholder="/path/to/game.rom"
+              placeholder={isPc ? "/path/to/game" : "/path/to/game.rom"}
             />
-            <button className="btn btn-icon" title="Browse" onClick={() => pickFile(setShownRomPath, "Select ROM file")}>
+            <button className="btn btn-icon" title="Browse" onClick={() => pickFile(setShownRomPath, isPc ? "Select executable" : "Select ROM file")}>
               <FolderIcon />
             </button>
           </div>
           {errors.romPath && <span role="alert" className="error-msg">{errors.romPath}</span>}
+          {!isPc && <>
           <MoveLocalRomPanel
             slug={slug}
             romSource={romSource}
@@ -468,11 +473,12 @@ export default function GameConfig({ slug, name: initialName, onBack, onSaved, o
               if (cmd !== undefined) setLaunchCommand(cmd);
             }}
           />
+          </>}
         </div>
 
         <div className="config-row">
         <div className="input-group">
-          <label htmlFor="gc-save">Save file location</label>
+          <label htmlFor="gc-save">{isPc ? "Save location" : "Save file location"}</label>
           <div className="input-row">
             <input id="gc-save"
               type="text"
@@ -484,6 +490,12 @@ export default function GameConfig({ slug, name: initialName, onBack, onSaved, o
             <button className="btn btn-icon" title="Browse" onClick={() => pickFile(setSavePath, "Select save file")}>
               <FolderIcon />
             </button>
+            {isPc && (
+              <button className="btn btn-ghost" title="Browse for a save folder" onClick={async () => {
+                const folder = await window.emusync.dialog.openFolder();
+                if (folder) setSavePath(folder);
+              }}>Folder</button>
+            )}
           </div>
           {errors.savePath && <span role="alert" className="error-msg">{errors.savePath}</span>}
           {showSyncPanel && (
@@ -559,7 +571,7 @@ export default function GameConfig({ slug, name: initialName, onBack, onSaved, o
             </p>
             </details>
           </div>
-        ) : (
+        ) : isPc ? null : (
           <div className="input-group">
             <label htmlFor="gc-states">States folder <span style={{ color: "var(--text-muted)", fontWeight: 400 }}>(optional)</span></label>
             <div className="input-row">
