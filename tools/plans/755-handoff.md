@@ -40,8 +40,9 @@ See issue #755: toggle from card/modal; Favorites section across consoles hidden
 ### Recommendations: none
 
 ## 5. Merged Plan
-### Conflicts Resolved: none
+### Conflicts Resolved: docs steps merged into one; API contract (`PUT /games/{slug}/favorite` {favorite}, overview `favorite`) already consistent; ordering backend 1-4 then renderer 5-11.
 ### Unresolved Conflicts: none
+### Plan file: tools/plans/755-favorites.md (fplan file folded in and removed)
 
 ## 6. Testing Plan
 ### Test File: TBD
@@ -59,22 +60,20 @@ See issue #755: toggle from card/modal; Favorites section across consoles hidden
 ### Implementation Checklist: TBD
 
 ## 8. Implementation Steps
-### Steps: see tools/plans/755-favorites.md
-- B1 schema v39 `games.favorite` - files: store/schema.py - reuses `_try` ALTER pattern, `_SCHEMA` - new v39 block required by recipe.
-- B2 model + reads - files: store/models.py, store/games.py - reuses `Game(**dict(r))`, overview row dict - no new code beyond column.
-- B3 `set_game_favorite` - files: store/games.py - reuses `update_game_switch_title_id` shape - new because no updater touches the column.
-- B4 `PUT /games/{slug}/favorite` + `_game_dict` field - files: api/games.py - reuses `_game_dict`, 404 check - new route because `PUT /games/{slug}` requires name and renames.
-- B5 tests src/tests/test_favorites.py - reuses conftest `client`, `AUTH`, `_device_auth`.
-- B6 docs ARCHITECTURE.md + CLAUDE.md.
-- F1 types + `setFavorite` + overview mapping - files: api.ts, game-list/useGameList.ts - reuses `_fetch`, `writeCache` - new `setFavorite` because nothing calls the route.
-- F2 `StarIcon` - files: icons.tsx - new, no star icon exists.
-- F3 card star - files: GameCard.tsx, styles.css - reuses `game-card-btn`, Play stopPropagation pattern.
-- F4 grid wiring - files: GameGrid.tsx - reuses `bulkMsg`, `onChanged`, `isAll`.
-- F5 modal star - files: GameModal.tsx - reuses `onChanged`, modal-header.
-- F6 Favorites tile + route - files: ConsoleGrid.tsx, App.tsx - reuses "all" pseudo-console path.
-- F7 filter group - files: GameFilterButton.tsx, GameGrid.tsx - reuses `FilterGroup`, `toggle`.
-- F8 verification: tsc/lint + manual (no renderer test framework).
-- F9 docs.
+### Steps: see tools/plans/755-favorites.md (merged, 13 steps)
+- 1 schema v39 - store/schema.py - reuses `_try` ALTER - new v39 block required by recipe.
+- 2 model/reads/`set_game_favorite` - store/models.py, store/games.py - reuses `Game(**dict(r))`, overview dict - new setter, no updater for the column.
+- 3 `PUT /games/{slug}/favorite` + `_game_dict` - api/games.py - reuses 404 check, `_game_dict` - new route since `PUT /games/{slug}` needs name.
+- 4 tests/test_favorites.py - reuses conftest fixtures.
+- 5 api.ts `setFavorite`, useGameList mapping - reuses `_fetch`, `writeCache`.
+- 6 icons.tsx `StarIcon` - new, none exists.
+- 7 GameCard star + styles.css - reuses `game-card-btn`.
+- 8 GameGrid wiring - reuses `bulkMsg`, `onChanged`, `isAll`.
+- 9 GameModal star - reuses `onChanged`, modal-header.
+- 10 ConsoleGrid tile + App.tsx route - reuses "all" pseudo-console.
+- 11 GameFilterButton group - reuses `FilterGroup`.
+- 12 tsc/lint + manual verification.
+- 13 docs.
 
 ## 9. Review
 ### Findings: TBD
@@ -97,3 +96,4 @@ See issue #755: toggle from card/modal; Favorites section across consoles hidden
 - 2026-12-06 design: scope=backend+ui, plan_target=both, difficulty=3/10, breaking=no
 - 2026-12-06 bplan: 6 steps written, backend_pattern=additive column + dedicated toggle route
 - 2026-12-06 fplan: 9 steps written, visual_pattern=pseudo-console tile + icon toggle
+- 2026-12-06 merge: 3 conflicts resolved, 0 unresolved
