@@ -72,3 +72,6 @@ Tests build wire blobs through the real codec, never hand-written bytes: `confte
 
 ### Electron main data-loss helpers (#753)
 A main-process helper that moves user files lives in its own module importing only `node:*` builtins, so pytest can run it with `node` (type stripping, skip below Node 22.18) on real `tmp_path` files via a short inline ESM driver; assert bytes, source removal and never-overwrite. Everything else main/renderer stays tsc + lint + manual script.
+
+### Additive response fields (#755)
+A new field on an existing payload is asserted on every route that returns it (list, get, overview) plus a second-device read when the value is meant to be shared; check no exact key-set assertion covers that payload before adding it.

@@ -10,7 +10,7 @@ from __future__ import annotations
 import sqlite3
 
 # Bump whenever a new migration block is added below.
-_SCHEMA_VERSION = 38
+_SCHEMA_VERSION = 39
 
 # Full current schema — used for fresh databases only.  Columns added via
 # ALTER TABLE migrations are included here so new installs never run migrations.
@@ -27,7 +27,8 @@ CREATE TABLE IF NOT EXISTS games (
     name             TEXT NOT NULL,
     console          TEXT DEFAULT '',
     sgdb_game_id     INTEGER,
-    switch_title_id  TEXT NOT NULL DEFAULT ''
+    switch_title_id  TEXT NOT NULL DEFAULT '',
+    favorite         INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS consoles (
     id                    TEXT PRIMARY KEY,
@@ -613,6 +614,9 @@ def _migrate(conn: sqlite3.Connection, from_version: int, blob_dir=None) -> None
         if blob_dir is not None:
             from server.store.tree_migration import convert_blobs_to_tree
             convert_blobs_to_tree(conn, blob_dir)
+    if from_version < 39:
+        # One favorite flag per game, shared by every device (#755).
+        _try(conn, "ALTER TABLE games ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0")
     conn.execute(f"PRAGMA user_version = {_SCHEMA_VERSION}")
 
 

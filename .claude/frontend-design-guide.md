@@ -36,6 +36,7 @@
 - GameGrid: header row (`game-grid-header`) + body (`game-grid-body`)
 - Card grid: `game-grid-cards` div, CSS grid layout
 - Section label: `game-grid-section-label` — small text divider between "On this device" and "On other devices"
+- Pseudo-consoles (#720, #755): `ConsoleGrid` tiles with reserved keys (`all`, `favorites`) placed before real consoles; `App.tsx` `consoleGames` filters by key and `GameGrid` treats them as cross-console (`isAll`). Add new library views this way, not as new screens.
 - Empty state: `empty-state` div with padding and centered text
 - Empty state with actions (#744): links as plain `<a target="_blank">` (window.ts routes http(s) to the browser); action rows = label + `btn btn-ghost` button, `spinner` while busy, 12px danger error under the row
 

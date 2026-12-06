@@ -108,6 +108,14 @@ export default function ConsoleGrid({ games, onSelectConsole }: Props): React.Re
       key: "all", label: "All games", abbr: "ALL",
       totalGames: games.length, localGames: games.filter((g) => g.isLocal).length,
     });
+    // "Favorites" pseudo-console (#755), only while at least one game is starred.
+    const favs = games.filter((g) => g.favorite);
+    if (favs.length > 0) {
+      cards.splice(1, 0, {
+        key: "favorites", label: "Favorites", abbr: "FAV",
+        totalGames: favs.length, localGames: favs.filter((g) => g.isLocal).length,
+      });
+    }
   }
 
   if (cards.length === 0) {

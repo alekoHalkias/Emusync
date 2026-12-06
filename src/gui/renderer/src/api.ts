@@ -18,7 +18,7 @@ export type GameDeviceConfig = {
   device_local_folder?: string;
 };
 
-export type Game = { slug: string; name: string; console?: string; sgdb_game_id?: number | null; switch_title_id?: string };
+export type Game = { slug: string; name: string; console?: string; sgdb_game_id?: number | null; switch_title_id?: string; favorite?: boolean };
 export type Device = { id: string; name: string; last_ip?: string | null; last_seen_at?: string | null };
 export type LockInfo = { locked: boolean; device_id?: string; acquired_at?: string };
 export type SaveMeta = { hash: string; pushed_at: string; device_id: string } | null;
@@ -86,6 +86,7 @@ export type GameOverview = {
   rom_rel_path: string;
   local_rom_path: string;
   rom_size: number;          // 0 = unknown (#731)
+  favorite?: boolean;        // shared by every device (#755); absent on older servers
 };
 
 /** One call returning lock + last save + this device's config for every game. */
@@ -98,6 +99,9 @@ export const addGame = (name: string, console?: string, rom?: { filename: string
   _fetch("POST", "/games", { name, console, ...(rom ? { rom_filename: rom.filename, rom_size: rom.size } : {}) });
 export const updateGame = (slug: string, name: string): Promise<Game> =>
   _fetch("PUT", `/games/${slug}`, { name });
+/** Star/unstar a game for every device (#755). */
+export const setFavorite = (slug: string, favorite: boolean): Promise<Game> =>
+  _fetch("PUT", `/games/${slug}/favorite`, { favorite });
 export const removeGame = (slug: string): Promise<void> => _fetch("DELETE", `/games/${slug}`);
 // Unlinks the game from this device only — the game, its saves/states, and
 // every other device's config are untouched (issue #343, tier 1 of delete).

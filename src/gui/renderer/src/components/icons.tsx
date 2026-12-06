@@ -80,3 +80,6 @@ export const SquareIcon = glyph(<path d="M3 3h10v10H3z" />);
 export const CheckSquareIcon = glyph(<path d="M3 3h10v10H3zM5.5 8.2l1.8 1.8 3.2-3.6" />);
 export const StopIcon = glyph(<path d="M4 4h8v8H4z" />, true);
 export const DotIcon = glyph(<circle cx="8" cy="8" r="4" />, true);
+const STAR = "M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z";
+export const StarIcon = glyph(<path d={STAR} />);
+export const StarFilledIcon = glyph(<path d={STAR} />, true);
