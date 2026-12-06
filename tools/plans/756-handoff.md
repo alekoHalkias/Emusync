@@ -119,4 +119,5 @@ Docs
 - 2026-12-06 implement: step 8 done (SharedSavePanel)
 - 2026-12-06 implement: step 9 done (panel in GameConfig Advanced)
 - 2026-12-06 implement: step 10 done (docs)
-\n- 2026-12-06 review: 2 findings, blocked=no\n
+
+- 2026-12-06 review: 2 findings, blocked=no
