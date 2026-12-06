@@ -4,7 +4,7 @@
 - Issue: #756
 - Branch: feature/756-shared-saves
 - PR: none
-- Status: planned
+- Status: implementing
 - Created: 2026-12-06
 - Fix attempts: 0
 
