@@ -102,10 +102,16 @@ def get_game(slug: str, device_id: str = Depends(_auth)) -> dict:
 @router.put("/games/{slug}")
 def update_game(slug: str, req: GameRequest, device_id: str = Depends(_auth)) -> dict:
     store = _get_store()
-    if not store.get_game(slug):
+    game = store.get_game(slug)
+    if not game:
         raise HTTPException(status_code=404, detail="Game not found")
     store.update_game_name(slug, req.name)
-    if req.console:
+    if req.console and req.console.casefold() != (game.console or "").casefold():
+        # A save group never spans consoles (#756): leave it before moving.
+        try:
+            store.unlink_save(slug)
+        except ValueError:
+            pass  # not in a group
         store.update_game_console(slug, req.console)
     if req.sgdb_game_id:
         store.update_game_sgdb_id(slug, req.sgdb_game_id)

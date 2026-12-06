@@ -209,3 +209,13 @@ def test_v40_migration_adds_save_owner(tmp_path):
     schema._migrate(conn, from_version=39)
     assert conn.execute("SELECT save_owner FROM games").fetchone()["save_owner"] == ""
     assert conn.execute("PRAGMA user_version").fetchone()[0] == schema._SCHEMA_VERSION
+
+
+@pytest.mark.asyncio
+async def test_console_change_leaves_group(client):
+    a, b = await _pair(client, a_save=b"shared")
+    r = await client.put(f"/games/{b}", json={"name": "Emerald Translated", "console": "snes"}, headers=AUTH)
+    assert r.status_code == 200 and r.json()["save_owner"] == ""
+    assert await _current(client, b) == _h(b"shared")
+    r = await client.put(f"/games/{a}", json={"name": "Emerald", "console": "gba"}, headers=AUTH)
+    assert r.status_code == 200  # same console, not in a group: plain update
