@@ -3,8 +3,8 @@
 ## Metadata
 - Issue: #756
 - Branch: feature/756-shared-saves
-- PR: none
-- Status: shipped
+- PR: #758
+- Status: implementing
 - Created: 2026-12-06
 - Fix attempts: 0
 
@@ -91,8 +91,8 @@ Docs
 ### Blockers: none
 
 ## 10. Ship
-### Status: pending
-### PR: none
+### Status: shipped
+### PR: #758
 ### Server Sync: pending
 ### Doc Sync: pending
 
@@ -121,3 +121,4 @@ Docs
 - 2026-12-06 implement: step 10 done (docs)
 
 - 2026-12-06 review: 2 findings, blocked=no
+- 2026-12-06 ship: tests pass (831), PR #758, server sync done; review correctness nits block, fix steps R1-R2 added

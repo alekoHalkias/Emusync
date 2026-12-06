@@ -3,8 +3,8 @@
 Source plans: tools/plans/756-shared-saves-frontend.md (removed after merge), tools/plans/756-shared-saves.md (bplan)
 Issue: #756
 Branch: feature/756-shared-saves
-PR: none
-Status: implemented
+PR: #758
+Status: implementing
 Fix attempts: 0
 
 ## Goal
@@ -54,6 +54,15 @@ Linked games on the same console resolve to one server save/state timeline, lock
   - Reuses: existing `sharedLayout`, `gameConsole`.
 - [x] 10. Docs: CLAUDE.md (Saves/sync rule: `games.save_owner` v40, resolve only in the API via `store.save_owner`, flat groups, never on shared-memcard consoles; GUI line for SharedSavePanel), src/docs/ARCHITECTURE.md (save-link routes, SharedSavePanel), backend-design-guide already updated.
   - Files: CLAUDE.md, src/docs/ARCHITECTURE.md
+
+## Review fixes
+Findings: review of #758 (2 correctness nits).
+- [ ] R1. `PUT /games/{slug}`: when `req.console` differs from the stored console and the game is in a save group (member or root), call `store.unlink_save(slug)` before `update_game_console`, so a group never spans consoles. Test in test_save_links.py.
+  - Files: src/server/api/games.py, src/tests/test_save_links.py
+  - Reuses: `unlink_save`.
+- [ ] R2. `api.ts` `_fetch` takes an optional `timeoutMs` (default 5000); `linkSave`/`unlinkSave` pass 120000 because the server copies the current save/state blobs.
+  - Files: src/gui/renderer/src/api.ts
+  - Reuses: `_fetch`.
 
 ## Testing
 - **Test File**: src/tests/test_save_links.py (new; distinct area). Helpers reused: conftest `client`, `AUTH`, `_device_auth`, `tree`; `live_server` + `_device_client`/`_write_cfg` pattern from test_manual_transfer_cli.py; v39 migration test shape from test_favorites.py. Existing suites test_saves, test_state_sync, test_locks, test_conflict_check, test_games, test_favorites must pass unchanged (regression net for the resolution change).
