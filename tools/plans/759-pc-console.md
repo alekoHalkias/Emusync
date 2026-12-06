@@ -3,7 +3,7 @@
 Source plans: tools/plans/759-pc-console.md (bplan, commit 4cb203cf), tools/plans/759-pc-console-frontend.md (fplan, commit 10844f68)
 Branch: feature/759-pc-console
 PR: none
-Status: implemented
+Status: implementing
 Fix attempts: 0
 
 ## Goal
@@ -63,6 +63,12 @@ PC games (no ROM; executable + per-device save file or folder) can be added from
   - Existing `_launch_and_wait` stubs (9) updated for the new `cwd` parameter.
   - Folder save sync reuses the per-game save path already covered by test_memcard_folder_sync.py; no new round-trip test.
 - **Manual script (renderer)**: dev server + GUI; Add games > Add PC game with a temp folder holding a script executable and a save folder; check the PC tile (abbr fallback); Play launches it from its folder; GameConfig shows Executable and Save location with no emulator picker, network panels or states; push/pull the save folder; Add to Steam; Add console / Import library do not list PC.
+
+## Review fixes
+- [ ] R1. GameConfig: skip the #289 on-disk rename for PC games (`nameChanged && finalRom && !isPc`).
+  - Files: src/gui/renderer/src/components/GameConfig.tsx
+- [ ] R2. PcGameModal: `addGame(name.trim(), "PC")` without rom identity, so generic executable names never merge games; keep `rom_size` on the device PUT.
+  - Files: src/gui/renderer/src/components/PcGameModal.tsx
 
 ## Checklist
 Schema bump: no. New IPC channel (+ emusync.d.ts): no. New CLI subcommand: no. Config/data file change: no.
