@@ -11,7 +11,7 @@ Fix attempts: 0
 Store one shared favorite flag per game on the server, and let the GUI star games from the card and modal and browse them via a Favorites console tile and a filter option.
 
 ## Steps
-- [ ] 1. Schema v39: `games.favorite INTEGER NOT NULL DEFAULT 0` in `_SCHEMA`, `_SCHEMA_VERSION = 39`, `if from_version < 39: _try(conn, "ALTER TABLE games ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0")`; trailing `PRAGMA user_version` unchanged.
+- [x] 1. Schema v39: `games.favorite INTEGER NOT NULL DEFAULT 0` in `_SCHEMA`, `_SCHEMA_VERSION = 39`, `if from_version < 39: _try(conn, "ALTER TABLE games ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0")`; trailing `PRAGMA user_version` unchanged.
   - Files: src/server/store/schema.py
   - Reuses: `_try` ALTER pattern (switch_title_id block), `_SCHEMA`.
   - New: v39 block - required by the schema recipe; v39 verified free on all branches.
