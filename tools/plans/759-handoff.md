@@ -4,7 +4,7 @@
 - Issue: #759
 - Branch: feature/759-pc-console
 - PR: none
-- Status: implementing
+- Status: implemented
 - Created: 2026-12-06
 - Fix attempts: 0
 
@@ -138,3 +138,4 @@ Tests
 - 2026-12-06 implement: step 8 done (no ROM push/pull for PC games)
 - 2026-12-06 implement: step 9 done (tests for pc console, device PUT and launch cwd)
 - 2026-12-06 implement: step 10 done (docs for pc console)
+- 2026-12-06 implement: all steps done
