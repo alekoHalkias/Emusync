@@ -48,7 +48,7 @@ PC games (no ROM; executable + per-device save file or folder) can be added from
   - src/tests/test_devices.py (after the #539/#629 console-row tests): `POST /games` console `PC` + `PUT /games/{slug}/device` with exe `rom_path`, `%ROM%` command and folder `save_path` returns ok; `GET /devices/{id}/consoles` has no PC row. Control: the same PUT for a `GBA` game still creates its row (existing behavior, one assert).
   - src/tests/test_run_reconcile.py: `_launch_cwd` units (exe as argv[0] gives its folder; `umu-run` + `.exe` gives its folder; `retroarch -L core.so rom.gba` gives None; blank rom_path gives None).
   - Renderer: manual script in the Testing section, noted in the PR.
-- [ ] 10. Docs: CLAUDE.md Rules line for the PC console (#759: `pc` key, `rom_path` = executable, manual save file/folder, device PUT skips console upsert, launch cwd rule); ARCHITECTURE.md: console list, `PcGameModal`, ImportWizard third mode.
+- [x] 10. Docs: CLAUDE.md Rules line for the PC console (#759: `pc` key, `rom_path` = executable, manual save file/folder, device PUT skips console upsert, launch cwd rule); ARCHITECTURE.md: console list, `PcGameModal`, ImportWizard third mode.
 
 ## Testing
 - **Test File**: src/tests/test_defs_api.py, src/tests/test_devices.py, src/tests/test_run_reconcile.py (extended; no new test file)
