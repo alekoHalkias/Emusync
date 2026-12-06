@@ -35,7 +35,7 @@ PC games (no ROM; executable + per-device save file or folder) can be added from
   - Files: src/gui/renderer/src/components/PcGameModal.tsx (new), src/gui/renderer/src/components/ImportWizard.tsx
   - Reuses: `Modal`, `api.ts` `addGame`/`setGameDevice`, `dialog.openFile/openFolder`, `files.size`, icons
   - New: PcGameModal - ConsoleImport is built around emulator detection and ROM scanning
-- [ ] 7. GameConfig PC mode (`isPcConsole(gameConsole)`): no EmulatorPicker (blank `consoleKey` in `useGameEmulator` for pc, so the existing raw launch-command branch renders; placeholder `%ROM%`); "Executable" label and browse title; hide `MoveLocalRomPanel`, `NetworkRomPanel` and States folder; "Save location" with an extra folder-browse button.
+- [x] 7. GameConfig PC mode (`isPcConsole(gameConsole)`): no EmulatorPicker (blank `consoleKey` in `useGameEmulator` for pc, so the existing raw launch-command branch renders; placeholder `%ROM%`); "Executable" label and browse title; hide `MoveLocalRomPanel`, `NetworkRomPanel` and States folder; "Save location" with an extra folder-browse button.
   - Files: src/gui/renderer/src/components/GameConfig.tsx, src/gui/renderer/src/components/game-config/useGameEmulator.ts
   - Reuses: `showPicker` raw-input branch, `pickFile`
   - New: none
