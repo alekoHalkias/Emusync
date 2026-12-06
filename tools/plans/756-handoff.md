@@ -57,7 +57,7 @@ Backend
 - [done] 5 `PUT` / `DELETE /games/{slug}/save-link`.
 Frontend
 - [done] 7 api.ts `save_owner`, `linkSave`, `unlinkSave`.
-- 8 `game-config/SharedSavePanel.tsx`: "Share save with" select, keep-which-save modal when both have saves, Unlink.
+- [done] 8 `game-config/SharedSavePanel.tsx`: "Share save with" select, keep-which-save modal when both have saves, Unlink.
 - 9 Rendered in GameConfig Advanced (hidden on new games and shared-layout consoles).
 Tests
 - [done] 6 `src/tests/test_save_links.py`: 11 cases + edge cases above; existing sync suites as regression net.
@@ -116,3 +116,4 @@ Docs
 - 2026-12-06 implement: step 5 done (PUT/DELETE /games/{slug}/save-link)
 - 2026-12-06 implement: step 6 done (test_save_links.py, 14 cases)
 - 2026-12-06 implement: step 7 done (api.ts save_owner, linkSave, unlinkSave)
+- 2026-12-06 implement: step 8 done (SharedSavePanel)

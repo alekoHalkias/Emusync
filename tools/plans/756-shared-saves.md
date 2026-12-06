@@ -45,7 +45,7 @@ Linked games on the same console resolve to one server save/state timeline, lock
   - Files: src/gui/renderer/src/api.ts
   - Reuses: `setFavorite` shape, `_fetch`.
   - New: two wrappers - new routes.
-- [ ] 8. `SharedSavePanel` ({ slug, console }): loads `listGames()`; group root = `save_owner || slug`; shows "Shares save with: <names>" plus an Unlink button when this game is in a group (root or member); otherwise a select of same-console games (excluding itself; members shown under their root, linking to any member targets the group) and a Link button. On Link: `getSaveMeta(slug)` and `getSaveMeta(target)`; if both return a hash, open the keep modal (this game's save / the other game's save, the other is kept in history), else `linkSave(slug, target, "self")`. Errors (server 400 text) go in the status line; reloads the list after each action.
+- [x] 8. `SharedSavePanel` ({ slug, console }): loads `listGames()`; group root = `save_owner || slug`; shows "Shares save with: <names>" plus an Unlink button when this game is in a group (root or member); otherwise a select of same-console games (excluding itself; members shown under their root, linking to any member targets the group) and a Link button. On Link: `getSaveMeta(slug)` and `getSaveMeta(target)`; if both return a hash, open the keep modal (this game's save / the other game's save, the other is kept in history), else `linkSave(slug, target, "self")`. Errors (server 400 text) go in the status line; reloads the list after each action.
   - Files: src/gui/renderer/src/components/game-config/SharedSavePanel.tsx (new)
   - Reuses: `listGames`, `getSaveMeta`, `Modal`, `EmulatorSwitchModal` layout, `input-group` + status-line patterns.
   - New: panel - no existing component edits cross-game links.
