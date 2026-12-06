@@ -98,7 +98,7 @@ Tests
 3. [done] launch cwd for executables - cli/run_offline.py, cli/run.py - reuses _launch_and_wait; new _launch_cwd (nothing sets cwd today).
 4. [done] isPcConsole helper - console-import/helpers.ts - new (no ROM-less check exists).
 5. [done] filter pc from import wizards - useConsoleImport.ts, LibraryImport.tsx, electron/emulator/library.ts.
-6. PcGameModal + ImportWizard choice - new modal (ConsoleImport is emulator/ROM-scan specific); reuses addGame/setGameDevice/dialogs.
+6. [done] PcGameModal + ImportWizard choice - new modal (ConsoleImport is emulator/ROM-scan specific); reuses addGame/setGameDevice/dialogs.
 7. GameConfig pc mode - GameConfig.tsx, useGameEmulator.ts - reuses raw-input branch.
 8. GameDeviceModal hides ROM copy for pc.
 9. Tests - src/tests/test_pc_console.py (new; no ROM-less coverage exists).
@@ -133,3 +133,4 @@ Tests
 - 2026-12-06 implement: step 3 done (launch pc executables from their own folder)
 - 2026-12-06 implement: step 4 done (isPcConsole helper)
 - 2026-12-06 implement: step 5 done (keep pc out of ROM import wizards)
+- 2026-12-06 implement: step 6 done (Add PC game modal and ImportWizard choice)
