@@ -19,7 +19,7 @@ Linked games on the same console resolve to one server save/state timeline, lock
   - Files: src/server/store/schema.py, src/server/store/models.py, src/server/store/games.py
   - Reuses: v39 favorite pattern (`_try(conn, "ALTER TABLE games ADD COLUMN ...")`, `Game.favorite` default, `list_games`/`get_game` SELECT literals + `_game`), api/games.py `_game_dict` gains `save_owner`.
   - New: none beyond the column.
-- [ ] 2. Store `save_owner(slug) -> str`: the root slug, or `slug` when unlinked/unknown. `games_overview` joins `locks` and the `last_push` subquery on `COALESCE(NULLIF(g.save_owner,''), g.slug)` and returns `save_owner`.
+- [x] 2. Store `save_owner(slug) -> str`: the root slug, or `slug` when unlinked/unknown. `games_overview` joins `locks` and the `last_push` subquery on `COALESCE(NULLIF(g.save_owner,''), g.slug)` and returns `save_owner`.
   - Files: src/server/store/games.py
   - Reuses: existing `games_overview` query.
   - New: `save_owner` - one-column read used by every resolving route; no existing lookup returns it.

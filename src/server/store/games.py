@@ -80,6 +80,12 @@ class GameMixin:
         ).fetchall()
         return [_game(r) for r in rows]
 
+    def save_owner(self, slug: str) -> str:
+        """The slug whose save/state timeline, lock and conflicts *slug* uses:
+        its group root when linked, else itself (#756). Groups are flat."""
+        row = self._conn.execute("SELECT save_owner FROM games WHERE slug = ?", (slug,)).fetchone()
+        return (row["save_owner"] if row else "") or slug
+
     def get_game(self, slug: str) -> Optional[Game]:
         row = self._conn.execute(
             "SELECT slug, name, console, sgdb_game_id, switch_title_id, favorite, save_owner FROM games WHERE slug = ?", (slug,)
@@ -256,17 +262,17 @@ class GameDeviceMixin:
         the newest generation (rowid DESC = the current blob, matching blobs.py).
         """
         rows = self._conn.execute(
-            """SELECT g.slug, g.name, g.console, g.favorite,
+            """SELECT g.slug, g.name, g.console, g.favorite, g.save_owner,
                       l.device_id      AS lock_device_id,
                       (SELECT s.pushed_at FROM saves s
-                         WHERE s.game_slug = g.slug
+                         WHERE s.game_slug = COALESCE(NULLIF(g.save_owner, ''), g.slug)
                          ORDER BY s.rowid DESC LIMIT 1) AS last_push,
                       gd.rom_path, gd.save_path, gd.state_path,
                       gd.launch_command, gd.rom_folder_path,
                       gd.rom_source, gd.rom_rel_path, gd.local_rom_path, gd.rom_size,
                       (gd.game_slug IS NOT NULL) AS is_local
                FROM games g
-               LEFT JOIN locks l        ON l.game_slug = g.slug AND l.acquired_at >= ?
+               LEFT JOIN locks l        ON l.game_slug = COALESCE(NULLIF(g.save_owner, ''), g.slug) AND l.acquired_at >= ?
                LEFT JOIN game_devices gd ON gd.game_slug = g.slug AND gd.device_id = ?
                ORDER BY g.name""",
             (_lock_cutoff(), device_id),
@@ -278,6 +284,7 @@ class GameDeviceMixin:
                 "name": r["name"],
                 "console": r["console"],
                 "favorite": bool(r["favorite"]),
+                "save_owner": r["save_owner"],
                 "locked": r["lock_device_id"] is not None,
                 "lock_device_id": r["lock_device_id"],
                 "last_push": r["last_push"],
