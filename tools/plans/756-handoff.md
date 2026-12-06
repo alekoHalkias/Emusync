@@ -50,7 +50,7 @@ See issue #756: link/unlink in settings; push from one pulled by the other at it
 ### Integration Points: api/blobs.py handlers, locks, conflicts via store.save_owner; games_overview joins; remove_game promotion. Existing test_saves/test_state_sync/test_locks/test_conflict_check/test_games/test_favorites pass unchanged.
 ### Outline:
 Backend
-- 1 Schema v40 `games.save_owner` ('' = own timeline) in models, list/get game, `_game_dict`.
+- [done] 1 Schema v40 `games.save_owner` ('' = own timeline) in models, list/get game, `_game_dict`.
 - 2 `store.save_owner(slug)`; overview lock and last_push join on the group root, payload carries `save_owner`.
 - 3 Save/state/lock/conflict/integrity routes pass the resolved root to unchanged store methods (CLI untouched).
 - 4 `store/save_links.py`: `link_save(slug, target, keep)` (same console, not shared-memcard, flat groups; losing save kept in history; baselines carried) and `unlink_save(slug)` (copy current + baselines, promote a new root when the root leaves); `remove_game` unlinks a root first.
@@ -109,3 +109,4 @@ Docs
 - 2026-12-06 merge: 3 conflicts resolved, 0 unresolved
 
 - 2026-12-06 tplan: test_file=src/tests/test_save_links.py, 11 test cases defined
+- 2026-12-06 implement: step 1 done (schema v40 games.save_owner)

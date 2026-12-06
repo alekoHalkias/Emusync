@@ -15,7 +15,7 @@ Linked games on the same console resolve to one server save/state timeline, lock
 - **Visual Pattern**: one input-group in GameConfig's Advanced section (`game-config/SharedSavePanel.tsx`), applied immediately like the favorite star; keep-which-save Modal shaped like EmulatorSwitchModal.
 
 ## Steps
-- [ ] 1. Schema v40: `games.save_owner TEXT NOT NULL DEFAULT ''` ('' = own timeline; otherwise the root slug). Plain column, no FK (root deletion is handled in step 4, an FK SET NULL would silently orphan members' saves).
+- [x] 1. Schema v40: `games.save_owner TEXT NOT NULL DEFAULT ''` ('' = own timeline; otherwise the root slug). Plain column, no FK (root deletion is handled in step 4, an FK SET NULL would silently orphan members' saves).
   - Files: src/server/store/schema.py, src/server/store/models.py, src/server/store/games.py
   - Reuses: v39 favorite pattern (`_try(conn, "ALTER TABLE games ADD COLUMN ...")`, `Game.favorite` default, `list_games`/`get_game` SELECT literals + `_game`), api/games.py `_game_dict` gains `save_owner`.
   - New: none beyond the column.

@@ -55,7 +55,7 @@ def _game_dict(g) -> dict:
     return {
         "slug": g.slug, "name": g.name, "console": g.console,
         "sgdb_game_id": g.sgdb_game_id, "switch_title_id": g.switch_title_id,
-        "favorite": bool(g.favorite),
+        "favorite": bool(g.favorite), "save_owner": g.save_owner,
     }
 
 

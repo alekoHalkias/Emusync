@@ -76,13 +76,13 @@ class GameMixin:
 
     def list_games(self) -> list[Game]:
         rows = self._conn.execute(
-            "SELECT slug, name, console, sgdb_game_id, switch_title_id, favorite FROM games"
+            "SELECT slug, name, console, sgdb_game_id, switch_title_id, favorite, save_owner FROM games"
         ).fetchall()
         return [_game(r) for r in rows]
 
     def get_game(self, slug: str) -> Optional[Game]:
         row = self._conn.execute(
-            "SELECT slug, name, console, sgdb_game_id, switch_title_id, favorite FROM games WHERE slug = ?", (slug,)
+            "SELECT slug, name, console, sgdb_game_id, switch_title_id, favorite, save_owner FROM games WHERE slug = ?", (slug,)
         ).fetchone()
         return _game(row) if row else None
 
