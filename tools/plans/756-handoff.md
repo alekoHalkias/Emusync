@@ -123,3 +123,4 @@ Docs
 - 2026-12-06 review: 2 findings, blocked=no
 - 2026-12-06 ship: tests pass (831), PR #758, server sync done; review correctness nits block, fix steps R1-R2 added
 - 2026-12-06 implement: step R1 done (console change unlinks a grouped game)
+- 2026-12-06 implement: step R2 done (120 s timeout for save-link calls)

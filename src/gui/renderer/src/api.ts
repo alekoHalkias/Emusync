@@ -40,7 +40,7 @@ export function configureDevice(deviceId: string, deviceName: string): void {
   _deviceName = deviceName;
 }
 
-async function _fetch<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function _fetch<T>(method: string, path: string, body?: unknown, timeoutMs = 5000): Promise<T> {
   const res = await fetch(`${_base}${path}`, {
     method,
     headers: {
@@ -50,7 +50,7 @@ async function _fetch<T>(method: string, path: string, body?: unknown): Promise<
       "X-Device-Name": _deviceName,
     },
     body: body != null ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(5000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (!res.ok) {
     const msg = await res.json().catch(() => ({ detail: res.statusText }));
@@ -105,9 +105,9 @@ export const setFavorite = (slug: string, favorite: boolean): Promise<Game> =>
   _fetch("PUT", `/games/${slug}/favorite`, { favorite });
 /** Share a game's save with `target`'s group (#756); `keep` picks the surviving save when both have one. */
 export const linkSave = (slug: string, target: string, keep: "self" | "target"): Promise<Game> =>
-  _fetch("PUT", `/games/${slug}/save-link`, { target, keep });
+  _fetch("PUT", `/games/${slug}/save-link`, { target, keep }, 120_000);  // server copies save/state blobs
 export const unlinkSave = (slug: string): Promise<Game> =>
-  _fetch("DELETE", `/games/${slug}/save-link`);
+  _fetch("DELETE", `/games/${slug}/save-link`, undefined, 120_000);
 export const removeGame = (slug: string): Promise<void> => _fetch("DELETE", `/games/${slug}`);
 // Unlinks the game from this device only — the game, its saves/states, and
 // every other device's config are untouched (issue #343, tier 1 of delete).

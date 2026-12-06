@@ -4,7 +4,7 @@ Source plans: tools/plans/756-shared-saves-frontend.md (removed after merge), to
 Issue: #756
 Branch: feature/756-shared-saves
 PR: #758
-Status: implementing
+Status: implemented
 Fix attempts: 0
 
 ## Goal
@@ -60,7 +60,7 @@ Findings: review of #758 (2 correctness nits).
 - [x] R1. `PUT /games/{slug}`: when `req.console` differs from the stored console and the game is in a save group (member or root), call `store.unlink_save(slug)` before `update_game_console`, so a group never spans consoles. Test in test_save_links.py.
   - Files: src/server/api/games.py, src/tests/test_save_links.py
   - Reuses: `unlink_save`.
-- [ ] R2. `api.ts` `_fetch` takes an optional `timeoutMs` (default 5000); `linkSave`/`unlinkSave` pass 120000 because the server copies the current save/state blobs.
+- [x] R2. `api.ts` `_fetch` takes an optional `timeoutMs` (default 5000); `linkSave`/`unlinkSave` pass 120000 because the server copies the current save/state blobs.
   - Files: src/gui/renderer/src/api.ts
   - Reuses: `_fetch`.
 
