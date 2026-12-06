@@ -4,7 +4,7 @@
 - Issue: #755
 - Branch: feature/755-favorites
 - PR: none
-- Status: implementing
+- Status: implemented
 - Created: 2026-12-06
 - Fix attempts: 0
 
@@ -128,3 +128,4 @@ Docs
 - 2026-12-06 implement: step 11 done (Favorites filter group)
 - 2026-12-06 implement: step 12 done (frontend verification (tsc, build))
 - 2026-12-06 implement: step 13 done (docs for favorites)
+- 2026-12-06 implement: all 13 steps done
