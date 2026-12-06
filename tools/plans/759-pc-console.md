@@ -18,7 +18,7 @@ PC games (no ROM; executable + per-device save file or folder) can be added from
   - Files: src/server/api/games.py
   - Reuses: existing `if game.console and (...)` guard
   - New: none
-- [ ] 3. Launch working directory: `_launch_and_wait(command, game_pid_file, cwd=None)` passes `cwd` to `Popen`. Both call sites (run.py online, run_offline.py offline) pass `_launch_cwd(gd.rom_path, launch_argv)`, which returns `dirname(rom_path)` when `argv[0]` is the ROM path or the ROM path ends in `.exe` (Proton/umu), else None. Console-agnostic, so it works offline from the cached config. Emulator launches are unchanged (an emulator's argv[0] is never the ROM, and ROMs never end in `.exe`).
+- [x] 3. Launch working directory: `_launch_and_wait(command, game_pid_file, cwd=None)` passes `cwd` to `Popen`. Both call sites (run.py online, run_offline.py offline) pass `_launch_cwd(gd.rom_path, launch_argv)`, which returns `dirname(rom_path)` when `argv[0]` is the ROM path or the ROM path ends in `.exe` (Proton/umu), else None. Console-agnostic, so it works offline from the cached config. Emulator launches are unchanged (an emulator's argv[0] is never the ROM, and ROMs never end in `.exe`).
   - Files: src/cli/run_offline.py, src/cli/run.py
   - Reuses: existing `_launch_and_wait`, cached `gd`
   - New: `_launch_cwd` (3 lines) - nothing sets a launch cwd today
