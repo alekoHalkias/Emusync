@@ -28,7 +28,7 @@ Store one shared favorite flag per game on the server, and let the GUI star game
   - Files: src/gui/renderer/src/api.ts, src/gui/renderer/src/components/game-list/useGameList.ts
   - Reuses: `_fetch`, overview mapping, `writeCache`.
   - New: `setFavorite` - nothing calls the route yet.
-- [ ] 6. `StarIcon({ filled })` (16x16 viewBox, `currentColor`).
+- [x] 6. `StarIcon({ filled })` (16x16 viewBox, `currentColor`).
   - Files: src/gui/renderer/src/components/icons.tsx
   - New: icon - none exists.
 - [ ] 7. Card star: `GameCard` prop `onToggleFavorite(game)`; `game-card-btn game-card-btn-fav` button before Play (aria-pressed, title, stopPropagation); CSS `.game-card-btn-fav { flex: 0 0 32px; }`, accent color when pressed.
@@ -84,3 +84,4 @@ Schema bump: yes (v39). New IPC channel (+ emusync.d.ts): no. New CLI subcommand
 - 2026-12-06 bplan: 6 steps written
 - 2026-12-06 fplan: 9 steps written
 - 2026-12-06 merge: 13 steps, 3 conflicts resolved, 0 unresolved
+Step 6: StarIcon + StarFilledIcon via existing glyph() helper instead of one icon with a filled prop.

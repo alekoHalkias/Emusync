@@ -56,7 +56,7 @@ Backend
 - 3 `PUT /games/{slug}/favorite`, `_game_dict` field (api/games.py) [done]
 Frontend
 - 5 `setFavorite` + overview mapping (api.ts, useGameList.ts) [done]
-- 6 `StarIcon` (icons.tsx)
+- 6 `StarIcon` (icons.tsx) [done]
 - 7 star button on game card (GameCard.tsx, styles.css)
 - 8 grid toggle wiring, favorites as cross-console view (GameGrid.tsx)
 - 9 star in game modal header (GameModal.tsx)
@@ -83,7 +83,7 @@ Docs
 - 3 `PUT /games/{slug}/favorite` + `_game_dict` - api/games.py - reuses 404 check, `_game_dict` - new route since `PUT /games/{slug}` needs name. [done]
 - 4 tests/test_favorites.py - reuses conftest fixtures. [done]
 - 5 api.ts `setFavorite`, useGameList mapping - reuses `_fetch`, `writeCache`. [done]
-- 6 icons.tsx `StarIcon` - new, none exists.
+- 6 icons.tsx `StarIcon` - new, none exists. [done]
 - 7 GameCard star + styles.css - reuses `game-card-btn`.
 - 8 GameGrid wiring - reuses `bulkMsg`, `onChanged`, `isAll`.
 - 9 GameModal star - reuses `onChanged`, modal-header.
@@ -120,3 +120,4 @@ Docs
 - 2026-12-06 implement: step 3 done (PUT /games/{slug}/favorite and favorite in game dict)
 - 2026-12-06 implement: step 4 done (favorites integration tests)
 - 2026-12-06 implement: step 5 done (renderer favorite type, setFavorite, overview mapping)
+- 2026-12-06 implement: step 6 done (star icons)
