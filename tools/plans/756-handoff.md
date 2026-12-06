@@ -4,7 +4,7 @@
 - Issue: #756
 - Branch: feature/756-shared-saves
 - PR: #758
-- Status: implementing
+- Status: shipped
 - Created: 2026-12-06
 - Fix attempts: 0
 
@@ -87,13 +87,13 @@ Docs
 
 ## 9. Review
 ### Findings: 2 nits. (1) src/server/api/games.py:109 PUT /games/{slug} console change does not unlink a linked game (group can span consoles). (2) SharedSavePanel link/unlink use _fetch's 5 s timeout while the server copies blobs in memory; a very large state may show a false timeout error (link still applied).
-### Blocked: no
+### Blocked: no (both nits fixed in R1/R2)
 ### Blockers: none
 
 ## 10. Ship
 ### Status: shipped
 ### PR: #758
-### Server Sync: pending
+### Server Sync: done
 ### Doc Sync: pending
 
 ## 11. Fix Attempts
@@ -124,3 +124,4 @@ Docs
 - 2026-12-06 ship: tests pass (831), PR #758, server sync done; review correctness nits block, fix steps R1-R2 added
 - 2026-12-06 implement: step R1 done (console change unlinks a grouped game)
 - 2026-12-06 implement: step R2 done (120 s timeout for save-link calls)
+- 2026-12-06 ship: 832 passed, fixes pushed to PR #758, server sync done
