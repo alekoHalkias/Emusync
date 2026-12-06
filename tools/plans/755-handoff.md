@@ -100,7 +100,7 @@ Docs
 ## 10. Ship
 ### Status: shipped
 ### PR: #757
-### Server Sync: pending
+### Server Sync: done
 ### Doc Sync: pending
 
 ## 11. Fix Attempts
@@ -131,3 +131,5 @@ Docs
 - 2026-12-06 implement: all 13 steps done
 - 2026-12-06 ship: tests pass (812 passed), PR #757 opened
 - 2026-12-06 review: 2 findings, blocked=no
+- 2026-12-06 ship: server sync done (health ok)
+- 2026-12-06 ship: PR #757 CONFLICTING with main after #754 merged (CLAUDE.md, .claude/testing-guide.md only); stopped before doc sync per ship step 3d
