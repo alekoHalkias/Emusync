@@ -80,6 +80,7 @@ export function useGameList(): UseGameList {
             slug: g.slug,
             name: g.name,
             console: g.console,
+            favorite: !!g.favorite,
             lastPush: g.last_push ?? undefined,
             lastSave,
             locked: g.locked,
