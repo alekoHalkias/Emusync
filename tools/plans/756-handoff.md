@@ -86,9 +86,9 @@ Docs
 - 10 docs - CLAUDE.md, ARCHITECTURE.md.
 
 ## 9. Review
-### Findings: TBD
-### Blocked: TBD
-### Blockers: TBD
+### Findings: 2 nits. (1) src/server/api/games.py:109 PUT /games/{slug} console change does not unlink a linked game (group can span consoles). (2) SharedSavePanel link/unlink use _fetch's 5 s timeout while the server copies blobs in memory; a very large state may show a false timeout error (link still applied).
+### Blocked: no
+### Blockers: none
 
 ## 10. Ship
 ### Status: pending
@@ -119,3 +119,4 @@ Docs
 - 2026-12-06 implement: step 8 done (SharedSavePanel)
 - 2026-12-06 implement: step 9 done (panel in GameConfig Advanced)
 - 2026-12-06 implement: step 10 done (docs)
+\n- 2026-12-06 review: 2 findings, blocked=no\n
