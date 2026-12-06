@@ -55,7 +55,7 @@ def _game_dict(g) -> dict:
     return {
         "slug": g.slug, "name": g.name, "console": g.console,
         "sgdb_game_id": g.sgdb_game_id, "switch_title_id": g.switch_title_id,
-        "favorite": bool(g.favorite),
+        "favorite": bool(g.favorite), "save_owner": g.save_owner,
     }
 
 
@@ -102,10 +102,16 @@ def get_game(slug: str, device_id: str = Depends(_auth)) -> dict:
 @router.put("/games/{slug}")
 def update_game(slug: str, req: GameRequest, device_id: str = Depends(_auth)) -> dict:
     store = _get_store()
-    if not store.get_game(slug):
+    game = store.get_game(slug)
+    if not game:
         raise HTTPException(status_code=404, detail="Game not found")
     store.update_game_name(slug, req.name)
-    if req.console:
+    if req.console and req.console.casefold() != (game.console or "").casefold():
+        # A save group never spans consoles (#756): leave it before moving.
+        try:
+            store.unlink_save(slug)
+        except ValueError:
+            pass  # not in a group
         store.update_game_console(slug, req.console)
     if req.sgdb_game_id:
         store.update_game_sgdb_id(slug, req.sgdb_game_id)
@@ -127,6 +133,39 @@ def set_favorite(slug: str, req: FavoriteRequest, device_id: str = Depends(_auth
     if not store.get_game(slug):
         raise HTTPException(status_code=404, detail="Game not found")
     store.set_game_favorite(slug, req.favorite)
+    return _game_dict(store.get_game(slug))
+
+
+class SaveLinkRequest(BaseModel):
+    target: str = ""
+    keep: str = "self"  # which current save survives when both have one: "self" / "target"
+
+
+@router.put("/games/{slug}/save-link")
+def link_save(slug: str, req: SaveLinkRequest, device_id: str = Depends(_auth)) -> dict:
+    """Share *slug*'s save/state timeline with *target*'s group (#756)."""
+    store = _get_store()
+    try:
+        store.link_save(slug, req.target, req.keep)
+    except LookupError:
+        raise HTTPException(status_code=404, detail="Game not found")
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    _print_activity(f"{slug} now shares its save with {req.target}")
+    return _game_dict(store.get_game(slug))
+
+
+@router.delete("/games/{slug}/save-link")
+def unlink_save(slug: str, device_id: str = Depends(_auth)) -> dict:
+    """Give *slug* its own save timeline again, starting from the shared one (#756)."""
+    store = _get_store()
+    try:
+        store.unlink_save(slug)
+    except LookupError:
+        raise HTTPException(status_code=404, detail="Game not found")
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    _print_activity(f"{slug} no longer shares its save")
     return _game_dict(store.get_game(slug))
 
 

@@ -6,6 +6,7 @@ import { NetworkRomPanel } from "./game-config/NetworkRomPanel";
 import { MoveLocalRomPanel } from "./game-config/MoveLocalRomPanel";
 import { SyncLine } from "./game-config/SyncLine";
 import { CUSTOM, EmulatorPicker } from "./game-config/EmulatorPicker";
+import { SharedSavePanel } from "./game-config/SharedSavePanel";
 import EmulatorSwitchModal from "./game-config/EmulatorSwitchModal";
 import { useGameEmulator } from "./game-config/useGameEmulator";
 import { useGameSync } from "./game-config/useGameSync";
@@ -595,6 +596,7 @@ export default function GameConfig({ slug, name: initialName, onBack, onSaved, o
           <details className="settings-collapse help-details">
             <summary>Advanced</summary>
             <div className="config-form" style={{ marginTop: 12 }}>
+          {!sharedLayout && gameConsole && <SharedSavePanel slug={slug!} console={gameConsole} />}
           <div className="input-group">
             <label>Steam</label>
             <div className="input-row" style={{ alignItems: "center", gap: 10 }}>

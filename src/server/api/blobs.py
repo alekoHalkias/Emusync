@@ -66,8 +66,14 @@ def _owner_label(kind: _BlobKind, key: str) -> str:
     return key if kind.console else _game_label(key)
 
 
+def _resolve(kind: _BlobKind, slug: str) -> str:
+    """A linked game's blobs and baselines live under its group root (#756)."""
+    return slug if kind.console else _get_store().save_owner(slug)
+
+
 def _pull(kind: _BlobKind, slug: str, device_id: str) -> Response:
     store = _get_store()
+    slug = _resolve(kind, slug)
     path, meta = getattr(store, f"pull_{kind.noun}_path")(slug)
     if path is None:
         return Response(status_code=204)
@@ -94,6 +100,7 @@ def _pull(kind: _BlobKind, slug: str, device_id: str) -> Response:
 async def _push(kind: _BlobKind, slug: str, request: Request, device_id: str) -> dict:
     if not kind.console and not _get_store().get_game(slug):
         raise HTTPException(status_code=404, detail="Game not found")  # before staging (#701)
+    slug = _resolve(kind, slug)
     tmp = await _stage_upload(request)
     extra = (request.headers.get("X-Card-Format", ""),) if kind.console else ()
 
@@ -120,7 +127,7 @@ async def _push(kind: _BlobKind, slug: str, request: Request, device_id: str) ->
 
 
 def _meta(kind: _BlobKind, slug: str) -> Response:
-    meta = getattr(_get_store(), f"get_{kind.noun}_meta")(slug)
+    meta = getattr(_get_store(), f"get_{kind.noun}_meta")(_resolve(kind, slug))
     if not meta:
         return Response(status_code=204)
     body = {"hash": _f(meta, "hash"), "pushed_at": _f(meta, "pushed_at"),
@@ -133,7 +140,7 @@ def _meta(kind: _BlobKind, slug: str) -> Response:
 def _sync_baseline(kind: _BlobKind, slug: str, device_id: str) -> Response:
     """The hash *this* device last successfully pushed or pulled for this game /
     console — lets it tell a real conflict from a routine catch-up pull (#460, #481)."""
-    baseline = getattr(_get_store(), f"get_{kind.baseline}")(slug, device_id)
+    baseline = getattr(_get_store(), f"get_{kind.baseline}")(_resolve(kind, slug), device_id)
     if not baseline:
         return Response(status_code=204)
     return Response(content=json.dumps(baseline), media_type="application/json")
@@ -143,12 +150,12 @@ def _history(kind: _BlobKind, slug: str) -> list[dict]:
     store = _get_store()
     if not kind.console and not store.get_game(slug):
         raise HTTPException(status_code=404, detail="Game not found")
-    return getattr(store, f"list_{kind.noun}_history")(slug)
+    return getattr(store, f"list_{kind.noun}_history")(_resolve(kind, slug))
 
 
 def _restore(kind: _BlobKind, slug: str, version_id: str, device_id: str) -> dict:
     try:
-        meta = getattr(_get_store(), f"restore_{kind.noun}")(slug, version_id)
+        meta = getattr(_get_store(), f"restore_{kind.noun}")(_resolve(kind, slug), version_id)
     except ValueError:  # a generation the v38 conversion could not convert (#739)
         raise HTTPException(status_code=409, detail="That version is unreadable and cannot be restored")
     if not meta:
@@ -270,7 +277,7 @@ def get_game_integrity(slug: str, device_id: str = Depends(_auth)) -> dict:
     store = _get_store()
     if not store.get_game(slug):
         raise HTTPException(status_code=404, detail="Game not found")
-    return store.integrity_for_game(slug)
+    return store.integrity_for_game(store.save_owner(slug))
 
 
 def _damaged_summary() -> list[dict]:

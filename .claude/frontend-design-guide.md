@@ -72,3 +72,4 @@ Actionable background events (updates, cross-device upload requests) render as a
 ## Emulator picker (#753)
 - Plain `<select>` of detected emulators (label), then "Custom command" (reveals the text input), then "More..." last (opens an inline install panel under the select, never navigates). Install panel = wizard `InstallOptions` rows; re-detect after install.
 - A choice that changes files (switching emulator) confirms in a `Modal`: warning first, then the new paths in a muted monospace line each, actions Cancel / Keep files / Move saves.
+- Server-wide per-game toggles (favorite #755, shared save #756) apply immediately via their own route, not on the form's Save; larger ones live in their own `game-config/*Panel.tsx` inside the Advanced `<details>`.

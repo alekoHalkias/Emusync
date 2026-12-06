@@ -21,6 +21,7 @@ class Game:
     sgdb_game_id: Optional[int] = None
     switch_title_id: str = ""
     favorite: bool = False  # shared by every device (#755)
+    save_owner: str = ""  # shared save group root, "" = own timeline (#756)
 
 
 @dataclass
