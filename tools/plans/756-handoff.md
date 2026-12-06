@@ -4,7 +4,7 @@
 - Issue: #756
 - Branch: feature/756-shared-saves
 - PR: none
-- Status: created
+- Status: designed
 - Created: 2026-12-06
 - Fix attempts: 0
 
@@ -21,13 +21,13 @@ Server: store/schema.py, store/blobs.py, store/conflicts.py, store/locks.py, api
 See issue #756: link/unlink in settings; push from one pulled by the other at its own path; history/restore/conflicts on shared timeline; group-wide lock; link with two saves keeps chosen one current; unlink leaves usable saves; cross-console or shared-memcard link rejected 400; integration tests incl. push/pull round trip.
 
 ## 2. Design
-### Scope: TBD
-### Backend Changes: TBD
-### UI Changes: TBD
-### Plan Target: TBD (bplan / fplan / both)
-### Sub-issues: TBD
-### Difficulty: TBD
-### Backwards Compatibility: TBD
+### Scope: backend + ui
+### Backend Changes: Schema v40 adds nullable `games.save_owner` (group root slug, flat, no chains). Store helper `save_owner(slug)` -> root or slug. Resolve through it in `api/blobs.py` save/state handlers (pull/push/meta/baseline/history/restore), `api/locks.py`, `api/conflicts.py`, and the overview lock join in `store/games.py`. Existing store blob/lock/conflict methods unchanged. New store methods `link_save(slug, target, keep)` / `unlink_save(slug)` and routes `PUT /games/{slug}/save-link` {target, keep} and `DELETE /games/{slug}/save-link`. Link: 400 on different console or shared-memcard console (console_defs.shared_memcard), 404 unknown game; if both have saves, the losing current generation is inserted into the group history before the kept one becomes newest. Unlink: copy current shared generation + per-device baselines to the game's own slug; if the root leaves, promote another member to root. CLI unchanged (own slug, own local save path).
+### UI Changes: `GameConfig.tsx` "Share save with" select of same-console games (hidden on shared-memcard consoles), keep-which-save prompt when both have saves, unlink button; `api.ts` linkSave/unlinkSave; game/overview payload exposes `save_owner`. SaveHistory/SyncConflictModal unchanged.
+### Plan Target: both
+### Sub-issues: none
+### Difficulty: 6/10
+### Backwards Compatibility: non-breaking. Additive nullable column at next free version (v40; v39 = favorites), new routes only; old clients get the shared save transparently.
 
 ## 3. Frontend Plan
 ### Design Alignment: TBD
@@ -79,3 +79,4 @@ See issue #756: link/unlink in settings; push from one pulled by the other at it
 
 ## 12. Log
 - 2026-12-06 issue: workflow initialized
+- 2026-12-06 design: scope=backend+ui, plan_target=both, difficulty=6/10, breaking=no
