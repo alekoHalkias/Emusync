@@ -94,7 +94,7 @@ Docs
 ### Status: shipped
 ### PR: #758
 ### Server Sync: done
-### Doc Sync: pending
+### Doc Sync: done
 
 ## 11. Fix Attempts
 ### Attempt 1: none
@@ -125,3 +125,4 @@ Docs
 - 2026-12-06 implement: step R1 done (console change unlinks a grouped game)
 - 2026-12-06 implement: step R2 done (120 s timeout for save-link calls)
 - 2026-12-06 ship: 832 passed, fixes pushed to PR #758, server sync done
+- 2026-12-06 ship: doc sync updated GOTCHAS.md, CLAUDE.md (ARCHITECTURE.md done in step 10)
