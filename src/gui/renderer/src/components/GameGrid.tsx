@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { deleteGame } from "../gameDelete";
+import { setFavorite } from "../api";
 import type { GameRow } from "./game-list/types";
 import type { GameModalTarget } from "./GameModal";
 import GameCard from "./GameCard";
@@ -156,6 +157,16 @@ export default function GameGrid({ consoleKey, games: gamesIn, onPlay, onChanged
     const byConsole = { ...((cfg.art_type_by_console as Record<string, string>) ?? {}), [consoleKey]: type };
     await window.emusync.config.save({ ...cfg, art_type_by_console: byConsole });
     setArtType(type);
+  }
+
+  // Awaits the server, then the normal silent reload (#755); no local override state.
+  async function toggleFavorite(g: GameRow): Promise<void> {
+    try {
+      await setFavorite(g.slug, !g.favorite);
+      onChanged();
+    } catch (e) {
+      setBulkMsg({ text: `Couldn't update favorite: ${e instanceof Error ? e.message : String(e)}`, isError: true });
+    }
   }
 
   function toggleSelect(slug: string): void {
@@ -390,8 +401,8 @@ export default function GameGrid({ consoleKey, games: gamesIn, onPlay, onChanged
     setShowSteamRestart(false);
   }
 
-  // "all" = the All games pseudo-console (#720): per-game console key, no per-console tools.
-  const isAll = consoleKey === "all";
+  // "all" / "favorites" = pseudo-consoles (#720, #755): per-game console key, no per-console tools.
+  const isAll = consoleKey === "all" || consoleKey === "favorites";
   const keyFor = (g: GameRow): string => (isAll ? (g.console ?? "").toLowerCase() : consoleKey);
   const accent = CONSOLE_ACCENT[consoleKey] ?? DEFAULT_ACCENT;
 
@@ -422,6 +433,7 @@ export default function GameGrid({ consoleKey, games: gamesIn, onPlay, onChanged
       savePath: g.savePath,
       statePath: g.statePath,
       canPlay: g.isLocal && !g.locked,
+      favorite: !!g.favorite,
     });
   }
 
@@ -638,6 +650,7 @@ export default function GameGrid({ consoleKey, games: gamesIn, onPlay, onChanged
                     onPlay={() => handlePlay(g)}
                     onSettings={() => openSettings(g)}
                     onArtStatus={handleArtStatus}
+                    onToggleFavorite={toggleFavorite}
                   />
                 ))}
               </div>
@@ -663,6 +676,7 @@ export default function GameGrid({ consoleKey, games: gamesIn, onPlay, onChanged
                     onPlay={() => handlePlay(g)}
                     onSettings={() => openSettings(g)}
                     onArtStatus={handleArtStatus}
+                    onToggleFavorite={toggleFavorite}
                   />
                 ))}
               </div>

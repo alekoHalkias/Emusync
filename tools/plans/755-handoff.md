@@ -58,7 +58,7 @@ Frontend
 - 5 `setFavorite` + overview mapping (api.ts, useGameList.ts) [done]
 - 6 `StarIcon` (icons.tsx) [done]
 - 7 star button on game card (GameCard.tsx, styles.css) [done]
-- 8 grid toggle wiring, favorites as cross-console view (GameGrid.tsx)
+- 8 grid toggle wiring, favorites as cross-console view (GameGrid.tsx) [done]
 - 9 star in game modal header (GameModal.tsx)
 - 10 Favorites tile after All games, shown only when any exist (ConsoleGrid.tsx, App.tsx)
 - 11 Favorites filter group (GameFilterButton.tsx)
@@ -85,7 +85,7 @@ Docs
 - 5 api.ts `setFavorite`, useGameList mapping - reuses `_fetch`, `writeCache`. [done]
 - 6 icons.tsx `StarIcon` - new, none exists. [done]
 - 7 GameCard star + styles.css - reuses `game-card-btn`. [done]
-- 8 GameGrid wiring - reuses `bulkMsg`, `onChanged`, `isAll`.
+- 8 GameGrid wiring - reuses `bulkMsg`, `onChanged`, `isAll`. [done]
 - 9 GameModal star - reuses `onChanged`, modal-header.
 - 10 ConsoleGrid tile + App.tsx route - reuses "all" pseudo-console.
 - 11 GameFilterButton group - reuses `FilterGroup`.
@@ -122,3 +122,4 @@ Docs
 - 2026-12-06 implement: step 5 done (renderer favorite type, setFavorite, overview mapping)
 - 2026-12-06 implement: step 6 done (star icons)
 - 2026-12-06 implement: step 7 done (star button on game card)
+- 2026-12-06 implement: step 8 done (grid favorite toggle, favorites as cross-console view)

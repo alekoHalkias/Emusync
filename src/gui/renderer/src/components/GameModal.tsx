@@ -19,6 +19,7 @@ export type GameModalTarget = {
   savePath?: string;
   statePath?: string;
   canPlay: boolean;
+  favorite?: boolean;  // shared by every device (#755)
 };
 
 type Tab = "settings" | "artwork" | "devices" | "history" | "mods" | "run";
