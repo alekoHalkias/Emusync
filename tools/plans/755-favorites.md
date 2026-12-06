@@ -19,7 +19,7 @@ Store one shared favorite flag per game on the server, and let the GUI star game
   - Files: src/server/store/models.py, src/server/store/games.py
   - Reuses: `Game(**dict(r))`, overview row dict, `update_game_switch_title_id` shape.
   - New: `set_game_favorite` - no updater touches the column.
-- [ ] 3. API: `_game_dict` adds `"favorite": bool(g.favorite)`; `PUT /games/{slug}/favorite` with `FavoriteRequest(favorite: bool = False)`, 404 "Game not found", returns `_game_dict`.
+- [x] 3. API: `_game_dict` adds `"favorite": bool(g.favorite)`; `PUT /games/{slug}/favorite` with `FavoriteRequest(favorite: bool = False)`, 404 "Game not found", returns `_game_dict`.
   - Files: src/server/api/games.py
   - Reuses: `_game_dict`, `update_game`'s 404 check, `_auth`/`_get_store`.
   - New: route - `PUT /games/{slug}` requires `name` and renames.

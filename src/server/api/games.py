@@ -55,6 +55,7 @@ def _game_dict(g) -> dict:
     return {
         "slug": g.slug, "name": g.name, "console": g.console,
         "sgdb_game_id": g.sgdb_game_id, "switch_title_id": g.switch_title_id,
+        "favorite": bool(g.favorite),
     }
 
 
@@ -112,6 +113,21 @@ def update_game(slug: str, req: GameRequest, device_id: str = Depends(_auth)) ->
         store.update_game_switch_title_id(slug, req.switch_title_id)
     game = store.get_game(slug)
     return _game_dict(game)
+
+
+class FavoriteRequest(BaseModel):
+    favorite: bool = False
+
+
+@router.put("/games/{slug}/favorite")
+def set_favorite(slug: str, req: FavoriteRequest, device_id: str = Depends(_auth)) -> dict:
+    """Star or unstar a game for every device (#755). Separate from
+    PUT /games/{slug}, which requires `name` and always renames."""
+    store = _get_store()
+    if not store.get_game(slug):
+        raise HTTPException(status_code=404, detail="Game not found")
+    store.set_game_favorite(slug, req.favorite)
+    return _game_dict(store.get_game(slug))
 
 
 @router.delete("/games/{slug}")
