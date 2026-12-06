@@ -70,6 +70,12 @@ PC games (no ROM; executable + per-device save file or folder) can be added from
 - [x] R2. PcGameModal: `addGame(name.trim(), "PC")` without rom identity, so generic executable names never merge games; keep `rom_size` on the device PUT.
   - Files: src/gui/renderer/src/components/PcGameModal.tsx
 
+## Fix attempt 1
+Failure: src/tests/test_core_detection.py::test_every_console_def_declares_databases - "pc has no databases"
+Cause: the test requires libretro databases for info-file matching, which only applies to emulated consoles; `pc` has no ROMs (no rom_extensions, no system_keys).
+- [x] F1.1 Exempt ROM-less consoles (no `rom_extensions` and no `system_keys`) in that test, with a comment citing #759.
+  - Files: src/tests/test_core_detection.py
+
 ## Checklist
 Schema bump: no. New IPC channel (+ emusync.d.ts): no. New CLI subcommand: no. Config/data file change: no.
 

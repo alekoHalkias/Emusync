@@ -4,7 +4,7 @@
 - Issue: #759
 - Branch: feature/759-pc-console
 - PR: none
-- Status: implemented
+- Status: shipped
 - Created: 2026-12-06
 - Fix attempts: 0
 
@@ -112,13 +112,13 @@ Tests
 ### Blockers: findings 1-2
 
 ## 10. Ship
-### Status: pending
+### Status: shipped
 ### PR: none
 ### Server Sync: pending
 ### Doc Sync: pending
 
 ## 11. Fix Attempts
-### Attempt 1: none
+### Attempt 1: test_every_console_def_declares_databases failed (pc has no databases); exempt ROM-less consoles in the test
 ### Attempt 2: none
 ### Attempt 3: none
 
@@ -143,3 +143,5 @@ Tests
 - 2026-12-06 implement: all steps done
 - 2026-12-06 review: 2 findings, blocked=yes
 - 2026-12-06 implement: R1 R2 done (no on-disk rename for PC games; no ROM identity dedup for PC games)
+- 2026-12-06 ship: make test failed (1), fix attempt 1 planned
+- 2026-12-06 implement: F1.1 done; make test 836 passed
