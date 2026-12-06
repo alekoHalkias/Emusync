@@ -1,5 +1,6 @@
-# Plan: #756 Let multiple games share one save
+# Merged Plan: #756 Let multiple games share one save
 
+Source plans: tools/plans/756-shared-saves-frontend.md (removed after merge), tools/plans/756-shared-saves.md (bplan)
 Issue: #756
 Branch: feature/756-shared-saves
 PR: none
@@ -7,11 +8,11 @@ Status: planned
 Fix attempts: 0
 
 ## Goal
-Linked games on the same console resolve to one server save/state timeline, lock and conflict record, while each game keeps its own local save path.
+Linked games on the same console resolve to one server save/state timeline, lock and conflict record while each keeps its own local save path, and game settings can link and unlink them.
 
 ## Design Alignment
-- **Backend Pattern**: Server-side owner resolution, like the `owner_col` blob core (#737): every existing store blob/lock/baseline/conflict method keeps taking an owner value; the API passes the group root instead of the requested slug. No CLI or SyncClient change: clients keep calling their own slug and writing their own `save_path`.
-- **Recommendations**: Flat groups only (a member always points at the root, never at another member), so resolution is one column read. A game already in a group must unlink before linking elsewhere (400), which keeps link/unlink free of merge logic.
+- **Backend Pattern**: API-layer owner resolution (`games.save_owner`, `store.save_owner`) over unchanged store blob/lock/baseline/conflict methods; CLI unchanged; flat groups.
+- **Visual Pattern**: one input-group in GameConfig's Advanced section (`game-config/SharedSavePanel.tsx`), applied immediately like the favorite star; keep-which-save Modal shaped like EmulatorSwitchModal.
 
 ## Steps
 - [ ] 1. Schema v40: `games.save_owner TEXT NOT NULL DEFAULT ''` ('' = own timeline; otherwise the root slug). Plain column, no FK (root deletion is handled in step 4, an FK SET NULL would silently orphan members' saves).
@@ -40,16 +41,36 @@ Linked games on the same console resolve to one server save/state timeline, lock
   - New: two routes - linking has no existing endpoint (`PUT /games/{slug}` requires name and renames).
 - [ ] 6. Tests (new src/tests/test_save_links.py, real SQLite, `client` fixture + `AUTH` as in test_integration.py): link happy path; 400 cross-console, shared-memcard console, self-link, already-linked; 404 unknown target; push via member A then pull via member B returns the same hash and B's baseline is set on the root; history/restore through a member hit the root; lock acquired via A makes B report locked (and 409 on acquire from another device); keep=self and keep=target with both sides saved (current hash + the other in history); unlink of a member and of a root leave both with a current save; deleting a root keeps members' save; overview `locked`/`last_push`/`save_owner` for members.
   - Files: src/tests/test_save_links.py
-- [ ] 7. Docs: CLAUDE.md Saves/sync rule (one line: `games.save_owner` v40, resolve via `store.save_owner` in API only, flat groups, never on shared-memcard consoles); ARCHITECTURE.md new routes; backend-design-guide owner-resolution note.
-  - Files: CLAUDE.md, src/docs/ARCHITECTURE.md, .claude/backend-design-guide.md
+- [ ] 7. api.ts: `Game.save_owner?: string` and `GameOverview.save_owner?: string` (absent on older servers); `linkSave(slug, target, keep: "self" | "target")` -> `PUT /games/{slug}/save-link`; `unlinkSave(slug)` -> `DELETE /games/{slug}/save-link`.
+  - Files: src/gui/renderer/src/api.ts
+  - Reuses: `setFavorite` shape, `_fetch`.
+  - New: two wrappers - new routes.
+- [ ] 8. `SharedSavePanel` ({ slug, console }): loads `listGames()`; group root = `save_owner || slug`; shows "Shares save with: <names>" plus an Unlink button when this game is in a group (root or member); otherwise a select of same-console games (excluding itself; members shown under their root, linking to any member targets the group) and a Link button. On Link: `getSaveMeta(slug)` and `getSaveMeta(target)`; if both return a hash, open the keep modal (this game's save / the other game's save, the other is kept in history), else `linkSave(slug, target, "self")`. Errors (server 400 text) go in the status line; reloads the list after each action.
+  - Files: src/gui/renderer/src/components/game-config/SharedSavePanel.tsx (new)
+  - Reuses: `listGames`, `getSaveMeta`, `Modal`, `EmulatorSwitchModal` layout, `input-group` + status-line patterns.
+  - New: panel - no existing component edits cross-game links.
+- [ ] 9. Render `<SharedSavePanel slug={slug!} console={gameConsole} />` in GameConfig's Advanced section when `!isNew && !sharedLayout && gameConsole`.
+  - Files: src/gui/renderer/src/components/GameConfig.tsx
+  - Reuses: existing `sharedLayout`, `gameConsole`.
+- [ ] 10. Docs: CLAUDE.md (Saves/sync rule: `games.save_owner` v40, resolve only in the API via `store.save_owner`, flat groups, never on shared-memcard consoles; GUI line for SharedSavePanel), src/docs/ARCHITECTURE.md (save-link routes, SharedSavePanel), backend-design-guide already updated.
+  - Files: CLAUDE.md, src/docs/ARCHITECTURE.md
 
 ## Checklist
 Schema bump: yes (v40). New IPC channel (+ emusync.d.ts): no. New CLI subcommand: no. Config/data file change: no.
 
+## Conflicts resolved
+- CLAUDE.md, src/docs/ARCHITECTURE.md: both plans had a docs step; merged into step 10.
+- API contract: frontend `linkSave`/`unlinkSave`/`save_owner` match bplan routes (`PUT`/`DELETE /games/{slug}/save-link`, body `target`, `keep` self/target); no change needed.
+- Ordering: backend steps 1-6 (schema, store, API, tests) before frontend steps 7-9.
+
+## Unresolved conflicts
+- none
+
 ## Not in this plan
-- GUI (fplan): link picker in GameConfig, api.ts calls.
-- Integrity badge for members in the library-wide sweep (root only); add if users notice.
+- Integrity badge for members in the library-wide sweep (root only).
 - Linking groups to groups (unlink first).
+- Library-card "linked" badge.
+- Renderer tests (no harness); behavior covered by backend route tests.
 
 ## Log
-- 2026-12-06 bplan: written
+- 2026-12-06 bplan + fplan written, merged

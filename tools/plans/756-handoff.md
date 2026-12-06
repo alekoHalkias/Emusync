@@ -40,7 +40,7 @@ See issue #756: link/unlink in settings; push from one pulled by the other at it
 ### Recommendations: Flat groups; a game in a group must unlink before relinking. No FK on save_owner; root deletion promotes a member.
 
 ## 5. Merged Plan
-### Conflicts Resolved: none
+### Conflicts Resolved: CLAUDE.md + ARCHITECTURE.md docs steps merged into step 10; API contract checked consistent; backend steps ordered before frontend.
 ### Unresolved Conflicts: none
 
 ## 6. Testing Plan
@@ -59,20 +59,17 @@ See issue #756: link/unlink in settings; push from one pulled by the other at it
 ### Implementation Checklist: TBD
 
 ## 8. Implementation Steps
-### Steps (backend, tools/plans/756-shared-saves.md)
-- B1 schema v40 `games.save_owner` - schema.py, models.py, games.py; reuses v39 favorite pattern.
-- B2 `store.save_owner` + overview COALESCE joins - games.py; new one-column lookup, nothing existing returns it.
-- B3 API resolution - api/blobs.py, locks.py, conflicts.py; reuses all `_BlobKind` handlers and store methods unchanged.
-- B4 `link_save`/`unlink_save` - store/save_links.py (new, games.py near 300 lines); reuses `_push_blob`, `_restore_blob`, `_newest_row`, `_set_baseline`; nothing existing moves generations between owners.
-- B5 `PUT/DELETE /games/{slug}/save-link` - api/games.py; reuses `set_favorite` route shape; no existing linking endpoint.
-- B6 tests - src/tests/test_save_links.py.
-- B7 docs - CLAUDE.md, ARCHITECTURE.md, backend-design-guide.
-### Steps (frontend, tools/plans/756-shared-saves-frontend.md)
-- F1 api.ts save_owner + linkSave/unlinkSave - reuses setFavorite shape; new wrappers for new routes.
-- F2 SharedSavePanel.tsx (new) - reuses listGames, getSaveMeta, Modal, EmulatorSwitchModal layout; no existing component edits cross-game links.
-- F3 render in GameConfig Advanced - reuses sharedLayout/gameConsole.
-- F4 tests: backend routes cover behavior; no renderer harness.
-- F5 docs - CLAUDE.md, ARCHITECTURE.md.
+### Steps (merged, tools/plans/756-shared-saves.md)
+- 1 schema v40 `games.save_owner` - schema.py, models.py, games.py; reuses v39 favorite pattern.
+- 2 `store.save_owner` + overview COALESCE joins - games.py; new one-column lookup, nothing existing returns it.
+- 3 API resolution - api/blobs.py, locks.py, conflicts.py; reuses all `_BlobKind` handlers and store methods unchanged.
+- 4 `link_save`/`unlink_save` - store/save_links.py (new, games.py near 300 lines); reuses `_push_blob`, `_restore_blob`, `_newest_row`, `_set_baseline`; nothing existing moves generations between owners.
+- 5 `PUT/DELETE /games/{slug}/save-link` - api/games.py; reuses `set_favorite` shape; no existing linking endpoint.
+- 6 tests - src/tests/test_save_links.py.
+- 7 api.ts save_owner + linkSave/unlinkSave - reuses setFavorite shape.
+- 8 SharedSavePanel.tsx (new) - reuses listGames, getSaveMeta, Modal; no existing component edits cross-game links.
+- 9 render in GameConfig Advanced - reuses sharedLayout/gameConsole.
+- 10 docs - CLAUDE.md, ARCHITECTURE.md.
 
 ## 9. Review
 ### Findings: TBD
@@ -95,3 +92,4 @@ See issue #756: link/unlink in settings; push from one pulled by the other at it
 - 2026-12-06 design: scope=backend+ui, plan_target=both, difficulty=6/10, breaking=no
 - 2026-12-06 bplan: 7 steps written, backend_pattern=API-layer owner resolution via games.save_owner
 - 2026-12-06 fplan: 5 steps written, visual_pattern=input-group in GameConfig Advanced + EmulatorSwitchModal-style keep modal
+- 2026-12-06 merge: 3 conflicts resolved, 0 unresolved
