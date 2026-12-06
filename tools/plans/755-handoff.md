@@ -4,7 +4,7 @@
 - Issue: #755
 - Branch: feature/755-favorites
 - PR: none
-- Status: planned
+- Status: implementing
 - Created: 2026-12-06
 - Fix attempts: 0
 

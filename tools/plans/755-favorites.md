@@ -4,7 +4,7 @@ Source plans: tools/plans/755-favorites-frontend.md (fplan), tools/plans/755-fav
 Issue: #755
 Branch: feature/755-favorites
 PR: none
-Status: planned
+Status: implementing
 Fix attempts: 0
 
 ## Goal
