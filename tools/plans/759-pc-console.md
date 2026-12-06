@@ -10,7 +10,7 @@ Fix attempts: 0
 PC games (no ROM; executable + per-device save file or folder) can be added from the GUI, launched via `emusync run` from their own folder, and synced, with ROM-only UI hidden and no schema change.
 
 ## Steps
-- [ ] 1. `pc` console definition: label "PC", abbr "PC", `system_keys: []`, `rom_extensions: []`, `databases: []`, `folder_names: ["pc"]`, `standalones: []`, `suggestions: []`, no shared flags.
+- [x] 1. `pc` console definition: label "PC", abbr "PC", `system_keys: []`, `rom_extensions: []`, `databases: []`, `folder_names: ["pc"]`, `standalones: []`, `suggestions: []`, no shared flags.
   - Files: src/cli/consoles_data.py
   - Reuses: `_IMPORT_CONSOLES` entry shape, `_prepare_console_seed_data`, `Store.seed_console_defs`
   - New: none
