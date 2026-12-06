@@ -35,7 +35,7 @@ Linked games on the same console resolve to one server save/state timeline, lock
   - Files: src/server/store/save_links.py (new), src/server/store/__init__.py, src/server/store/games.py (`remove_game`)
   - Reuses: blobs.py `_newest_row`, `_blob_path`, `_push_blob`, `_restore_blob`, `_set_baseline`; locks/conflicts untouched.
   - New: `link_save`/`unlink_save` - no existing method moves generations between owners.
-- [ ] 5. Routes in api/games.py: `PUT /games/{slug}/save-link` body `SaveLinkRequest(target: str = "", keep: str = "self")` -> 404 unknown slug/target, 400 on ValueError or `keep` not in self/target, returns updated `_game_dict`; `DELETE /games/{slug}/save-link` -> 404 unknown, 400 if not linked and no members, returns `_game_dict`. Activity log line for each.
+- [x] 5. Routes in api/games.py: `PUT /games/{slug}/save-link` body `SaveLinkRequest(target: str = "", keep: str = "self")` -> 404 unknown slug/target, 400 on ValueError or `keep` not in self/target, returns updated `_game_dict`; `DELETE /games/{slug}/save-link` -> 404 unknown, 400 if not linked and no members, returns `_game_dict`. Activity log line for each.
   - Files: src/server/api/games.py
   - Reuses: `set_favorite` route shape, `_game_dict`, `_print_activity`.
   - New: two routes - linking has no existing endpoint (`PUT /games/{slug}` requires name and renames).

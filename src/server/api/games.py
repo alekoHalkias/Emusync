@@ -130,6 +130,39 @@ def set_favorite(slug: str, req: FavoriteRequest, device_id: str = Depends(_auth
     return _game_dict(store.get_game(slug))
 
 
+class SaveLinkRequest(BaseModel):
+    target: str = ""
+    keep: str = "self"  # which current save survives when both have one: "self" / "target"
+
+
+@router.put("/games/{slug}/save-link")
+def link_save(slug: str, req: SaveLinkRequest, device_id: str = Depends(_auth)) -> dict:
+    """Share *slug*'s save/state timeline with *target*'s group (#756)."""
+    store = _get_store()
+    try:
+        store.link_save(slug, req.target, req.keep)
+    except LookupError:
+        raise HTTPException(status_code=404, detail="Game not found")
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    _print_activity(f"{slug} now shares its save with {req.target}")
+    return _game_dict(store.get_game(slug))
+
+
+@router.delete("/games/{slug}/save-link")
+def unlink_save(slug: str, device_id: str = Depends(_auth)) -> dict:
+    """Give *slug* its own save timeline again, starting from the shared one (#756)."""
+    store = _get_store()
+    try:
+        store.unlink_save(slug)
+    except LookupError:
+        raise HTTPException(status_code=404, detail="Game not found")
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    _print_activity(f"{slug} no longer shares its save")
+    return _game_dict(store.get_game(slug))
+
+
 @router.delete("/games/{slug}")
 def delete_game(slug: str, device_id: str = Depends(_auth)) -> dict:
     if not _get_store().get_game(slug):
