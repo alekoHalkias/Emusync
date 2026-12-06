@@ -3,8 +3,8 @@
 ## Metadata
 - Issue: #755
 - Branch: feature/755-favorites
-- PR: none
-- Status: implemented
+- PR: #757
+- Status: shipped
 - Created: 2026-12-06
 - Fix attempts: 0
 
@@ -98,8 +98,8 @@ Docs
 ### Blockers: TBD
 
 ## 10. Ship
-### Status: pending
-### PR: none
+### Status: shipped
+### PR: #757
 ### Server Sync: pending
 ### Doc Sync: pending
 
@@ -129,3 +129,4 @@ Docs
 - 2026-12-06 implement: step 12 done (frontend verification (tsc, build))
 - 2026-12-06 implement: step 13 done (docs for favorites)
 - 2026-12-06 implement: all 13 steps done
+- 2026-12-06 ship: tests pass (812 passed), PR #757 opened

@@ -3,7 +3,7 @@
 Source plans: tools/plans/755-favorites-frontend.md (fplan), tools/plans/755-favorites.md (bplan; this file, overwritten)
 Issue: #755
 Branch: feature/755-favorites
-PR: none
+PR: #757
 Status: implemented
 Fix attempts: 0
 
