@@ -3,7 +3,7 @@
 ## Metadata
 - Issue: #759
 - Branch: feature/759-pc-console
-- PR: none
+- PR: #760
 - Status: shipped
 - Created: 2026-12-06
 - Fix attempts: 0
@@ -113,9 +113,9 @@ Tests
 
 ## 10. Ship
 ### Status: shipped
-### PR: none
-### Server Sync: pending
-### Doc Sync: pending
+### PR: #760
+### Server Sync: done
+### Doc Sync: done
 
 ## 11. Fix Attempts
 ### Attempt 1: test_every_console_def_declares_databases failed (pc has no databases); exempt ROM-less consoles in the test
@@ -145,3 +145,6 @@ Tests
 - 2026-12-06 implement: R1 R2 done (no on-disk rename for PC games; no ROM identity dedup for PC games)
 - 2026-12-06 ship: make test failed (1), fix attempt 1 planned
 - 2026-12-06 implement: F1.1 done; make test 836 passed
+- 2026-12-06 ship: PR #760 opened, mergeable
+- 2026-12-06 ship: server sync done
+- 2026-12-06 ship: doc sync updated CLAUDE.md (rename/dedup notes); ARCHITECTURE.md updated in step 10; GOTCHAS.md not needed

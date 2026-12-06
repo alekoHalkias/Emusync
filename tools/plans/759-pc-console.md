@@ -2,7 +2,7 @@
 
 Source plans: tools/plans/759-pc-console.md (bplan, commit 4cb203cf), tools/plans/759-pc-console-frontend.md (fplan, commit 10844f68)
 Branch: feature/759-pc-console
-PR: none
+PR: #760
 Status: implemented
 Fix attempts: 0
 
