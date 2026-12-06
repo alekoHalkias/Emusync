@@ -15,7 +15,7 @@ Store one shared favorite flag per game on the server, and let the GUI star game
   - Files: src/server/store/schema.py
   - Reuses: `_try` ALTER pattern (switch_title_id block), `_SCHEMA`.
   - New: v39 block - required by the schema recipe; v39 verified free on all branches.
-- [ ] 2. Model + reads + write: `Game.favorite: bool = False`; `list_games`/`get_game` select `favorite`; `games_overview` selects `g.favorite` and returns `"favorite": bool(r["favorite"])`; new `set_game_favorite(slug, favorite)`.
+- [x] 2. Model + reads + write: `Game.favorite: bool = False`; `list_games`/`get_game` select `favorite`; `games_overview` selects `g.favorite` and returns `"favorite": bool(r["favorite"])`; new `set_game_favorite(slug, favorite)`.
   - Files: src/server/store/models.py, src/server/store/games.py
   - Reuses: `Game(**dict(r))`, overview row dict, `update_game_switch_title_id` shape.
   - New: `set_game_favorite` - no updater touches the column.

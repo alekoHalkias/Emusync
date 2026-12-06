@@ -20,6 +20,7 @@ class Game:
     console: str = ""
     sgdb_game_id: Optional[int] = None
     switch_title_id: str = ""
+    favorite: bool = False  # shared by every device (#755)
 
 
 @dataclass

@@ -12,6 +12,11 @@ def rom_basename(path: str) -> str:
     return path.replace("\\", "/").rstrip("/").rsplit("/", 1)[-1].casefold()
 
 
+def _game(row) -> Game:
+    """Row to Game; SQLite stores `favorite` as 0/1."""
+    return Game(**{**dict(row), "favorite": bool(row["favorite"])})
+
+
 class GameMixin:
     """Operates on `self._conn`; mixed into Store."""
 
@@ -55,6 +60,13 @@ class GameMixin:
         )
         self._conn.commit()
 
+    def set_game_favorite(self, slug: str, favorite: bool) -> None:
+        """Star or unstar a game; one flag shared by every device (#755)."""
+        self._conn.execute(
+            "UPDATE games SET favorite = ? WHERE slug = ?", (1 if favorite else 0, slug)
+        )
+        self._conn.commit()
+
     def remove_game(self, slug: str) -> None:
         # Drop on-disk save/state blobs first; the rows go via FK cascade, but the
         # files would otherwise be orphaned (issue #239).
@@ -64,15 +76,15 @@ class GameMixin:
 
     def list_games(self) -> list[Game]:
         rows = self._conn.execute(
-            "SELECT slug, name, console, sgdb_game_id, switch_title_id FROM games"
+            "SELECT slug, name, console, sgdb_game_id, switch_title_id, favorite FROM games"
         ).fetchall()
-        return [Game(**dict(r)) for r in rows]
+        return [_game(r) for r in rows]
 
     def get_game(self, slug: str) -> Optional[Game]:
         row = self._conn.execute(
-            "SELECT slug, name, console, sgdb_game_id, switch_title_id FROM games WHERE slug = ?", (slug,)
+            "SELECT slug, name, console, sgdb_game_id, switch_title_id, favorite FROM games WHERE slug = ?", (slug,)
         ).fetchone()
-        return Game(**dict(row)) if row else None
+        return _game(row) if row else None
 
 
 class GameDeviceMixin:
@@ -244,7 +256,7 @@ class GameDeviceMixin:
         the newest generation (rowid DESC = the current blob, matching blobs.py).
         """
         rows = self._conn.execute(
-            """SELECT g.slug, g.name, g.console,
+            """SELECT g.slug, g.name, g.console, g.favorite,
                       l.device_id      AS lock_device_id,
                       (SELECT s.pushed_at FROM saves s
                          WHERE s.game_slug = g.slug
@@ -265,6 +277,7 @@ class GameDeviceMixin:
                 "slug": r["slug"],
                 "name": r["name"],
                 "console": r["console"],
+                "favorite": bool(r["favorite"]),
                 "locked": r["lock_device_id"] is not None,
                 "lock_device_id": r["lock_device_id"],
                 "last_push": r["last_push"],

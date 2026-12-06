@@ -52,7 +52,7 @@ See issue #755: toggle from card/modal; Favorites section across consoles hidden
 ### Outline:
 Backend
 - 1 schema v39 `games.favorite` (store/schema.py) [done]
-- 2 `Game.favorite`, reads select it, `set_game_favorite` (store/models.py, store/games.py)
+- 2 `Game.favorite`, reads select it, `set_game_favorite` (store/models.py, store/games.py) [done]
 - 3 `PUT /games/{slug}/favorite`, `_game_dict` field (api/games.py)
 Frontend
 - 5 `setFavorite` + overview mapping (api.ts, useGameList.ts)
@@ -79,7 +79,7 @@ Docs
 ## 8. Implementation Steps
 ### Steps: see tools/plans/755-favorites.md (merged, 13 steps)
 - 1 schema v39 - store/schema.py - reuses `_try` ALTER - new v39 block required by recipe. [done]
-- 2 model/reads/`set_game_favorite` - store/models.py, store/games.py - reuses `Game(**dict(r))`, overview dict - new setter, no updater for the column.
+- 2 model/reads/`set_game_favorite` - store/models.py, store/games.py - reuses `Game(**dict(r))`, overview dict - new setter, no updater for the column. [done]
 - 3 `PUT /games/{slug}/favorite` + `_game_dict` - api/games.py - reuses 404 check, `_game_dict` - new route since `PUT /games/{slug}` needs name.
 - 4 tests/test_favorites.py - reuses conftest fixtures.
 - 5 api.ts `setFavorite`, useGameList mapping - reuses `_fetch`, `writeCache`.
@@ -116,3 +116,4 @@ Docs
 - 2026-12-06 merge: 3 conflicts resolved, 0 unresolved
 - 2026-12-06 tplan: test_file=src/tests/test_favorites.py, 7 test cases defined
 - 2026-12-06 implement: step 1 done (schema v39 adds games.favorite)
+- 2026-12-06 implement: step 2 done (Game.favorite, reads select it, set_game_favorite)
