@@ -4,7 +4,7 @@
 - Issue: #755
 - Branch: feature/755-favorites
 - PR: #757
-- Status: implementing
+- Status: shipped
 - Created: 2026-12-06
 - Fix attempts: 0
 
@@ -101,7 +101,7 @@ Docs
 ### Status: shipped
 ### PR: #757
 ### Server Sync: done
-### Doc Sync: pending
+### Doc Sync: done
 
 ## 11. Fix Attempts
 ### Attempt 1: none
@@ -134,3 +134,5 @@ Docs
 - 2026-12-06 ship: server sync done (health ok)
 - 2026-12-06 ship: PR #757 CONFLICTING with main after #754 merged (CLAUDE.md, .claude/testing-guide.md only); stopped before doc sync per ship step 3d
 - 2026-12-06 ship: merged origin/main (#754); resolved CLAUDE.md + testing-guide.md by keeping both entries; make test 817 passed
+- 2026-12-06 ship: server sync done after merge (health ok)
+- 2026-12-06 ship: doc sync updated ARCHITECTURE.md (GameCard, GameModal rows); GOTCHAS.md and CLAUDE.md already current
