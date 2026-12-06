@@ -27,6 +27,9 @@ export function setConsoleDefsForLayout(defs: ConsoleOption[]): void {
   _consoleLayoutFlags = flags;
 }
 
+// PC games (#759): no ROM, no emulator; rom_path holds the executable.
+export const isPcConsole = (consoleKeyOrAbbr: string): boolean => (consoleKeyOrAbbr || "").toLowerCase() === "pc";
+
 const _FALLBACK_SHARED_SAVE_LAYOUT = new Set(["ps2", "dc", "gamecube", "gc", "psp", "3ds"]);
 export function usesSharedSaveLayout(consoleKeyOrAbbr: string): boolean {
   const k = (consoleKeyOrAbbr || "").toLowerCase();

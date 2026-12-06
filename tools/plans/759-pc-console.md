@@ -23,7 +23,7 @@ PC games (no ROM; executable + per-device save file or folder) can be added from
   - Reuses: existing `_launch_and_wait`, cached `gd`
   - New: `_launch_cwd` (3 lines) - nothing sets a launch cwd today
   - Affected tests: the 9 `_launch_and_wait` stubs in src/tests/test_run_reconcile.py and src/tests/test_switch_profile.py (`lambda argv, pid_file: 0`, `_fake_launch`) gain a `cwd=None` parameter in the same step, or they fail with TypeError.
-- [ ] 4. Renderer helper `isPcConsole(consoleKeyOrAbbr)` (case-insensitive `"pc"`).
+- [x] 4. Renderer helper `isPcConsole(consoleKeyOrAbbr)` (case-insensitive `"pc"`).
   - Files: src/gui/renderer/src/components/console-import/helpers.ts
   - Reuses: sits beside `usesSharedSaveLayout`
   - New: helper - no ROM-less console check exists

@@ -96,7 +96,7 @@ Tests
 1. [done] pc console def - src/cli/consoles_data.py - reuses _IMPORT_CONSOLES/seed_console_defs.
 2. [done] device PUT skips console upsert for pc - src/server/api/games.py - reuses existing guard.
 3. [done] launch cwd for executables - cli/run_offline.py, cli/run.py - reuses _launch_and_wait; new _launch_cwd (nothing sets cwd today).
-4. isPcConsole helper - console-import/helpers.ts - new (no ROM-less check exists).
+4. [done] isPcConsole helper - console-import/helpers.ts - new (no ROM-less check exists).
 5. filter pc from import wizards - useConsoleImport.ts, LibraryImport.tsx, electron/emulator/library.ts.
 6. PcGameModal + ImportWizard choice - new modal (ConsoleImport is emulator/ROM-scan specific); reuses addGame/setGameDevice/dialogs.
 7. GameConfig pc mode - GameConfig.tsx, useGameEmulator.ts - reuses raw-input branch.
@@ -131,3 +131,4 @@ Tests
 - 2026-12-06 implement: step 1 done (add pc console definition)
 - 2026-12-06 implement: step 2 done (skip console upsert for pc games)
 - 2026-12-06 implement: step 3 done (launch pc executables from their own folder)
+- 2026-12-06 implement: step 4 done (isPcConsole helper)
