@@ -39,7 +39,7 @@ Linked games on the same console resolve to one server save/state timeline, lock
   - Files: src/server/api/games.py
   - Reuses: `set_favorite` route shape, `_game_dict`, `_print_activity`.
   - New: two routes - linking has no existing endpoint (`PUT /games/{slug}` requires name and renames).
-- [ ] 6. Tests (new src/tests/test_save_links.py, real SQLite, `client` fixture + `AUTH` as in test_integration.py): link happy path; 400 cross-console, shared-memcard console, self-link, already-linked; 404 unknown target; push via member A then pull via member B returns the same hash and B's baseline is set on the root; history/restore through a member hit the root; lock acquired via A makes B report locked (and 409 on acquire from another device); keep=self and keep=target with both sides saved (current hash + the other in history); unlink of a member and of a root leave both with a current save; deleting a root keeps members' save; overview `locked`/`last_push`/`save_owner` for members.
+- [ ] 6. Tests (see ## Testing; new src/tests/test_save_links.py, real SQLite, `client` fixture + `AUTH` as in test_integration.py): link happy path; 400 cross-console, shared-memcard console, self-link, already-linked; 404 unknown target; push via member A then pull via member B returns the same hash and B's baseline is set on the root; history/restore through a member hit the root; lock acquired via A makes B report locked (and 409 on acquire from another device); keep=self and keep=target with both sides saved (current hash + the other in history); unlink of a member and of a root leave both with a current save; deleting a root keeps members' save; overview `locked`/`last_push`/`save_owner` for members.
   - Files: src/tests/test_save_links.py
 - [ ] 7. api.ts: `Game.save_owner?: string` and `GameOverview.save_owner?: string` (absent on older servers); `linkSave(slug, target, keep: "self" | "target")` -> `PUT /games/{slug}/save-link`; `unlinkSave(slug)` -> `DELETE /games/{slug}/save-link`.
   - Files: src/gui/renderer/src/api.ts
@@ -54,6 +54,30 @@ Linked games on the same console resolve to one server save/state timeline, lock
   - Reuses: existing `sharedLayout`, `gameConsole`.
 - [ ] 10. Docs: CLAUDE.md (Saves/sync rule: `games.save_owner` v40, resolve only in the API via `store.save_owner`, flat groups, never on shared-memcard consoles; GUI line for SharedSavePanel), src/docs/ARCHITECTURE.md (save-link routes, SharedSavePanel), backend-design-guide already updated.
   - Files: CLAUDE.md, src/docs/ARCHITECTURE.md
+
+## Testing
+- **Test File**: src/tests/test_save_links.py (new; distinct area). Helpers reused: conftest `client`, `AUTH`, `_device_auth`, `tree`; `live_server` + `_device_client`/`_write_cfg` pattern from test_manual_transfer_cli.py; v39 migration test shape from test_favorites.py. Existing suites test_saves, test_state_sync, test_locks, test_conflict_check, test_games, test_favorites must pass unchanged (regression net for the resolution change).
+- **Test Cases**:
+  - link happy path: `PUT /games/b/save-link {target: a}` -> 200, `save_owner == "a"` on GET game, list, overview, and from a second device.
+  - round trip: push via a, `GET /games/b/save` returns the same bytes/hash; b's device baseline is set (conflict check via b reports no conflict).
+  - states: push state via b, pull state via a.
+  - history/restore via member: `GET /games/b/save/history` equals a's; restore through b changes a's current.
+  - group lock: device 1 locks a; device 2 `POST /games/b/lock` -> 409, `GET /games/b/lock` shows device 1; overview marks b locked.
+  - keep=self / keep=target with both saved: current hash is the chosen one, the other hash is in the group history.
+  - unlink member: b gets its own current equal to the shared one, a keeps its timeline; later pushes diverge.
+  - unlink root: a member becomes root and keeps the current save; the remaining member follows it.
+  - delete root game: member still pulls its save.
+  - CLI: `game pull-save b <path>` against live_server after a push via a writes a's bytes to b's own path.
+  - migration: `schema._migrate(conn, from_version=39)` adds `save_owner` default ''.
+- **Edge Cases**:
+  - 400: different consoles, shared-memcard console (seeded console_defs), self-link, slug already linked, `keep` not self/target; unlink of an unlinked game.
+  - 404: unknown slug or target on link/unlink.
+  - link where only the target has a save (no copy, no extra generation) and where only the slug has one (copied onto the root).
+  - target is itself a member: link resolves to its root (flat groups).
+- **Integration Points**:
+  - `api/blobs.py` `_BlobKind` handlers, `api/locks.py`, `api/conflicts.py` resolving through `store.save_owner`.
+  - `games_overview` COALESCE joins (locked, last_push).
+  - `remove_game` promoting a member before deletion.
 
 ## Checklist
 Schema bump: yes (v40). New IPC channel (+ emusync.d.ts): no. New CLI subcommand: no. Config/data file change: no.

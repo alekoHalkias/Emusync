@@ -44,12 +44,26 @@ See issue #756: link/unlink in settings; push from one pulled by the other at it
 ### Unresolved Conflicts: none
 
 ## 6. Testing Plan
-### Test File: TBD
-### Test Cases: TBD
-### Edge Cases: TBD
-### Integration Points: TBD
-### Outline: TBD
-### Summary: TBD
+### Test File: src/tests/test_save_links.py
+### Test Cases: link happy path (all payloads + second device); push/pull save round trip a->b incl. baseline; state round trip; history/restore via member; group lock 409; keep=self/target; unlink member; unlink root (promotion); delete root keeps member save; CLI pull-save writes b's own path (live_server); v40 migration.
+### Edge Cases: 400 cross-console / shared-memcard / self / already linked / bad keep / unlink unlinked; 404 unknown slug/target; one-sided saves; target is a member (resolves to root).
+### Integration Points: api/blobs.py handlers, locks, conflicts via store.save_owner; games_overview joins; remove_game promotion. Existing test_saves/test_state_sync/test_locks/test_conflict_check/test_games/test_favorites pass unchanged.
+### Outline:
+Backend
+- 1 Schema v40 `games.save_owner` ('' = own timeline) in models, list/get game, `_game_dict`.
+- 2 `store.save_owner(slug)`; overview lock and last_push join on the group root, payload carries `save_owner`.
+- 3 Save/state/lock/conflict/integrity routes pass the resolved root to unchanged store methods (CLI untouched).
+- 4 `store/save_links.py`: `link_save(slug, target, keep)` (same console, not shared-memcard, flat groups; losing save kept in history; baselines carried) and `unlink_save(slug)` (copy current + baselines, promote a new root when the root leaves); `remove_game` unlinks a root first.
+- 5 `PUT` / `DELETE /games/{slug}/save-link`.
+Frontend
+- 7 api.ts `save_owner`, `linkSave`, `unlinkSave`.
+- 8 `game-config/SharedSavePanel.tsx`: "Share save with" select, keep-which-save modal when both have saves, Unlink.
+- 9 Rendered in GameConfig Advanced (hidden on new games and shared-layout consoles).
+Tests
+- 6 `src/tests/test_save_links.py`: 11 cases + edge cases above; existing sync suites as regression net.
+Docs
+- 10 CLAUDE.md and ARCHITECTURE.md.
+### Summary: Linked games on one console share a single server save/state timeline, lock and conflict record, resolved server-side, while each game keeps writing its own local save file.
 
 ## 7. Test Design
 ### Test Scope: TBD
@@ -93,3 +107,4 @@ See issue #756: link/unlink in settings; push from one pulled by the other at it
 - 2026-12-06 bplan: 7 steps written, backend_pattern=API-layer owner resolution via games.save_owner
 - 2026-12-06 fplan: 5 steps written, visual_pattern=input-group in GameConfig Advanced + EmulatorSwitchModal-style keep modal
 - 2026-12-06 merge: 3 conflicts resolved, 0 unresolved
+\n- 2026-12-06 tplan: test_file=src/tests/test_save_links.py, 11 test cases defined\n

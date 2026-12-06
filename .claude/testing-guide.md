@@ -75,3 +75,6 @@ A main-process helper that moves user files lives in its own module importing on
 
 ### Additive response fields (#755)
 A new field on an existing payload is asserted on every route that returns it (list, get, overview) plus a second-device read when the value is meant to be shared; check no exact key-set assertion covers that payload before adding it.
+
+### Server-side resolution (#756)
+When routes start resolving a slug to another owner, the existing per-route suites must pass unchanged; new tests drive each resolved route through the alias slug and assert against the owner slug, plus one CLI `live_server` case proving the client writes its own local path.
