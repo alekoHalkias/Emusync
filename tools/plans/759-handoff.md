@@ -4,7 +4,7 @@
 - Issue: #759
 - Branch: feature/759-pc-console
 - PR: none
-- Status: planned
+- Status: implementing
 - Created: 2026-12-06
 - Fix attempts: 0
 
@@ -127,3 +127,4 @@ Tests
 - 2026-12-06 fplan: 7 steps written, visual_pattern=ImportWizard choice card + settings-form modal, GameConfig reuse
 - 2026-12-06 merge: 4 conflicts resolved, 0 unresolved
 - 2026-12-06 tplan: test_file=test_defs_api/test_devices/test_run_reconcile (extended), 4 test cases defined
+- 2026-12-06 implement: plan approved, implementing
