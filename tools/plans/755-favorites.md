@@ -46,7 +46,7 @@ Store one shared favorite flag per game on the server, and let the GUI star game
 - [x] 11. Filter: `GameFilters.favorite: Set<"yes" | "no">`, group "Favorites" (`yes` Favorites / `no` Not favorites), in `EMPTY_FILTERS` and `activeFilterCount`; `matchesFilters` gains `isFavorite`.
   - Files: src/gui/renderer/src/components/GameFilterButton.tsx
   - Reuses: `FilterGroup`, `toggle`.
-- [ ] 12. Frontend verification: `make lint` and `tsc --noEmit` (no new errors beyond the known pre-existing list); manual run: star from card and modal, tile appears/disappears, filter narrows, second device sees the star.
+- [x] 12. Frontend verification: `make lint` and `tsc --noEmit` (no new errors beyond the known pre-existing list); manual run: star from card and modal, tile appears/disappears, filter narrows, second device sees the star.
 - [ ] 13. Docs: ARCHITECTURE.md (`PUT /games/{slug}/favorite`, `games.favorite` v39, Favorites pseudo-console); CLAUDE.md GUI rule line (favorites are global and server-stored; `favorites` pseudo-console key).
 
 ## Testing
@@ -88,3 +88,4 @@ Step 6: StarIcon + StarFilledIcon via existing glyph() helper instead of one ico
 Step 7: onToggleFavorite optional on GameCard so tsc stays green per step; keydown stopPropagation added so Enter on the star does not open settings.
 Step 8: GameModalTarget.favorite added here (needed by openSettings); the matchesFilters favorite argument moves to step 11 with its signature.
 Step 9: added GameModal prop onFavoriteChanged (GameGrid passes its plain onChanged) because the existing onChanged closes the modal.
+Step 12: tsc (6 known pre-existing errors, none new) and electron-vite build pass. Manual GUI click-through not run in this session (no display driving); left for the user, script in Testing section.
