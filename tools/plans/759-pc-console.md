@@ -43,7 +43,7 @@ PC games (no ROM; executable + per-device save file or folder) can be added from
   - Files: src/gui/renderer/src/components/game-list/GameDeviceModal.tsx
   - Reuses: `isPcConsole`
   - New: none
-- [ ] 9. Tests (extend existing files, real SQLite, no mocks):
+- [x] 9. Tests (extend existing files, real SQLite, no mocks):
   - src/tests/test_defs_api.py (`seeded_client`): `pc` is in the seeded console defs with `shared_memcard` false, and `pc` in `/console-folder-names`.
   - src/tests/test_devices.py (after the #539/#629 console-row tests): `POST /games` console `PC` + `PUT /games/{slug}/device` with exe `rom_path`, `%ROM%` command and folder `save_path` returns ok; `GET /devices/{id}/consoles` has no PC row. Control: the same PUT for a `GBA` game still creates its row (existing behavior, one assert).
   - src/tests/test_run_reconcile.py: `_launch_cwd` units (exe as argv[0] gives its folder; `umu-run` + `.exe` gives its folder; `retroarch -L core.so rom.gba` gives None; blank rom_path gives None).
@@ -84,3 +84,4 @@ Schema bump: no. New IPC channel (+ emusync.d.ts): no. New CLI subcommand: no. C
 
 ## Log
 - 2026-12-06 merge: reconciled bplan + fplan
+Step 9: control case reuses test_devices.py:_seed_console (SNES) instead of a new GBA game.

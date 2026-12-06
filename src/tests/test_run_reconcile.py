@@ -1234,3 +1234,20 @@ def test_reconcile_folder_card_vs_raw_server_copy_local_wins(tmp_path, live_serv
     assert (save_b / "GAME" / "data.bin").read_bytes() == b"FOLDER-PROGRESS"
     conflicts = json.loads((tmp_path / "save_conflicts.json").read_text())
     assert conflicts[0]["winner"] == "local"
+
+
+# ── launch working directory (#759) ───────────────────────────────────────────
+
+def test_launch_cwd_runs_pc_executables_from_their_folder():
+    from cli.run_offline import _launch_cwd
+    exe = "/home/u/Games/Recomp Library/smb1r/SMB1R.x86_64"
+    assert _launch_cwd(exe, (exe, "--fullscreen")) == "/home/u/Games/Recomp Library/smb1r"
+    win = "/home/u/Games/Recomp Library/metal-arms/ma_win.exe"
+    assert _launch_cwd(win, ("umu-run", win)) == "/home/u/Games/Recomp Library/metal-arms"
+
+
+def test_launch_cwd_leaves_emulators_alone():
+    from cli.run_offline import _launch_cwd
+    rom = "/roms/gba/zelda.gba"
+    assert _launch_cwd(rom, ("retroarch", "-L", "mgba.so", rom)) is None
+    assert _launch_cwd("", ("retroarch",)) is None
