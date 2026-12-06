@@ -30,9 +30,9 @@ See issue #755: toggle from card/modal; Favorites section across consoles hidden
 ### Backwards Compatibility: non-breaking. Additive column with default, additive response field, new route. New GUI on old server: favorite undefined = false, toggle errors.
 
 ## 3. Frontend Plan
-### Design Alignment: TBD
-### Visual Pattern: TBD
-### Recommendations: TBD
+### Design Alignment: Favorites = second pseudo-console beside "All games" (#720), reusing GameGrid's cross-console `isAll` mode; card star = fixed-width `game-card-btn` beside Play; modal star = `btn btn-ghost` in `modal-header`; filter = one more `FilterGroup`; errors via GameGrid `bulkMsg`.
+### Visual Pattern: pseudo-console tile + icon toggle button; no new modal or layout.
+### Recommendations: no optimistic state in the grid (await PUT, then silent `onChanged()` reload); modal keeps local `fav` and reverts on failure. Plan file: tools/plans/755-favorites-frontend.md (to be merged).
 
 ## 4. Backend Plan
 ### Design Alignment: fits schema-evolution recipe (v39 additive column), inline SQL column lists, thin route + one store method.
@@ -66,6 +66,15 @@ See issue #755: toggle from card/modal; Favorites section across consoles hidden
 - B4 `PUT /games/{slug}/favorite` + `_game_dict` field - files: api/games.py - reuses `_game_dict`, 404 check - new route because `PUT /games/{slug}` requires name and renames.
 - B5 tests src/tests/test_favorites.py - reuses conftest `client`, `AUTH`, `_device_auth`.
 - B6 docs ARCHITECTURE.md + CLAUDE.md.
+- F1 types + `setFavorite` + overview mapping - files: api.ts, game-list/useGameList.ts - reuses `_fetch`, `writeCache` - new `setFavorite` because nothing calls the route.
+- F2 `StarIcon` - files: icons.tsx - new, no star icon exists.
+- F3 card star - files: GameCard.tsx, styles.css - reuses `game-card-btn`, Play stopPropagation pattern.
+- F4 grid wiring - files: GameGrid.tsx - reuses `bulkMsg`, `onChanged`, `isAll`.
+- F5 modal star - files: GameModal.tsx - reuses `onChanged`, modal-header.
+- F6 Favorites tile + route - files: ConsoleGrid.tsx, App.tsx - reuses "all" pseudo-console path.
+- F7 filter group - files: GameFilterButton.tsx, GameGrid.tsx - reuses `FilterGroup`, `toggle`.
+- F8 verification: tsc/lint + manual (no renderer test framework).
+- F9 docs.
 
 ## 9. Review
 ### Findings: TBD
@@ -87,3 +96,4 @@ See issue #755: toggle from card/modal; Favorites section across consoles hidden
 - 2026-12-06 issue: workflow initialized
 - 2026-12-06 design: scope=backend+ui, plan_target=both, difficulty=3/10, breaking=no
 - 2026-12-06 bplan: 6 steps written, backend_pattern=additive column + dedicated toggle route
+- 2026-12-06 fplan: 9 steps written, visual_pattern=pseudo-console tile + icon toggle
