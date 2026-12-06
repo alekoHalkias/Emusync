@@ -4,7 +4,7 @@
 - Issue: #756
 - Branch: feature/756-shared-saves
 - PR: none
-- Status: implementing
+- Status: implemented
 - Created: 2026-12-06
 - Fix attempts: 0
 
@@ -62,7 +62,7 @@ Frontend
 Tests
 - [done] 6 `src/tests/test_save_links.py`: 11 cases + edge cases above; existing sync suites as regression net.
 Docs
-- 10 CLAUDE.md and ARCHITECTURE.md.
+- [done] 10 CLAUDE.md and ARCHITECTURE.md.
 ### Summary: Linked games on one console share a single server save/state timeline, lock and conflict record, resolved server-side, while each game keeps writing its own local save file.
 
 ## 7. Test Design
@@ -118,3 +118,4 @@ Docs
 - 2026-12-06 implement: step 7 done (api.ts save_owner, linkSave, unlinkSave)
 - 2026-12-06 implement: step 8 done (SharedSavePanel)
 - 2026-12-06 implement: step 9 done (panel in GameConfig Advanced)
+- 2026-12-06 implement: step 10 done (docs)

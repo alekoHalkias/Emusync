@@ -4,7 +4,7 @@ Source plans: tools/plans/756-shared-saves-frontend.md (removed after merge), to
 Issue: #756
 Branch: feature/756-shared-saves
 PR: none
-Status: implementing
+Status: implemented
 Fix attempts: 0
 
 ## Goal
@@ -52,7 +52,7 @@ Linked games on the same console resolve to one server save/state timeline, lock
 - [x] 9. Render `<SharedSavePanel slug={slug!} console={gameConsole} />` in GameConfig's Advanced section when `!isNew && !sharedLayout && gameConsole`.
   - Files: src/gui/renderer/src/components/GameConfig.tsx
   - Reuses: existing `sharedLayout`, `gameConsole`.
-- [ ] 10. Docs: CLAUDE.md (Saves/sync rule: `games.save_owner` v40, resolve only in the API via `store.save_owner`, flat groups, never on shared-memcard consoles; GUI line for SharedSavePanel), src/docs/ARCHITECTURE.md (save-link routes, SharedSavePanel), backend-design-guide already updated.
+- [x] 10. Docs: CLAUDE.md (Saves/sync rule: `games.save_owner` v40, resolve only in the API via `store.save_owner`, flat groups, never on shared-memcard consoles; GUI line for SharedSavePanel), src/docs/ARCHITECTURE.md (save-link routes, SharedSavePanel), backend-design-guide already updated.
   - Files: CLAUDE.md, src/docs/ARCHITECTURE.md
 
 ## Testing
