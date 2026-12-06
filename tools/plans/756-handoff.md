@@ -56,7 +56,7 @@ Backend
 - [done] 4 `store/save_links.py`: `link_save(slug, target, keep)` (same console, not shared-memcard, flat groups; losing save kept in history; baselines carried) and `unlink_save(slug)` (copy current + baselines, promote a new root when the root leaves); `remove_game` unlinks a root first.
 - [done] 5 `PUT` / `DELETE /games/{slug}/save-link`.
 Frontend
-- 7 api.ts `save_owner`, `linkSave`, `unlinkSave`.
+- [done] 7 api.ts `save_owner`, `linkSave`, `unlinkSave`.
 - 8 `game-config/SharedSavePanel.tsx`: "Share save with" select, keep-which-save modal when both have saves, Unlink.
 - 9 Rendered in GameConfig Advanced (hidden on new games and shared-layout consoles).
 Tests
@@ -115,3 +115,4 @@ Docs
 - 2026-12-06 implement: step 4 done (link_save/unlink_save mixin, root removal promotes a member)
 - 2026-12-06 implement: step 5 done (PUT/DELETE /games/{slug}/save-link)
 - 2026-12-06 implement: step 6 done (test_save_links.py, 14 cases)
+- 2026-12-06 implement: step 7 done (api.ts save_owner, linkSave, unlinkSave)

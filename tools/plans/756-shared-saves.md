@@ -41,7 +41,7 @@ Linked games on the same console resolve to one server save/state timeline, lock
   - New: two routes - linking has no existing endpoint (`PUT /games/{slug}` requires name and renames).
 - [x] 6. Tests (see ## Testing; new src/tests/test_save_links.py, real SQLite, `client` fixture + `AUTH` as in test_integration.py): link happy path; 400 cross-console, shared-memcard console, self-link, already-linked; 404 unknown target; push via member A then pull via member B returns the same hash and B's baseline is set on the root; history/restore through a member hit the root; lock acquired via A makes B report locked (and 409 on acquire from another device); keep=self and keep=target with both sides saved (current hash + the other in history); unlink of a member and of a root leave both with a current save; deleting a root keeps members' save; overview `locked`/`last_push`/`save_owner` for members.
   - Files: src/tests/test_save_links.py
-- [ ] 7. api.ts: `Game.save_owner?: string` and `GameOverview.save_owner?: string` (absent on older servers); `linkSave(slug, target, keep: "self" | "target")` -> `PUT /games/{slug}/save-link`; `unlinkSave(slug)` -> `DELETE /games/{slug}/save-link`.
+- [x] 7. api.ts: `Game.save_owner?: string` and `GameOverview.save_owner?: string` (absent on older servers); `linkSave(slug, target, keep: "self" | "target")` -> `PUT /games/{slug}/save-link`; `unlinkSave(slug)` -> `DELETE /games/{slug}/save-link`.
   - Files: src/gui/renderer/src/api.ts
   - Reuses: `setFavorite` shape, `_fetch`.
   - New: two wrappers - new routes.
