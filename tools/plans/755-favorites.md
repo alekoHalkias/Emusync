@@ -40,7 +40,7 @@ Store one shared favorite flag per game on the server, and let the GUI star game
 - [x] 9. Modal star: `GameModalTarget.favorite?: boolean`; header `btn btn-ghost` with `StarIcon` before Close; local `fav` state, `setFavorite` then `onChanged()`, revert + 12px danger text on failure.
   - Files: src/gui/renderer/src/components/GameModal.tsx
   - Reuses: `onChanged`, `modal-header`.
-- [ ] 10. Favorites tile + route: `ConsoleGrid` inserts `{ key: "favorites", label: "Favorites", abbr: "FAV" }` after "All games" when any `g.favorite`; `App.tsx` `consoleGames` returns `g.favorite` for key `"favorites"`; icon falls back to abbr.
+- [x] 10. Favorites tile + route: `ConsoleGrid` inserts `{ key: "favorites", label: "Favorites", abbr: "FAV" }` after "All games" when any `g.favorite`; `App.tsx` `consoleGames` returns `g.favorite` for key `"favorites"`; icon falls back to abbr.
   - Files: src/gui/renderer/src/components/ConsoleGrid.tsx, src/gui/renderer/src/App.tsx
   - Reuses: "all" pseudo-console path (#720).
 - [ ] 11. Filter: `GameFilters.favorite: Set<"yes" | "no">`, group "Favorites" (`yes` Favorites / `no` Not favorites), in `EMPTY_FILTERS` and `activeFilterCount`; `matchesFilters` gains `isFavorite`.

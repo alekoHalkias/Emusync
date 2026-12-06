@@ -278,6 +278,7 @@ export default function App(): React.ReactElement {
   const consoleGames = screen.name === "console"
     ? games.filter((g) => {
         if (screen.key === "all") return true;
+        if (screen.key === "favorites") return !!g.favorite;
         const stored = (g.console ?? "").toUpperCase();
         return stored === screen.abbr.toUpperCase() || stored === screen.key.toUpperCase();
       })
