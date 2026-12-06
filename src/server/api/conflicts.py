@@ -27,7 +27,7 @@ def report_conflict(slug: str, req: ConflictReport, device_id: str = Depends(_au
     if not store.get_game(slug):
         raise HTTPException(status_code=404, detail="Game not found")
     rec = store.add_conflict(
-        slug, req.winner_device_id, req.loser_device_id, req.winner_hash, req.loser_hash,
+        store.save_owner(slug), req.winner_device_id, req.loser_device_id, req.winner_hash, req.loser_hash,
     )
     _print_activity(f"save conflict on {_game_label(slug)} resolved (reported by {_device_label(device_id)})")
     return {"id": rec["id"], "resolved_at": rec["resolved_at"]}
@@ -73,8 +73,9 @@ def check_save_conflict(
     store = _get_store()
     if not store.get_game(slug):
         raise HTTPException(status_code=404, detail="Game not found")
-    server_meta = store.get_save_meta(slug)
-    baseline = store.get_save_sync_baseline(slug, device_id)
+    owner = store.save_owner(slug)  # shared save group (#756)
+    server_meta = store.get_save_meta(owner)
+    baseline = store.get_save_sync_baseline(owner, device_id)
 
     baseline_hash = baseline.get("hash") if baseline else None
     server_hash = server_meta.hash if server_meta else None
@@ -111,7 +112,7 @@ def check_state_conflict(
     store = _get_store()
     if not store.get_game(slug):
         raise HTTPException(status_code=404, detail="Game not found")
-    server_meta = store.get_state_meta(slug)
+    server_meta = store.get_state_meta(store.save_owner(slug))
     server_hash = server_meta.hash if server_meta else None
     diverged = local_hash != server_hash
 

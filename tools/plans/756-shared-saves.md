@@ -23,7 +23,7 @@ Linked games on the same console resolve to one server save/state timeline, lock
   - Files: src/server/store/games.py
   - Reuses: existing `games_overview` query.
   - New: `save_owner` - one-column read used by every resolving route; no existing lookup returns it.
-- [ ] 3. Resolve in the API. `api/blobs.py`: in `_pull`, `_push`, `_meta`, `_sync_baseline`, `_history`, `_restore` replace `slug` with `store.save_owner(slug)` when `not kind.console` (keep the 404 check on the requested slug). `get_game_integrity` resolves too; `list_integrity`/`_damaged_summary` stay keyed by the root (members just show no badge - see Not in this plan). `api/locks.py` acquire/release/get and `api/conflicts.py` report/check routes pass the resolved slug to the store; event-log and activity labels keep the requested slug.
+- [x] 3. Resolve in the API. `api/blobs.py`: in `_pull`, `_push`, `_meta`, `_sync_baseline`, `_history`, `_restore` replace `slug` with `store.save_owner(slug)` when `not kind.console` (keep the 404 check on the requested slug). `get_game_integrity` resolves too; `list_integrity`/`_damaged_summary` stay keyed by the root (members just show no badge - see Not in this plan). `api/locks.py` acquire/release/get and `api/conflicts.py` report/check routes pass the resolved slug to the store; event-log and activity labels keep the requested slug.
   - Files: src/server/api/blobs.py, src/server/api/locks.py, src/server/api/conflicts.py
   - Reuses: all existing `_BlobKind` handlers and store methods unchanged.
   - New: none.
