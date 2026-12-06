@@ -68,6 +68,10 @@ class GameMixin:
         self._conn.commit()
 
     def remove_game(self, slug: str) -> None:
+        # A group root hands its shared save to a member first, or the members'
+        # save rows would cascade away with it (#756).
+        if self._conn.execute("SELECT 1 FROM games WHERE save_owner = ?", (slug,)).fetchone():
+            self.unlink_save(slug)
         # Drop on-disk save/state blobs first; the rows go via FK cascade, but the
         # files would otherwise be orphaned (issue #239).
         self.delete_blobs_for_game(slug)

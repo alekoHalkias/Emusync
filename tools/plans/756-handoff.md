@@ -53,7 +53,7 @@ Backend
 - [done] 1 Schema v40 `games.save_owner` ('' = own timeline) in models, list/get game, `_game_dict`.
 - [done] 2 `store.save_owner(slug)`; overview lock and last_push join on the group root, payload carries `save_owner`.
 - [done] 3 Save/state/lock/conflict/integrity routes pass the resolved root to unchanged store methods (CLI untouched).
-- 4 `store/save_links.py`: `link_save(slug, target, keep)` (same console, not shared-memcard, flat groups; losing save kept in history; baselines carried) and `unlink_save(slug)` (copy current + baselines, promote a new root when the root leaves); `remove_game` unlinks a root first.
+- [done] 4 `store/save_links.py`: `link_save(slug, target, keep)` (same console, not shared-memcard, flat groups; losing save kept in history; baselines carried) and `unlink_save(slug)` (copy current + baselines, promote a new root when the root leaves); `remove_game` unlinks a root first.
 - 5 `PUT` / `DELETE /games/{slug}/save-link`.
 Frontend
 - 7 api.ts `save_owner`, `linkSave`, `unlinkSave`.
@@ -112,3 +112,4 @@ Docs
 - 2026-12-06 implement: step 1 done (schema v40 games.save_owner)
 - 2026-12-06 implement: step 2 done (store.save_owner + overview group joins)
 - 2026-12-06 implement: step 3 done (API routes resolve the group root)
+- 2026-12-06 implement: step 4 done (link_save/unlink_save mixin, root removal promotes a member)

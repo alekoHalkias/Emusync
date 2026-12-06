@@ -17,6 +17,7 @@ from server.store.events import EventMixin
 from server.store.games import GameDeviceMixin, GameMixin
 from server.store.locks import LOCK_TTL_HOURS, LockMixin
 from server.store.metadata import MetadataMixin
+from server.store.save_links import SaveLinkMixin
 from server.store.models import (
     Console,
     Device,
@@ -46,6 +47,7 @@ class Store(
     SettingsMixin,
     SwitchModMixin,
     MetadataMixin,
+    SaveLinkMixin,
     StoreBase,
 ):
     """SQLite-backed store. CRUD is split across the mixins above; connection and
