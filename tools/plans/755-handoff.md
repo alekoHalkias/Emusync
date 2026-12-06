@@ -4,7 +4,7 @@
 - Issue: #755
 - Branch: feature/755-favorites
 - PR: none
-- Status: designed
+- Status: planned
 - Created: 2026-12-06
 - Fix attempts: 0
 
@@ -35,9 +35,9 @@ See issue #755: toggle from card/modal; Favorites section across consoles hidden
 ### Recommendations: TBD
 
 ## 4. Backend Plan
-### Design Alignment: TBD
-### Backend Pattern: TBD
-### Recommendations: TBD
+### Design Alignment: fits schema-evolution recipe (v39 additive column), inline SQL column lists, thin route + one store method.
+### Backend Pattern: dedicated `PUT /games/{slug}/favorite` rather than a field on `GameRequest` (that PUT requires `name` and always renames).
+### Recommendations: none
 
 ## 5. Merged Plan
 ### Conflicts Resolved: none
@@ -59,7 +59,13 @@ See issue #755: toggle from card/modal; Favorites section across consoles hidden
 ### Implementation Checklist: TBD
 
 ## 8. Implementation Steps
-### Steps: TBD (written by /plan skills)
+### Steps: see tools/plans/755-favorites.md
+- B1 schema v39 `games.favorite` - files: store/schema.py - reuses `_try` ALTER pattern, `_SCHEMA` - new v39 block required by recipe.
+- B2 model + reads - files: store/models.py, store/games.py - reuses `Game(**dict(r))`, overview row dict - no new code beyond column.
+- B3 `set_game_favorite` - files: store/games.py - reuses `update_game_switch_title_id` shape - new because no updater touches the column.
+- B4 `PUT /games/{slug}/favorite` + `_game_dict` field - files: api/games.py - reuses `_game_dict`, 404 check - new route because `PUT /games/{slug}` requires name and renames.
+- B5 tests src/tests/test_favorites.py - reuses conftest `client`, `AUTH`, `_device_auth`.
+- B6 docs ARCHITECTURE.md + CLAUDE.md.
 
 ## 9. Review
 ### Findings: TBD
@@ -80,3 +86,4 @@ See issue #755: toggle from card/modal; Favorites section across consoles hidden
 ## 12. Log
 - 2026-12-06 issue: workflow initialized
 - 2026-12-06 design: scope=backend+ui, plan_target=both, difficulty=3/10, breaking=no
+- 2026-12-06 bplan: 6 steps written, backend_pattern=additive column + dedicated toggle route
