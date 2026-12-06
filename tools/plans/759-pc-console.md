@@ -14,7 +14,7 @@ PC games (no ROM; executable + per-device save file or folder) can be added from
   - Files: src/cli/consoles_data.py
   - Reuses: `_IMPORT_CONSOLES` entry shape, `_prepare_console_seed_data`, `Store.seed_console_defs`
   - New: none
-- [ ] 2. `PUT /games/{slug}/device` skips `upsert_console_for_game` when `game.console.lower() == "pc"` (no console row, no `device_extra_folders` growth). The event and activity log stay.
+- [x] 2. `PUT /games/{slug}/device` skips `upsert_console_for_game` when `game.console.lower() == "pc"` (no console row, no `device_extra_folders` growth). The event and activity log stay.
   - Files: src/server/api/games.py
   - Reuses: existing `if game.console and (...)` guard
   - New: none

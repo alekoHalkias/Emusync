@@ -94,7 +94,7 @@ Tests
 ## 8. Implementation Steps
 ### Steps (merged, tools/plans/759-pc-console.md)
 1. [done] pc console def - src/cli/consoles_data.py - reuses _IMPORT_CONSOLES/seed_console_defs.
-2. device PUT skips console upsert for pc - src/server/api/games.py - reuses existing guard.
+2. [done] device PUT skips console upsert for pc - src/server/api/games.py - reuses existing guard.
 3. launch cwd for executables - cli/run_offline.py, cli/run.py - reuses _launch_and_wait; new _launch_cwd (nothing sets cwd today).
 4. isPcConsole helper - console-import/helpers.ts - new (no ROM-less check exists).
 5. filter pc from import wizards - useConsoleImport.ts, LibraryImport.tsx, electron/emulator/library.ts.
@@ -129,3 +129,4 @@ Tests
 - 2026-12-06 tplan: test_file=test_defs_api/test_devices/test_run_reconcile (extended), 4 test cases defined
 - 2026-12-06 implement: plan approved, implementing
 - 2026-12-06 implement: step 1 done (add pc console definition)
+- 2026-12-06 implement: step 2 done (skip console upsert for pc games)

@@ -252,8 +252,9 @@ def set_game_device(slug: str, req: GameDeviceRequest, device_id: str = Depends(
         )
     )
 
-    # Auto-configure console if game has console and paths
-    if game.console and (req.rom_path or req.save_path):
+    # Auto-configure console if game has console and paths. PC games (#759) live
+    # in their own install folders, so they never get a console row.
+    if game.console and game.console.lower() != "pc" and (req.rom_path or req.save_path):
         upsert_console_for_game(
             store, device_id, game.console,
             req.rom_path, req.save_path, req.rom_folder_path,
