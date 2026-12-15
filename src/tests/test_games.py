@@ -333,3 +333,68 @@ async def test_delete_game_clears_lock_and_save(client):
     await client.post("/games", json={"name": "Pokemon Emerald"}, headers=AUTH)
     assert (await client.get("/games/pokemon-emerald/save", headers=AUTH)).status_code == 204
     assert (await client.get("/games/pokemon-emerald/lock", headers=AUTH)).json()["locked"] is False
+
+
+# ── same title on several consoles (#763) ─────────────────────────────────────
+
+async def _add(client, name, console="", auth=AUTH):
+    r = await client.post("/games", json={"name": name, "console": console}, headers=auth)
+    assert r.status_code == 200
+    return r.json()
+
+
+@pytest.mark.asyncio
+async def test_same_title_on_two_consoles_is_two_games_with_their_own_saves(client):
+    gb, nes = await _add(client, "Tetris", "GB"), await _add(client, "Tetris", "NES")
+    assert (gb["slug"], gb["console"]) == ("tetris", "GB")  # existing slugs keep their form
+    assert (nes["slug"], nes["console"]) == ("tetris--nes", "NES")
+    r = await client.post("/games/tetris/save", content=tree(b"gb save"), headers=AUTH)
+    assert r.status_code == 200
+    assert (await client.get("/games/tetris--nes/save", headers=AUTH)).status_code == 204
+    await client.post("/games/tetris--nes/save", content=tree(b"nes save"), headers=AUTH)
+    assert (await client.get("/games/tetris/save", headers=AUTH)).content == tree(b"gb save")
+
+
+@pytest.mark.asyncio
+async def test_second_device_joins_the_game_on_its_own_console(client):
+    b = _device_auth("dev-b", "B")
+    for console in ("GB", "NES"):
+        first = await _add(client, "Tetris", console)
+        assert (await _add(client, "Tetris", console.lower(), b))["slug"] == first["slug"]
+    # Still the NES game once the plain slug is free again.
+    await client.delete("/games/tetris", headers=AUTH)
+    assert (await _add(client, "Tetris", "NES", b))["slug"] == "tetris--nes"
+
+
+@pytest.mark.asyncio
+async def test_title_ending_in_the_console_is_not_mistaken_for_it(client):
+    await _add(client, "Tetris", "NES")
+    named, plain = await _add(client, "Tetris GB", "GB"), await _add(client, "Tetris", "GB")
+    assert named["slug"] == "tetris-gb" and plain["slug"] == "tetris--gb"
+
+
+@pytest.mark.asyncio
+async def test_game_moved_to_another_console_does_not_capture_a_new_one(client):
+    await _add(client, "Tetris", "NES")
+    moved = (await _add(client, "Tetris", "GB"))["slug"]
+    await client.put(f"/games/{moved}", json={"name": "Tetris", "console": "GBC"}, headers=AUTH)
+    again = await _add(client, "Tetris", "GB")
+    assert again["slug"] == "tetris--gb-2" and again["console"] == "GB"
+    assert (await _add(client, "Tetris", "GB"))["slug"] == "tetris--gb-2"
+
+
+@pytest.mark.asyncio
+async def test_blank_console_game_is_not_taken_over(client):
+    await _add(client, "Tetris")
+    assert (await _add(client, "Tetris", "GB"))["slug"] == "tetris--gb"
+    # Without a console the plain slug decides, and the stored row is returned.
+    await _add(client, "Doom", "SNES")
+    assert await _add(client, "doom") | {"matched": None} == await _add(client, "Doom", "SNES") | {"matched": None}
+
+
+@pytest.mark.asyncio
+async def test_titles_without_latin_letters_get_usable_slugs(client):
+    a, b = await _add(client, "ポケモン", "GB"), await _add(client, "ゼルダ", "GB")
+    assert a["slug"] and b["slug"] and a["slug"] != b["slug"]
+    assert (await client.get(f"/games/{a['slug']}", headers=AUTH)).json()["name"] == "ポケモン"
+    assert (await _add(client, "ポケモン", "GB", _device_auth("dev-b", "B")))["slug"] == a["slug"]

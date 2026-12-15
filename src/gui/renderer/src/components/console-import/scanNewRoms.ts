@@ -39,8 +39,7 @@ export async function scanNewRoms(consoleKey: string, deviceId: string): Promise
     ]);
     let roms = annotateRoms(filterIgnored(result.roms, new Set(ignored)), folders, result.romDirs ?? []);
     if (networkRoot) roms = classifyByRoot(roms, folders, localRoot);
-    const configs = overview.filter((o) => o.rom_path).map((o) => ({ slug: o.slug, romPath: o.rom_path }));
-    const { roms: fresh } = dedupeAndLink(roms, overview, configs);
+    const { roms: fresh } = dedupeAndLink(roms, overview, abbr);
     return { status: "ok", count: fresh.length, folders, networkRoot, localRoot };
   } catch {
     return { ...none, status: "error" };

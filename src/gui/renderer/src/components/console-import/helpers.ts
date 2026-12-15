@@ -1,6 +1,6 @@
 // Pure helpers for the import wizard — no React, no IPC, no network.
 // Kept side-effect-free so they're trivially unit-testable.
-import type { ConsoleShare, Game, GameOverview } from "../../api";
+import type { ConsoleShare, GameOverview } from "../../api";
 import type { ConsoleOption, Phase, RomEntry } from "./types";
 
 export const STEP_LABELS = ["Console", "Emulator", "ROMs"];
@@ -145,14 +145,17 @@ export function annotateRoms(scanRoms: RomEntry[], selectedPaths: string[], scan
  */
 export function dedupeAndLink(
   annotated: RomEntry[],
-  existingGames: Game[],
-  thisDeviceConfigs: Array<{ slug: string; romPath: string }>,
+  overview: Pick<GameOverview, "slug" | "name" | "console" | "rom_path">[],
+  consoleAbbr: string,
 ): { roms: RomEntry[]; skipCount: number } {
+  // The same title on another console is another game (#763); only an identical
+  // ROM path counts whatever the console.
+  const existingGames = overview.filter(g => g.console.toLowerCase() === consoleAbbr.toLowerCase());
+  const thisDeviceConfigs = existingGames.filter(g => g.rom_path);
   const withMatches = annotated.map(rom => {
     // 1. Already on this device → skip
-    const thisMatch = thisDeviceConfigs.find(cfg =>
-      cfg.romPath === rom.romPath || getRomFileName(cfg.romPath) === rom.romFileName
-    );
+    const thisMatch = overview.find(g => g.rom_path === rom.romPath)
+      ?? thisDeviceConfigs.find(g => getRomFileName(g.rom_path) === rom.romFileName);
     if (thisMatch) return { ...rom, existingGameSlug: thisMatch.slug };
 
     // 2. Exists on another device → link candidate (match by slug or name)
