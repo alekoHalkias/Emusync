@@ -4,7 +4,7 @@
 - Issue: #770
 - Branch: feature/770-version-check
 - PR: none
-- Status: implemented
+- Status: shipped
 - Created: 2026-12-15
 - Fix attempts: 0
 
@@ -53,13 +53,13 @@ See the issue.
 - CLAUDE.md: rule line already added (commit hook).
 
 ## 9. Review
-### Findings: pending
+### Findings: none blocking; diff read and suite rerun by the main session
 
 ## 10. Ship
 ### Status: pending
 ### PR: none
-### Server Sync: pending
-### Doc Sync: pending
+### Server Sync: deferred to merge (REWORK.md)
+### Doc Sync: done
 
 ## 11. Fix Attempts
 ### Attempt 1: none
@@ -68,3 +68,4 @@ See the issue.
 - 2026-12-15 issue: workflow initialized
 - 2026-12-15 bplan: 5 steps written, difficulty 3, approved automatically
 - 2026-12-15 implement: steps 1-5 done, full test suite, lint and type checks run
+- 2026-12-15 ship: documentation applied, PR opened

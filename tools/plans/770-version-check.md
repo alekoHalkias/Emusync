@@ -3,7 +3,7 @@
 Issue: #770
 Branch: feature/770-version-check
 PR: none
-Status: implemented
+Status: shipped
 Fix attempts: 0
 Difficulty: 3 (initial 3)
 

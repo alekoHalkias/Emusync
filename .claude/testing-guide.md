@@ -81,3 +81,6 @@ When routes start resolving a slug to another owner, the existing per-route suit
 
 ## Launch helper stubs (#759)
 Tests stub `run_mod._launch_and_wait` with lambdas; when its signature grows, update every stub (grep `_launch_and_wait` in src/tests) in the same step. Pure launch helpers (`_launch_cwd`) get plain unit tests in test_run_reconcile.py.
+
+### Protocol mismatch (#770)
+Both sides run in one test process, so patch `PROTOCOL_VERSION` in `server.api._core` (server) or `server.sync_client` (client) to simulate a mismatch.
