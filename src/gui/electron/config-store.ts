@@ -6,6 +6,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync, renameSync } from "
 import { dirname } from "path";
 import { parse as parseTOML, stringify as stringifyTOML } from "smol-toml";
 import { CONFIG_PATH } from "./runtime";
+import protocol from "../../shared/protocol.json";
 
 export function loadServerCfg(): { host: string; port: number; authHeaders: Record<string, string> } {
   let cfg: Record<string, any> = {};
@@ -21,6 +22,7 @@ export function loadServerCfg(): { host: string; port: number; authHeaders: Reco
     "Authorization": `Bearer ${pin}`,
     "X-Device-ID": deviceId,
     "X-Device-Name": deviceName,
+    "X-EmuSync-Protocol": String(protocol.version),  // #770
   };
   return { host, port, authHeaders };
 }

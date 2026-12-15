@@ -79,9 +79,14 @@ export default function Setup({ onDone }: Props): React.ReactElement {
     configure("localhost", port, pin);
     configureDevice(deviceId, devName);
     let up = false;
-    for (let i = 0; i < 100 && !up; i++) {
-      up = await health();
-      if (!up) await new Promise<void>((r) => setTimeout(r, 100));
+    try {
+      for (let i = 0; i < 100 && !up; i++) {
+        up = await health();
+        if (!up) await new Promise<void>((r) => setTimeout(r, 100));
+      }
+    } catch (e: unknown) {  // another EmuSync version already answers on this port (#770)
+      await fail((e as Error).message);
+      return;
     }
     if (!up) {
       await fail(`The server did not respond on port ${port}. Is the port already in use?`);

@@ -21,6 +21,7 @@ export default function ServerStatusButton({ isServer, onRepaired, display, onDi
 }): React.ReactElement {
   const { devices } = useDevices();
   const [serverState, setServerState] = useState<ServerState>("checking");
+  const [mismatch, setMismatch] = useState("");  // version mismatch message (#770)
   const [open, setOpen] = useState(false);
   const [appVersion, setAppVersion] = useState("");
   useEffect(() => { window.emusync.updater.getVersion().then(setAppVersion).catch(() => {}); }, []);
@@ -62,8 +63,10 @@ export default function ServerStatusButton({ isServer, onRepaired, display, onDi
   const [pairServerWarning, setPairServerWarning] = useState(false);
 
   const poll = useCallback(async () => {
-    const ok = await health();
+    let mismatchMsg = "";
+    const ok = await health().catch((e: Error) => { mismatchMsg = e.message; return true; });
     setServerState(ok ? "online" : "offline");
+    setMismatch(mismatchMsg);
     // Heartbeat: keeps this device's server-side presence fresh while the
     // GUI is open, so an idle-but-open app doesn't get logged as "went
     // offline" (issue #450). Best-effort — no-op before pairing / bad PIN.
@@ -243,13 +246,15 @@ export default function ServerStatusButton({ isServer, onRepaired, display, onDi
     }
   }
 
-  const dot = serverState === "online" ? "var(--green)" : serverState === "offline" ? "var(--red)" : "var(--text-muted)";
-  const label = serverState === "online" ? "Server online" : serverState === "offline" ? "Server offline" : "Checking…";
+  const showMismatch = serverState === "online" && !!mismatch;
+  const dot = showMismatch ? "var(--red)" : serverState === "online" ? "var(--green)" : serverState === "offline" ? "var(--red)" : "var(--text-muted)";
+  const label = showMismatch ? "Update needed" : serverState === "online" ? "Server online" : serverState === "offline" ? "Server offline" : "Checking…";
 
   return (
     <>
       <button
         onClick={() => setOpen(true)}
+        title={showMismatch ? mismatch : undefined}
         style={{
           display: "flex", alignItems: "center", gap: 7,
           background: "transparent", border: "2px solid var(--border)",
@@ -288,6 +293,7 @@ export default function ServerStatusButton({ isServer, onRepaired, display, onDi
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 500, color: "var(--text)" }}>{label}</div>
                 <div style={{ fontSize: 12, color: "var(--text-muted)" }}>Port {pairPort || 8765} · {pairHost || "localhost"}</div>
+                {showMismatch && <div role="alert" className="error-msg">{mismatch}</div>}
               </div>
               <span style={{ fontSize: 11, color: "var(--text-muted)" }}>click to see server activity →</span>
             </button>

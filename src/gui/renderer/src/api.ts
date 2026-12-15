@@ -1,4 +1,5 @@
 /** Thin wrapper around the EmuSync Python REST API. */
+import protocol from "../../../shared/protocol.json";
 
 export type GameDeviceConfig = {
   rom_path: string;
@@ -40,14 +41,19 @@ export function configureDevice(deviceId: string, deviceName: string): void {
   _deviceName = deviceName;
 }
 
+const _headers = (): Record<string, string> => ({
+  "Authorization": `Bearer ${_pin}`,
+  "X-Device-ID": _deviceId,
+  "X-Device-Name": _deviceName,
+  "X-EmuSync-Protocol": String(protocol.version),
+});
+
 async function _fetch<T>(method: string, path: string, body?: unknown, timeoutMs = 5000): Promise<T> {
   const res = await fetch(`${_base}${path}`, {
     method,
     headers: {
       ...(body ? { "Content-Type": "application/json" } : {}),
-      "Authorization": `Bearer ${_pin}`,
-      "X-Device-ID": _deviceId,
-      "X-Device-Name": _deviceName,
+      ..._headers(),
     },
     body: body != null ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(timeoutMs),
@@ -59,13 +65,21 @@ async function _fetch<T>(method: string, path: string, body?: unknown, timeoutMs
   return res.json();
 }
 
+/** False when the server can't be reached; throws when it speaks another protocol version (#770). */
 export async function health(): Promise<boolean> {
+  let server = 1;  // a server that reports no version
   try {
     const res = await fetch(`${_base}/health`, { signal: AbortSignal.timeout(4000) });
-    return res.ok;
+    if (!res.ok) return false;
+    server = (await res.json()).protocol ?? server;
   } catch {
     return false;
   }
+  if (server !== protocol.version) {  // same text as server/protocol.py
+    throw new Error(`EmuSync versions do not match (server protocol ${server}, this device ${protocol.version}). ` +
+      `Update EmuSync on ${server < protocol.version ? "the server" : "this device"}. Nothing is synced until then.`);
+  }
+  return true;
 }
 
 
@@ -155,11 +169,7 @@ export const getLock = (slug: string): Promise<LockInfo> => _fetch("GET", `/game
 export const releaseLock = (slug: string): Promise<void> => _fetch("DELETE", `/games/${slug}/lock`);
 export const getSaveMeta = async (slug: string): Promise<SaveMeta> => {
   const res = await fetch(`${_base}/games/${slug}/save/meta`, {
-    headers: {
-      "Authorization": `Bearer ${_pin}`,
-      "X-Device-ID": _deviceId,
-      "X-Device-Name": _deviceName,
-    },
+    headers: _headers(),
     signal: AbortSignal.timeout(5000),
   });
   if (res.status === 204 || !res.ok) return null;
@@ -168,11 +178,7 @@ export const getSaveMeta = async (slug: string): Promise<SaveMeta> => {
 
 export const getStateMeta = async (slug: string): Promise<SaveMeta> => {
   const res = await fetch(`${_base}/games/${slug}/state/meta`, {
-    headers: {
-      "Authorization": `Bearer ${_pin}`,
-      "X-Device-ID": _deviceId,
-      "X-Device-Name": _deviceName,
-    },
+    headers: _headers(),
     signal: AbortSignal.timeout(5000),
   });
   if (res.status === 204 || !res.ok) return null;
@@ -181,11 +187,7 @@ export const getStateMeta = async (slug: string): Promise<SaveMeta> => {
 
 export const getConsoleMemcardMeta = async (consoleKey: string): Promise<SaveMeta> => {
   const res = await fetch(`${_base}/consoles/${consoleKey}/memcard/meta`, {
-    headers: {
-      "Authorization": `Bearer ${_pin}`,
-      "X-Device-ID": _deviceId,
-      "X-Device-Name": _deviceName,
-    },
+    headers: _headers(),
     signal: AbortSignal.timeout(5000),
   });
   if (res.status === 204 || !res.ok) return null;
