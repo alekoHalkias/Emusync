@@ -18,20 +18,20 @@ The watcher pushes a save only when the server has none, or the server's save is
 - **Recommendations**: none. No new pattern, so the design and testing guides are unchanged.
 
 ## Steps
-- [ ] 1. Add the baseline check to `SaveWatcher.check_save`, after the "already current on the server" check and before the size guard. If the server has a save and its hash differs from this device's baseline hash, do not push. This covers a local save that is only behind, both sides changed, and a device with no baseline.
+- [x] 1. Add the baseline check to `SaveWatcher.check_save`, after the "already current on the server" check and before the size guard. If the server has a save and its hash differs from this device's baseline hash, do not push. This covers a local save that is only behind, both sides changed, and a device with no baseline.
   - Files: src/cli/watch.py
   - Reuses: src/server/sync_client.py:SyncClient.get_save_sync_baseline
   - New: none
-- [ ] 2. Treat a failed metadata or baseline request as "do not push". `_save_meta` currently returns None on failure, which `check_save` reads as "no save on the server". Remove the helper and make both requests in one try block that returns False on failure. The next poll retries.
+- [x] 2. Treat a failed metadata or baseline request as "do not push". `_save_meta` currently returns None on failure, which `check_save` reads as "no save on the server". Remove the helper and make both requests in one try block that returns False on failure. The next poll retries.
   - Files: src/cli/watch.py
   - Reuses: the fail-safe approach of `_locked_by_other`
   - New: none
-- [ ] 3. Log a skipped push once per local and server hash pair, not on every 10 second poll. Stay silent when the local save equals the baseline (the device is only behind). Otherwise log that both copies changed or that the device has not synced this save, and that the next launch or a manual sync resolves it.
+- [x] 3. Log a skipped push once per local and server hash pair, not on every 10 second poll. Stay silent when the local save equals the baseline (the device is only behind). Otherwise log that both copies changed or that the device has not synced this save, and that the next launch or a manual sync resolves it.
   - Files: src/cli/watch.py
   - Reuses: `self.log`
   - New: one dict of the last logged pair per game; `_last_pushed` cannot hold it because an entry there suppresses later pushes
-- [ ] 4. Tests: src/tests/test_save_watcher.py, cases listed under Testing. Real server and SQLite through `live_server`.
-- [ ] 5. Docs: the watcher module docstring. The CLAUDE.md line goes to the handoff file's Documentation notes (REWORK.md).
+- [x] 4. Tests: src/tests/test_save_watcher.py, cases listed under Testing. Real server and SQLite through `live_server`.
+- [x] 5. Docs: the watcher module docstring. The CLAUDE.md line goes to the handoff file's Documentation notes (REWORK.md).
 
 ## Testing
 - **Test File**: src/tests/test_save_watcher.py
