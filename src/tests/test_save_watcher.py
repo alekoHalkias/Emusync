@@ -13,8 +13,8 @@ from pathlib import Path
 import httpx
 import pytest
 
-from cli.watch import SaveWatcher, _state_token
-from server.sync_client import SyncClient
+from cli.watch import SaveWatcher, _build_targets, _state_token
+from server.sync_client import GameDeviceConfig, SyncClient
 
 
 class _FakeClient:
@@ -247,3 +247,16 @@ def test_state_locked_by_other_is_skipped(tmp_path):
     w = SaveWatcher(client, "dev-1", settle_seconds=5)
     assert w.check_state("g", "Game", str(folder)) is False
     assert client.pushed_states == []
+
+
+# ── shared cards (#775) ──────────────────────────────────────────────────────
+
+def test_shared_cards_and_states_are_never_watched_per_game(live_server):
+    c = SyncClient(live_server["host"], live_server["port"], "", "dev-1", "PC")
+    for name, console in (("ps2game", "PS2"), ("gcgame", "GC"), ("gbagame", "GBA")):
+        c.add_game(name, console)
+        c.set_game_device(name, GameDeviceConfig(rom_path=f"/roms/{name}", save_path=f"/saves/{name}", state_path=f"/states/{name}"))
+    assert {(slug, kind) for slug, _, kind, _ in _build_targets(c)} == {
+        ("gcgame", "state"),  # shared card, but per-game states
+        ("gbagame", "save"), ("gbagame", "state"),
+    }
