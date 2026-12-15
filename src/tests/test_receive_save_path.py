@@ -8,6 +8,7 @@ import pytest
 
 from cli.consoles_data import _IMPORT_CONSOLES
 from cli.transfer import _derive_game_path, _receive_transfer
+from server.blob_tree import pack_tree
 from server.sync_client import GameDeviceConfig
 from tests.test_manual_transfer_cli import _device_client
 
@@ -71,3 +72,31 @@ def test_shared_folders_are_kept(live_server, tmp_path, key, state, expected_sta
 ])
 def test_derive_game_path(path, old, new, expected):
     assert _derive_game_path(path, old, new) == expected
+
+
+@pytest.mark.parametrize("kind", ["rom", "rom-folder"])
+def test_receiving_a_configured_game_again_keeps_its_own_paths(live_server, tmp_path, kind):
+    roms = tmp_path / "roms"
+    roms.mkdir()
+    a, b = (_device_client(live_server, i, i) for i in ("dev-a", "dev-b"))
+    b.add_game("New", "Wii")
+    b.set_game_device("new", GameDeviceConfig(
+        rom_path=str(roms / "New.wbfs"), save_path="/wii/title/00010000/aaaa/data", state_path="/states/mine",
+        launch_command='emu "%ROM%"', rom_folder_path=str(roms), device_local_folder=str(roms),
+    ))
+    src = tmp_path / "New.wbfs"
+    if kind == "rom":
+        src.write_bytes(b"ROM")
+        dest = roms / "New.wbfs"
+    else:
+        folder = tmp_path / "pack"
+        folder.mkdir()
+        (folder / "New.wbfs").write_bytes(b"ROM")
+        src.write_bytes(pack_tree(folder))
+        dest = roms / "New" / "New.wbfs"
+    a.create_rom_transfer("new", "dev-b", str(dest), str(src), kind=kind)
+    [t] = b.list_pending_transfers()
+    log: list[str] = []
+    assert _receive_transfer(b, t["id"], t["destination_path"], "new", "Wii", "New", log.append, kind=kind), log
+    gd = b.get_game_device("new")
+    assert (gd.save_path, gd.state_path) == ("/wii/title/00010000/aaaa/data", "/states/mine")

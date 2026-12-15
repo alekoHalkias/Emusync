@@ -496,8 +496,8 @@ def _receive_transfer(
         state_path = ""
 
         # Copy save/launch/state patterns from another game of the same console on this device
+        my_games = client.list_my_game_devices()
         if console:
-            my_games = client.list_my_game_devices()
             ref = next(
                 (g for g in my_games if g.get("console") == console and g.get("rom_path") and g["slug"] != slug),
                 None,
@@ -516,6 +516,11 @@ def _receive_transfer(
                              else _derive_game_path(ref_save, old_stem, new_stem))
                 state_path = (ref_state if console in _SHARED_STATE_CONSOLES
                               else _derive_game_path(ref_state, old_stem, new_stem))
+
+        # Received again for a game already set up here: its own paths win (#765).
+        own = next((g for g in my_games if g["slug"] == slug), {})
+        save_path = own.get("save_path") or save_path
+        state_path = own.get("state_path") or state_path
 
         client.set_game_device(slug, GameDeviceConfig(
             rom_path=destination_path,
