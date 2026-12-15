@@ -3,7 +3,7 @@
 ## Metadata
 - Issue: #775
 - Branch: feature/775-rename-and-watcher-gaps
-- PR: none
+- PR: #776
 - Status: shipped
 - Created: 2026-12-15
 - Fix attempts: 0

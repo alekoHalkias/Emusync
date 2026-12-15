@@ -2,7 +2,7 @@
 
 Issue: #775
 Branch: feature/775-rename-and-watcher-gaps
-PR: none
+PR: #776
 Status: shipped
 Fix attempts: 0
 Difficulty: 3 (automatically approved, REWORK.md). Initial estimate 3.
