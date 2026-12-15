@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
@@ -96,5 +96,74 @@ describe("per-game saves", () => {
     const res = rename(write("roms", "Old.gba"), save);
     expect(res.newSavePath).toBe(join(tmp, "saves", "New Name", "New Name"));
     expect(readFileSync(res.newSavePath, "utf-8")).toBe(save);
+  });
+});
+
+describe("existing files are never replaced (#775)", () => {
+  const read = (p: string) => readFileSync(p, "utf-8");
+
+  test.each([
+    ["ROM", ["roms", "New Name.gba"]],
+    ["save", ["saves", "New Name", "New Name.srm"]],
+    ["state", ["states", "New Name", "New Name.state1"]],
+  ])("a taken %s name stops the whole rename", (_n, taken) => {
+    const rom = write("roms", "Old.gba");
+    const save = write("saves", "Old", "Old.srm");
+    const state = write("states", "Old", "Old.state1");
+    const other = write(...taken);
+    const res = rename(rom, save, dirname(state));
+    expect(res).toMatchObject({ ok: false, newRomPath: rom, newSavePath: save, newStateFolder: dirname(state) });
+    expect(res.error).toContain("already exists");
+    for (const f of [rom, save, state, other]) expect(read(f)).toBe(f);
+  });
+
+  test("a taken second ROM copy stops the whole rename", () => {
+    const rom = write("net", "Old.gba"), copy = write("roms", "Old.gba"), other = write("roms", "New Name.gba");
+    const res = renameGameFiles({ romPath: rom, savePath: "", stateFolder: "", newBase: "New Name", reorganize: false, secondaryRomPath: copy });
+    expect(res.ok).toBe(false);
+    for (const f of [rom, copy, other]) expect(read(f)).toBe(f);
+  });
+
+  test("a legacy state does not replace the current one", () => {
+    const current = write("states", "Old", "Old.state1");
+    const legacy = write("states", "mGBA", "Old.state1");
+    const res = rename(write("roms", "Old.gba"), "", dirname(current));
+    expect(read(join(res.newStateFolder, "New Name.state1"))).toBe(current);
+    expect(read(legacy)).toBe(legacy);
+  });
+
+  test("a legacy save does not replace a save already at the new name", () => {
+    const legacy = write("saves", "Old.srm");
+    const existing = write("saves", "New Name", "New Name.srm");
+    const res = rename(write("roms", "Old.gba"), join(tmp, "saves", "Old", "Old.srm"));
+    expect(res).toMatchObject({ ok: true, newSavePath: existing });
+    expect(read(existing)).toBe(existing);
+    expect(read(legacy)).toBe(legacy);
+  });
+
+  test("the same file under both names is not a conflict", () => {
+    const rom = write("roms", "Old.gba");
+    linkSync(rom, join(tmp, "roms", "New Name.gba"));   // how a case-only rename looks on a case-insensitive disk
+    expect(rename(rom, "").ok).toBe(true);
+  });
+});
+
+describe("flat saves stay in their folder (#775)", () => {
+  test.each([["saves root", ["retroarch", "saves"]], ["custom root", ["retroarch", "battery"]]])("%s", (_n, root) => {
+    const save = write(...root, "Old.srm");
+    const res = rename(write("roms", "gba", "Old.gba"), save);
+    expect(res.newSavePath).toBe(join(tmp, ...root, "New Name.srm"));
+    expect(readFileSync(res.newSavePath, "utf-8")).toBe(save);
+    expect(readdirSync(join(tmp, "retroarch"))).toEqual([root[1]]);
+  });
+
+  test("a save in a core folder still moves to its own folder under the saves root", () => {
+    const res = rename(write("roms", "Old.gba"), write("saves", "mGBA", "Old.srm"));
+    expect(res.newSavePath).toBe(join(tmp, "saves", "New Name", "New Name.srm"));
+  });
+
+  test("a folder named after the ROM's folder is per-game", () => {
+    const res = rename(write("roms", "Old Game", "Old.gba"), write("custom", "Old Game", "Old.srm"));
+    expect(res.newSavePath).toBe(join(tmp, "custom", "New Name", "New Name.srm"));
   });
 });
