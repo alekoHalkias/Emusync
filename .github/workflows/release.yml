@@ -27,6 +27,19 @@ jobs:
       - name: Run tests
         run: make test
 
+      - name: Set up Node
+        uses: actions/setup-node@v4.4.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: src/gui/package-lock.json
+
+      - name: Install Node deps
+        run: npm ci --ignore-scripts --prefix src/gui
+
+      - name: Run TypeScript tests
+        run: make test-gui
+
   build-linux:
     name: Build Linux AppImage
     needs: test

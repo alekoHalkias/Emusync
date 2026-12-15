@@ -43,10 +43,10 @@ def test_cli_command(live_server):
 Extend existing test files when the test touches code already covered there. Create new files only when the coverage area is distinct (e.g., scanner logic gets its own file since no existing test covers detect.py scanning).
 
 ## Console rows (#629)
-Console/extra-folder API cases go in `test_devices.py` after the #539 tests and drive `PUT /games/{slug}/device` -> `GET /devices/{id}/consoles` via `_seed_console`. Migration cases build a minimal old-shaped table and call `schema._migrate(conn, from_version=N)` (see `test_v9_to_v10_migration`). GUI has no JS test runner: `make lint` plus a manual run.
+Console/extra-folder API cases go in `test_devices.py` after the #539 tests and drive `PUT /games/{slug}/device` -> `GET /devices/{id}/consoles` via `_seed_console`. Migration cases build a minimal old-shaped table and call `schema._migrate(conn, from_version=N)` (see `test_v9_to_v10_migration`). GUI logic: `make test-gui`, plus a manual run for anything visual.
 
 ## Electron main / renderer-only changes
-No JS test runner and no main-process harness exist. Such changes are verified by both `tsc` projects, `make lint`, and a written manual script in the plan's Testing section (real files in a temp folder, a dev server, no mocks). Put server-visible behavior in a Python integration test whenever the logic can live server-side.
+Logic is tested with vitest (`make test-gui`, #769): `*.test.ts(x)` next to the module, real temporary files. Keep logic that touches user files in a module importing only `node:*`. There is no harness for a running main process; such changes are also verified by both `tsc` projects, `make lint`, and a written manual script in the plan's Testing section (real files in a temp folder, a dev server, no mocks). Put server-visible behavior in a Python integration test whenever the logic can live server-side.
 
 ### Multi-device API tests
 Use `_device_auth(device_id, name)` from conftest.py as a second paired identity against the same `client`; assert per-device views (e.g. cross-device lookups exclude the caller).
@@ -71,6 +71,7 @@ When a store core is generalized (owner column), the existing per-feature suites
 Tests build wire blobs through the real codec, never hand-written bytes: `conftest.tree(data)` gives a single-file blob and `raw_env` returns the same, so a format change touches one helper. Packing must be deterministic (mtime/uid 0) so pulled bytes compare equal. Conversion migrations follow the #737 backfill pattern plus: originals kept aside, DB backup present, hashes remapped in rows, baselines and conflicts together.
 
 ### Electron main data-loss helpers (#753)
+New helpers use vitest (#769). The existing pytest Node driver below stays for `moveSaves.ts`.
 A main-process helper that moves user files lives in its own module importing only `node:*` builtins, so pytest can run it with `node` (type stripping, skip below Node 22.18) on real `tmp_path` files via a short inline ESM driver; assert bytes, source removal and never-overwrite. Everything else main/renderer stays tsc + lint + manual script.
 
 ### Additive response fields (#755)

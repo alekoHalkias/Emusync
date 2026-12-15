@@ -36,6 +36,7 @@ Build toolchain pin (#682): electron-vite 2.x peers Vite 4/5 only, so Vite stays
 ## Testing
 
 - **Before marking a task complete run `make test-changed`** (falls back to full suite). CI runs `make test`.
+- TypeScript tests: `make test-gui` (vitest; `*.test.ts` next to the module, config in `src/gui/vitest.config.mts`). CI and the release test job run it on Node 22.
 - **No mocks, real SQLite only** (a mock/prod divergence once masked a broken migration). Pattern: `src/tests/test_integration.py` — `client` fixture, `AUTH` headers (`Bearer <pin>`, `X-Device-ID`, `X-Device-Name`); blank PIN: `api_module.init(Store(tmpdir), "")`. Set `EMUSYNC_CONFIG_DIR` to isolate.
 - Write tests for: new API route (happy + main error), new Store method, bug fix (regression). CLI subcommands: note in PR.
 
