@@ -211,6 +211,17 @@ Import leaves `save_path` blank; it's adopted after a session from whichever sin
 - The daemon fetches the list before opening the stream (for servers that send no `connected` event) and again on `connected`, so an item queued in between is not missed.
 - A network-upload request that stays pending (GUI approval, or share not mounted) is tried once per daemon run, not on every reconnect.
 
+## Save states before a launch (#762)
+
+`run` used to pull the server's states before every launch without looking at the local ones, so states made offline were replaced and only a `.bak` was left. States now have a sync baseline per device (`state_sync_baseline`, schema v41, recorded on push and pull like saves) and `_reconcile_state` applies `_decide_save_action`.
+
+- The table starts empty on upgrade. It is not filled from past pushes: a device whose newest push is an older version that was later restored would see its own newer local states as "only I changed" and push over the restore. Until a device has synced once, a difference goes to the newer copy and is reported as a conflict, with both versions kept.
+- When the server's states win a conflict, the local set is pushed first and the server's version is then restored, so both are in the history. If that stops halfway, the local set is current and still on disk.
+- A folder is one unit: slots from two devices are not merged. An empty or missing folder counts as "no states", so it pulls and never pushes.
+- The post-game push is unconditional. The server ignores identical content, and the push records the baseline even when nothing changed.
+- PS2 (`sstates/` holds every game): only files starting with this game's serial are compared, pushed or replaced. The serial comes from `ps2_serials.json`; offline launches record it too. While it is unknown, the old merge pull is used. After a merge pull the folder can hold extra slots of this game, which the next launch pushes.
+- Not covered: the manual state push and pull in the app. `files:getFileHash` only hashes single files, so folders get no warning there.
+
 ## Sync audit fixes (#734)
 
 - Server-side blob hashes are envelope-free everywhere. `_stage_upload` always recorded `sha256(payload)` (no `ES1\0`+format header), but `_classify_blob`, `_last_good_version`, `_push_blob` (restore path) and `restore_console_save` hashed the full file, so every post-#478 save was reported `damaged`/`hash_mismatch` and restored generations got hashes no client could match. All of them used `_payload_sha256`; since #739 they use the manifest hash (`blob_tree.verify_blob`). Generations restored before the fix keep their old hash; clients converge after one re-push.

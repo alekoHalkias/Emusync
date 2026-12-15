@@ -49,6 +49,16 @@ def _ps2_state_serial_prefix(state_folder: str, since: float) -> Optional[str]:
     return f"{serial} ("
 
 
+def _known_ps2_state_prefix(cfg, game_slug: str) -> Optional[str]:
+    """The same prefix before a launch, from the serial `_learn_ps2_serial` stored, or
+    None if this device never learned it (#762)."""
+    try:
+        serial = json.loads((Path(cfg.data_dir) / "ps2_serials.json").read_text()).get(game_slug)
+    except (OSError, ValueError, AttributeError):
+        return None
+    return f"{serial} (" if serial else None
+
+
 def _warn_card_format_mismatch(cfg, local_format: str, remote_format: str) -> None:
     """Surface a GC memory-card format mismatch: stderr + notification + a
     current-state file (overwritten, not appended — this describes an ongoing

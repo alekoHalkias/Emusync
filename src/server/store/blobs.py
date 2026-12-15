@@ -392,7 +392,6 @@ class SaveStateMixin:
         return self._restore_blob("saves", game_slug, version_id)
 
     # ── per-device save-sync baseline (issue #460) ───────────────────────────────
-    # Not touched by state sync — conflict warnings only ever fire for saves.
 
     def set_save_sync_baseline(self, game_slug: str, device_id: str, h: str, synced_at: str) -> None:
         """Record *h* as the save hash *device_id* is now known to agree with the
@@ -404,7 +403,7 @@ class SaveStateMixin:
     def get_save_sync_baseline(self, game_slug: str, device_id: str) -> Optional[dict]:
         return self._get_baseline("save_sync_baseline", "game_slug", game_slug, device_id)
 
-    # One implementation for both baseline tables (game_slug / console_key, #737).
+    # One implementation for every baseline table (game_slug / console_key, #737).
 
     def _set_baseline(self, table: str, owner_col: str, owner: str, device_id: str, h: str, synced_at: str) -> None:
         self._conn.execute(
@@ -442,6 +441,13 @@ class SaveStateMixin:
 
     def restore_state(self, game_slug: str, version_id: str) -> Optional[SaveMeta]:
         return self._restore_blob("states", game_slug, version_id)
+
+    def set_state_sync_baseline(self, game_slug: str, device_id: str, h: str, synced_at: str) -> None:
+        """State equivalent of set_save_sync_baseline (#762)."""
+        self._set_baseline("state_sync_baseline", "game_slug", game_slug, device_id, h, synced_at)
+
+    def get_state_sync_baseline(self, game_slug: str, device_id: str) -> Optional[dict]:
+        return self._get_baseline("state_sync_baseline", "game_slug", game_slug, device_id)
 
     # ── console-scoped shared save (one memory card per console, issue #295) ─────
     #

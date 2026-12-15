@@ -43,12 +43,12 @@ class _BlobKind:
     synced_event: Optional[str] = None  # event-log type recorded on push (None: no event)
     console: bool = False  # owner is a console_key, not a game slug; also carries X-Card-Format (#737)
     label: str = ""    # word used in activity logs / default 404 text; defaults to noun
-    baseline: str = ""  # store method suffix for this kind's sync baseline, "" = none (states)
+    baseline: str = ""  # store method suffix for this kind's sync baseline
     not_found: str = ""  # restore 404 text; defaults to "<Noun> version not found"
 
 
 _SAVE = _BlobKind(noun="save", hash_header="X-Save-Hash", synced_event="save_synced", baseline="save_sync_baseline")
-_STATE = _BlobKind(noun="state", hash_header="X-State-Hash", synced_event="state_synced")
+_STATE = _BlobKind(noun="state", hash_header="X-State-Hash", synced_event="state_synced", baseline="state_sync_baseline")
 # Shared console memory card (#295): same handlers, keyed by console_key. Hash header stays
 # X-Save-Hash and the 404 text stays "Memory card version not found" (wire compatibility).
 _CARD = _BlobKind(noun="console_save", hash_header="X-Save-Hash", console=True, label="memcard",
@@ -250,6 +250,12 @@ async def push_state(slug: str, request: Request, device_id: str = Depends(_auth
 @router.get("/games/{slug}/state/meta")
 def get_state_meta(slug: str, device_id: str = Depends(_auth)) -> Response:
     return _meta(_STATE, slug)
+
+
+@router.get("/games/{slug}/state/sync-baseline")
+def get_state_sync_baseline(slug: str, device_id: str = Depends(_auth)) -> Response:
+    """The state hash this device last pushed or pulled for this game (#762)."""
+    return _sync_baseline(_STATE, slug, device_id)
 
 
 @router.get("/games/{slug}/state/history")

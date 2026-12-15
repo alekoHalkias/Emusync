@@ -27,3 +27,4 @@ See `762-offline-save-states.md`.
 - 2026-12-15 design: scope=backend, plan_target=bplan, difficulty=5/10, breaking=no
 - 2026-12-15 plan: awaiting approval
 - 2026-12-15 plan approved by the user
+- 2026-12-15 implement: done. 899 pytest pass; breaking each new rule fails a named test

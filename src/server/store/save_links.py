@@ -36,11 +36,12 @@ class SaveLinkMixin:
 
     def _copy_baselines(self, src: str, dst: str, replace: bool) -> None:
         verb = "INSERT OR REPLACE" if replace else "INSERT OR IGNORE"
-        self._conn.execute(
-            f"""{verb} INTO save_sync_baseline (game_slug, device_id, hash, synced_at)
-                SELECT ?, device_id, hash, synced_at FROM save_sync_baseline WHERE game_slug = ?""",
-            (dst, src),
-        )
+        for table in ("save_sync_baseline", "state_sync_baseline"):
+            self._conn.execute(
+                f"""{verb} INTO {table} (game_slug, device_id, hash, synced_at)
+                    SELECT ?, device_id, hash, synced_at FROM {table} WHERE game_slug = ?""",
+                (dst, src),
+            )
 
     def _shared_memcard(self, console: str) -> bool:
         row = self._conn.execute(
