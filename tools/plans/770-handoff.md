@@ -4,7 +4,7 @@
 - Issue: #770
 - Branch: feature/770-version-check
 - PR: none
-- Status: implementing
+- Status: implemented
 - Created: 2026-12-15
 - Fix attempts: 0
 
@@ -41,10 +41,16 @@ See the issue.
 ### Test File: src/tests/test_protocol_version.py
 
 ## 7. Test Design
-### Affected Existing Tests: none expected
+### Affected Existing Tests: test_auth.py::test_health (exact body)
 
 ## 8. Implementation Steps
 ### Steps: see the plan file
+
+## Documentation notes
+- `src/docs/ARCHITECTURE.md`, auth section: the `X-EmuSync-Protocol` header, the 426 response, and `protocol` in `/health`; add `server/protocol.py` and `src/shared/protocol.json` to the module list.
+- `src/docs/GOTCHAS.md`: optional write-up of the two directions (client request hook for an older server, `_auth` 426 for an older client), why only a match is remembered, and that a missing version means 1. When the rewrite changes the protocol, bump `src/shared/protocol.json`.
+- `.claude/testing-guide.md`: simulate a mismatch by patching `PROTOCOL_VERSION` in `server.api._core` (server side) or `server.sync_client` (client side).
+- CLAUDE.md: rule line already added (commit hook).
 
 ## 9. Review
 ### Findings: pending
@@ -61,3 +67,4 @@ See the issue.
 ## 12. Log
 - 2026-12-15 issue: workflow initialized
 - 2026-12-15 bplan: 5 steps written, difficulty 3, approved automatically
+- 2026-12-15 implement: steps 1-5 done, full test suite, lint and type checks run
