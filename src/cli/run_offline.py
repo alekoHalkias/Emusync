@@ -222,7 +222,7 @@ def _run_offline(cfg, game_slug: str, game_pid_file: Path, command: tuple[str, .
         )
         sys.exit(1)
     click.echo(
-        "EmuSync server unreachable — launching offline. Your save will sync on the next online launch.",
+        "Launching offline, not connected to the EmuSync server. Your save will sync on the next online launch.",
         err=True,
     )
     save_path = cached.save_path

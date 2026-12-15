@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "fs";
 import { parse as parseTOML } from "smol-toml";
 import { CONFIG_PATH, rt } from "../runtime";
 import { httpGetJSON } from "../http";
+import protocol from "../../../shared/protocol.json";
 
 export async function loadConsoleDefinitionsIfNeeded(): Promise<void> {
   if (rt.cachedConsoleDefs && rt.cachedSystemDefs && rt.cachedConsoleFolderNames) return;
@@ -18,6 +19,7 @@ export async function loadConsoleDefinitionsIfNeeded(): Promise<void> {
       "Authorization": `Bearer ${cfg.server_pin || ""}`,
       "X-Device-ID": String(cfg.device_id || "electron"),
       "X-Device-Name": String(cfg.device_name || "GUI"),
+      "X-EmuSync-Protocol": String(protocol.version),  // #770
     };
 
     // Load console, system, and folder name definitions from Python API

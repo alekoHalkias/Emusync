@@ -236,6 +236,7 @@ The server prints real-time activity to stdout for operator visibility, every li
 ## Authentication (PIN-only model)
 
 - **Server PIN:** `server_pin` config field. All clients send `Authorization: Bearer {PIN}`.
+- **Protocol version (#770):** `src/shared/protocol.json` holds one integer, read by `server/protocol.py` and the GUI. `/health` reports it as `protocol`; clients send it as `X-EmuSync-Protocol`, and `_auth` answers 426 when it differs. A side that reports none counts as 1.
 - **Device registration:** devices auto-register on first authenticated request via `X-Device-ID`/`X-Device-Name` headers. No explicit pair/token step.
 - **Device dedupe (#656):** `touch_device` resolves the client MAC from the server's ARP table (`server/arp.py:mac_for_ip`, on-link only), stores it in `devices.mac` (schema v32) and `merge_devices` re-keys any other device row with the same MAC into the requesting UUID (`_DEVICE_REFS` lists every device-id column). `Config` also backs `device_id` up to `<data_dir>/device_id` so a lost/corrupt `emusync.toml` keeps its identity.
 - **Blank PIN:** empty `server_pin` allows any request (open access — trusted LANs).

@@ -23,6 +23,7 @@ logger = logging.getLogger("emusync.api")
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
+from ..protocol import PROTOCOL_VERSION, UNVERSIONED, mismatch_message
 from ..store import Store
 from ..store.devices import REMOVED_DEVICE_ID
 
@@ -255,18 +256,22 @@ def _auth(
     authorization: str = Header(None),
     x_device_id: str = Header(None),
     x_device_name: str = Header(None),
+    x_emusync_protocol: int = Header(UNVERSIONED),
 ) -> str:
     """Authenticate with PIN + device identity headers.
 
     Authorization: Bearer <server_pin>   (empty string for open servers)
     X-Device-ID:   <device_uuid>         (required)
     X-Device-Name: <display_name>        (optional — used on first auto-register)
+    X-EmuSync-Protocol: <int>            (optional — missing means 1; 426 if not ours, #770)
 
     The device is auto-registered on first request; no explicit /pair step needed.
     """
     pin = (authorization or "").removeprefix("Bearer ")
     if _master_pin and not hmac.compare_digest(pin.encode(), _master_pin.encode()):
         raise HTTPException(status_code=401, detail="Invalid PIN")
+    if x_emusync_protocol != PROTOCOL_VERSION:
+        raise HTTPException(status_code=426, detail=mismatch_message(PROTOCOL_VERSION, x_emusync_protocol))
     x_device_id = _clean_header(x_device_id)
     if not x_device_id:
         raise HTTPException(status_code=401, detail="Missing X-Device-ID header")
@@ -299,4 +304,4 @@ def _auth(
 
 @app.get("/health")
 def health() -> dict:
-    return {"status": "ok"}
+    return {"status": "ok", "protocol": PROTOCOL_VERSION}
