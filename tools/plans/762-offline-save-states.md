@@ -2,8 +2,8 @@
 
 Issue: #762
 Branch: feature/762-offline-save-states
-PR: none
-Status: implementing
+PR: #779
+Status: shipped
 Fix attempts: 0
 Difficulty: 5 (initial 6). Needs plan approval.
 

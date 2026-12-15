@@ -4,8 +4,8 @@
 - Issue: #762
 - Base: rework-testing
 - Branch: feature/762-offline-save-states
-- PR: none
-- Status: implementing
+- PR: #779
+- Status: shipped
 - Created: 2026-12-15
 - Fix attempts: 0
 
