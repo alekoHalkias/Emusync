@@ -5,7 +5,7 @@
 - Base: rework-testing
 - Branch: feature/762-offline-save-states
 - PR: none
-- Status: planned
+- Status: implementing
 - Created: 2026-12-15
 - Fix attempts: 0
 
@@ -26,3 +26,4 @@ See `762-offline-save-states.md`.
 ## 12. Log
 - 2026-12-15 design: scope=backend, plan_target=bplan, difficulty=5/10, breaking=no
 - 2026-12-15 plan: awaiting approval
+- 2026-12-15 plan approved by the user

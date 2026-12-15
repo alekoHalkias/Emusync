@@ -3,7 +3,7 @@
 Issue: #762
 Branch: feature/762-offline-save-states
 PR: none
-Status: planned
+Status: implementing
 Fix attempts: 0
 Difficulty: 5 (initial 6). Needs plan approval.
 
@@ -66,7 +66,7 @@ Protocol version: unchanged. Old clients keep working; a new client on an old se
 ## Rollout
 The server database changes. Before the server PC is synced: ask the user, stop the service, and back up its data folder.
 
-## Open decision
+## Decision (approved by the user 2026-12-15: the recommended option)
 1. Where a state conflict is shown.
    - Recommended: terminal and desktop notification. Both versions can be restored from the game's state history.
    - Alternative: also in the app's Conflicts panel. That needs a "kind" column and changes to the panel's recovery code, about one more point of difficulty.
@@ -77,3 +77,4 @@ The server database changes. Before the server PC is synced: ask the user, stop 
 
 ## Log
 - 2026-12-15 plan written
+- 2026-12-15 plan approved by the user
