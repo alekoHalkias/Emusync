@@ -3,8 +3,9 @@ conflicts live under one root game.
 
 `games.save_owner` is '' for a game with its own timeline, else the root's slug.
 Groups are flat: a member always points at the root. The API resolves a slug to
-its root (`save_owner`) before calling the unchanged blob/lock/baseline methods,
+its root (`save_owner`) before calling the unchanged blob/lock methods,
 so clients never know about groups and keep writing their own local save path.
+Sync baselines stay per game, because those local files are separate (#762).
 Linking and unlinking copy generations between owners with the blob core's own
 push helpers, so history, dedupe and pruning behave as for any push.
 """
@@ -33,15 +34,6 @@ class SaveLinkMixin:
         if not path.exists():
             return None
         return self._push_blob(table, dst, row["device_id"], path.read_bytes()).hash
-
-    def _copy_baselines(self, src: str, dst: str, replace: bool) -> None:
-        verb = "INSERT OR REPLACE" if replace else "INSERT OR IGNORE"
-        for table in ("save_sync_baseline", "state_sync_baseline"):
-            self._conn.execute(
-                f"""{verb} INTO {table} (game_slug, device_id, hash, synced_at)
-                    SELECT ?, device_id, hash, synced_at FROM {table} WHERE game_slug = ?""",
-                (dst, src),
-            )
 
     def _shared_memcard(self, console: str) -> bool:
         row = self._conn.execute(
@@ -73,7 +65,6 @@ class SaveLinkMixin:
             self._copy_current(table, slug, root)
             if keep == "target" and prior:
                 self._restore_blob(table, root, prior["id"])
-        self._copy_baselines(slug, root, replace=False)
         self._conn.execute("UPDATE games SET save_owner = ? WHERE slug = ?", (root, slug))
         self._conn.commit()
 
@@ -93,7 +84,6 @@ class SaveLinkMixin:
             src, dst, rest = slug, members[0], members[1:]
         for table in _TABLES:
             self._copy_current(table, src, dst)
-        self._copy_baselines(src, dst, replace=True)
         self._conn.execute("UPDATE games SET save_owner = '' WHERE slug = ?", (dst,))
         for m in rest:
             self._conn.execute("UPDATE games SET save_owner = ? WHERE slug = ?", (dst, m))

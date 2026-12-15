@@ -30,7 +30,7 @@ A folder of states is one unit, as today. A slot deleted on one device is delete
 
 ## Steps
 - [x] 1. Table `state_sync_baseline` (same shape as `save_sync_baseline`), schema v41. Starts empty (changed while implementing: filling it from past pushes could let a device push over a restored older state).
-  - Files: src/server/store/schema.py, store/blobs.py, store/devices.py (`_DEVICE_REFS`, `_DEVICE_ONLY_REFS`), store/save_links.py (`_copy_baselines` for both tables)
+  - Files: src/server/store/schema.py, store/blobs.py, store/devices.py (`_DEVICE_REFS`, `_DEVICE_ONLY_REFS`), store/save_links.py
   - Reuses: `_set_baseline`, `_get_baseline`. The v38 conversion runs earlier in the same migration, so the copied hashes are already the converted ones
 - [x] 2. State push and pull record the baseline. `GET /games/{slug}/state/sync-baseline`. The state conflict check uses the baseline through one helper shared with saves.
   - Files: src/server/api/blobs.py (set `baseline` on `_STATE`, one route), src/server/api/conflicts.py
@@ -45,6 +45,9 @@ A folder of states is one unit, as today. A slot deleted on one device is delete
   - Files: src/cli/watch.py
 - [x] 7. Tests, then docs (CLAUDE.md, GOTCHAS, ARCHITECTURE).
 
+- [x] 8. Added while implementing (#780): one sync baseline per game instead of per save group, for saves and states. Found by #778's tests. `_copy_baselines` is removed, and v41 deletes the baselines that groups had shared.
+  - Files: src/server/api/blobs.py, api/conflicts.py, store/save_links.py, store/schema.py
+
 ## Testing
 - **Test File**: src/tests/test_state_reconcile.py (new), plus test_save_watcher.py, test_conflict_check.py, test_save_links.py, test_device_removal.py. Real server and SQLite.
 - **Test Cases**:
@@ -57,7 +60,7 @@ A folder of states is one unit, as today. A slot deleted on one device is delete
   - No baseline: newer wins
   - PS2: another game's files in the shared folder are never packed, replaced or backed up; unknown serial behaves as today
   - Watcher: out-of-date state is not pushed; changed state is; both changed is skipped
-  - v40 to v41 upgrade adds the empty table; a fresh database has the table; removing or merging a device and linking saves keep it correct
+  - v40 to v41 upgrade adds the empty table; a fresh database has the table; removing or merging a device keeps it correct
 
 ## Checklist
 Schema bump: yes, v41 (additive). New IPC channel: no. New CLI subcommand: no. Config/data file change: no.
@@ -79,3 +82,4 @@ The server database changes. Before the server PC is synced: ask the user, stop 
 - 2026-12-15 plan written
 - 2026-12-15 plan approved by the user
 - 2026-12-15 implement: done. 899 pytest pass; breaking each new rule fails a named test
+- 2026-12-15 reopened before merge to add #780; 902 pytest pass

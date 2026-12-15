@@ -638,6 +638,11 @@ def _migrate(conn: sqlite3.Connection, from_version: int, blob_dir=None) -> None
             synced_at  TEXT NOT NULL,
             PRIMARY KEY (game_slug, device_id)
         )""")
+        # Linked games used to share the root's save baseline, which made one game's old
+        # file look like a local change. Forget those; the next sync records one per game.
+        _try(conn, """DELETE FROM save_sync_baseline WHERE game_slug IN (
+            SELECT slug FROM games WHERE save_owner <> ''
+            UNION SELECT save_owner FROM games WHERE save_owner <> '')""")
     conn.execute(f"PRAGMA user_version = {_SCHEMA_VERSION}")
 
 

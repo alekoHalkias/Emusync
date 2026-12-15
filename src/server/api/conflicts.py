@@ -66,9 +66,8 @@ def _check_conflict(kind: str, slug: str, local_hash: str, device_id: str) -> di
     store = _get_store()
     if not store.get_game(slug):
         raise HTTPException(status_code=404, detail="Game not found")
-    owner = store.save_owner(slug)  # shared save group (#756)
-    meta = getattr(store, f"get_{kind}_meta")(owner)
-    baseline = getattr(store, f"get_{kind}_sync_baseline")(owner, device_id) or {}
+    meta = getattr(store, f"get_{kind}_meta")(store.save_owner(slug))  # shared save group (#756)
+    baseline = getattr(store, f"get_{kind}_sync_baseline")(slug, device_id) or {}
     base = baseline.get("hash")
     if not meta or local_hash in (base, meta.hash) or meta.hash == base:
         return {"diverged": False}

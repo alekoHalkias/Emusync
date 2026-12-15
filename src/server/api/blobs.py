@@ -67,13 +67,14 @@ def _owner_label(kind: _BlobKind, key: str) -> str:
 
 
 def _resolve(kind: _BlobKind, slug: str) -> str:
-    """A linked game's blobs and baselines live under its group root (#756)."""
+    """A linked game's blobs live under its group root (#756). Its baselines don't:
+    each linked game has its own local files, so its own sync point (#762)."""
     return slug if kind.console else _get_store().save_owner(slug)
 
 
 def _pull(kind: _BlobKind, slug: str, device_id: str) -> Response:
     store = _get_store()
-    slug = _resolve(kind, slug)
+    game, slug = slug, _resolve(kind, slug)
     path, meta = getattr(store, f"pull_{kind.noun}_path")(slug)
     if path is None:
         return Response(status_code=204)
@@ -84,7 +85,7 @@ def _pull(kind: _BlobKind, slug: str, device_id: str) -> Response:
         # is delivered — record it then (not before), so an aborted download can't
         # hide a real conflict (#460, #481, #715).
         background = BackgroundTask(
-            getattr(store, f"set_{kind.baseline}"), slug, device_id, _f(meta, "hash"), _f(meta, "pushed_at")
+            getattr(store, f"set_{kind.baseline}"), game, device_id, _f(meta, "hash"), _f(meta, "pushed_at")
         )
     headers = {
         kind.hash_header: _f(meta, "hash"),
@@ -100,7 +101,7 @@ def _pull(kind: _BlobKind, slug: str, device_id: str) -> Response:
 async def _push(kind: _BlobKind, slug: str, request: Request, device_id: str) -> dict:
     if not kind.console and not _get_store().get_game(slug):
         raise HTTPException(status_code=404, detail="Game not found")  # before staging (#701)
-    slug = _resolve(kind, slug)
+    game, slug = slug, _resolve(kind, slug)
     tmp = await _stage_upload(request)
     extra = (request.headers.get("X-Card-Format", ""),) if kind.console else ()
 
@@ -113,7 +114,7 @@ async def _push(kind: _BlobKind, slug: str, request: Request, device_id: str) ->
         if kind.baseline:
             # The pushing device trivially agrees with the server on its own
             # push — record it as this device's baseline too (#460, #481).
-            getattr(store, f"set_{kind.baseline}")(slug, device_id, _f(m, "hash"), _f(m, "pushed_at"))
+            getattr(store, f"set_{kind.baseline}")(game, device_id, _f(m, "hash"), _f(m, "pushed_at"))
         return m
 
     # Offload the synchronous move + DB write so it doesn't block the event loop.
@@ -140,7 +141,7 @@ def _meta(kind: _BlobKind, slug: str) -> Response:
 def _sync_baseline(kind: _BlobKind, slug: str, device_id: str) -> Response:
     """The hash *this* device last successfully pushed or pulled for this game /
     console — lets it tell a real conflict from a routine catch-up pull (#460, #481)."""
-    baseline = getattr(_get_store(), f"get_{kind.baseline}")(_resolve(kind, slug), device_id)
+    baseline = getattr(_get_store(), f"get_{kind.baseline}")(slug, device_id)
     if not baseline:
         return Response(status_code=204)
     return Response(content=json.dumps(baseline), media_type="application/json")

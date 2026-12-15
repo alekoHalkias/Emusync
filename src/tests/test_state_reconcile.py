@@ -219,16 +219,23 @@ def test_v40_database_gains_the_baseline_table(tmp_path):
     assert conn.execute("PRAGMA user_version").fetchone()[0] == schema._SCHEMA_VERSION
 
 
-def test_baseline_follows_device_merge_removal_and_save_links(tmp_path):
+def test_upgrade_forgets_the_baselines_linked_games_shared(tmp_path):
+    s = Store(str(tmp_path))
+    for slug in ("red", "blue", "solo"):
+        s.add_game(slug, slug, "GB")
+        s.set_save_sync_baseline(slug, "A", "h", "t")
+    s.link_save("red", "blue")
+    schema._migrate(s._conn, from_version=40)
+    assert [s.get_save_sync_baseline(g, "A") is None for g in ("red", "blue", "solo")] == [True, True, False]
+
+
+def test_baseline_follows_device_merge_and_removal(tmp_path):
     s = Store(str(tmp_path))
     for d in ("A", "B"):
         s.ensure_device(d, d)
-    for slug in ("red", "blue"):
-        s.add_game(slug, slug, "GB")
+    s.add_game("red", "red", "GB")
     s.set_state_sync_baseline("red", "A", "h", "t")
-    s.link_save("red", "blue")
-    assert s.get_state_sync_baseline("blue", "A")["hash"] == "h"
     s.merge_devices("A", "B")
-    assert s.get_state_sync_baseline("blue", "B")["hash"] == "h"
+    assert s.get_state_sync_baseline("red", "B")["hash"] == "h"
     s.remove_device("B")
-    assert s.get_state_sync_baseline("blue", "B") is None
+    assert s.get_state_sync_baseline("red", "B") is None
