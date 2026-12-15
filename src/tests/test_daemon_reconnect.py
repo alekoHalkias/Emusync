@@ -8,6 +8,7 @@ import time
 import httpx
 import pytest
 
+import server.sync_client as sync_client
 from cli import transfer
 from server.api import _core
 from server.sync_client import GameDeviceConfig, SyncClient
@@ -163,3 +164,18 @@ def test_upload_waiting_for_approval_is_not_repeated_on_reconnect(monkeypatch, l
     assert sum("waiting for approval" in m for m in log) == 1
     assert sum("queued pull request" in m for m in log) == 1
     assert len(owner.list_pending_pull_requests()) == 1  # still there for the GUI
+
+
+def test_silent_connection_is_noticed_and_reconnected(live_server, daemon, send, monkeypatch):
+    # The server's next keepalive is 30 s away, so the open stream is silent like a dead one.
+    monkeypatch.setattr(sync_client, "_STREAM_TIMEOUT", httpx.Timeout(5.0, read=0.3))
+    client = _Client(live_server, "dev-b")
+    log = daemon(client)
+    _wait(lambda: client.opens >= 2)
+    assert any("Connection lost" in line for line in log)
+    transfer_id = send("late")
+    _wait(lambda: _status(transfer_id) == "completed")
+
+
+def test_stream_timeout_allows_missed_keepalives():
+    assert sync_client._STREAM_TIMEOUT.read >= 60  # the server sends one every 30 s

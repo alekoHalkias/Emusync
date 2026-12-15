@@ -15,6 +15,9 @@ from server.protocol import PROTOCOL_VERSION, UNVERSIONED, mismatch_message
 # Whole-blob save/state/memcard/mod transfers: short connect, generous read/write
 # so big saves on slow links don't fail at 30s (#699). Health/lock stay short.
 _TRANSFER_TIMEOUT = httpx.Timeout(10, read=600, write=600)
+# The event stream sends a keepalive every 30 s; three missed ones mean the
+# connection died without closing (suspend, Wi-Fi loss) (#775).
+_STREAM_TIMEOUT = httpx.Timeout(10.0, read=90.0)
 
 
 # ── transfer envelope (#478) / manifest format (#739) ──────────────────────────
@@ -504,12 +507,13 @@ class SyncClient:
         r.raise_for_status()
 
     def stream_events(self):
-        """Generator that yields parsed SSE event dicts. Blocks until disconnected."""
+        """Generator that yields parsed SSE event dicts. Blocks until disconnected,
+        or raises httpx.ReadTimeout when the server goes silent (#775)."""
         import json as _json
         with self._client.stream(
             "GET",
             self._url("/events/stream"),
-            timeout=httpx.Timeout(None),
+            timeout=_STREAM_TIMEOUT,
         ) as r:
             r.raise_for_status()
             for line in r.iter_lines():
