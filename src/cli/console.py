@@ -396,7 +396,9 @@ def console_import() -> None:
                 gd = client.get_game_device(g["slug"])
                 if gd and gd.rom_path:
                     imported_roms.add(gd.rom_path)
-                    imported_roms.add(os.path.splitext(os.path.basename(gd.rom_path))[0].lower())
+                    # The same file name on another console is another game (#763).
+                    if g["console"].casefold() == console_def["abbr"].casefold():
+                        imported_roms.add(os.path.splitext(os.path.basename(gd.rom_path))[0].lower())
             except Exception:
                 pass
         before = len(entries)

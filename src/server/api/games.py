@@ -1,14 +1,13 @@
 """Game CRUD, the batched overview, per-game device config, and game lists."""
 from __future__ import annotations
 
-import re
-
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from ..store import GameDevice, upsert_console_for_game
+from ..store.games import title_slug
 from ._core import _auth, _get_store, _print_activity, _device_names
 
 router = APIRouter()
@@ -70,8 +69,7 @@ def add_game(req: GameRequest, device_id: str = Depends(_auth)) -> dict:
     existing = store.find_game_by_rom(req.console, req.rom_filename, req.rom_size) if req.console else None
     if existing:
         return {**_game_dict(store.get_game(existing)), "matched": True}
-    slug = re.sub(r"[^a-z0-9]+", "-", req.name.lower()).strip("-")
-    game = store.add_game(slug, req.name, req.console, req.switch_title_id)
+    game = store.add_game(title_slug(req.name), req.name, req.console, req.switch_title_id)
     return {**_game_dict(game), "matched": False}
 
 

@@ -181,12 +181,10 @@ export function useConsoleImport({ onClose, onImported, initialConsole, initialR
         // device's rom_path (empty when the game isn't configured here),
         // replacing the old listGames() + per-game getGameDevice() fan-out.
         const overview = await gamesOverview();
-        setExistingGames(overview);
-        const thisDeviceConfigs = overview
-          .filter(o => o.rom_path)
-          .map(o => ({ slug: o.slug, romPath: o.rom_path }));
+        const consoleAbbr = getConsoleAbbreviation(consoleSel, consoles);
+        setExistingGames(overview.filter(o => o.console.toLowerCase() === consoleAbbr.toLowerCase()));
 
-        const { roms: deduped, skipCount } = dedupeAndLink(annotated, overview, thisDeviceConfigs);
+        const { roms: deduped, skipCount } = dedupeAndLink(annotated, overview, consoleAbbr);
         newRoms = deduped;
         if (skipCount > 0 && deduped.length === 0) {
           setError(`${skipCount} ROM${skipCount !== 1 ? "s" : ""} found — all already imported on this device.`);
@@ -195,7 +193,6 @@ export function useConsoleImport({ onClose, onImported, initialConsole, initialR
         // local-source games for the console so they get copied UP to the share
         // and converted to network-source. They're pre-selected (see below).
         if (scanNetwork) {
-          const consoleAbbr = getConsoleAbbreviation(consoleSel, consoles);
           existingLocal = existingLocalGamesForConsole(overview, consoleAbbr, newRoms);
           newRoms = [...newRoms, ...existingLocal];
         }

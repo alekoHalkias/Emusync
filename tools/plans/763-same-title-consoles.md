@@ -11,7 +11,7 @@ Difficulty: 4 (initial 4). Needs plan approval.
 A title on a second console becomes its own game, with its own saves, states, lock and settings.
 
 ## Design Alignment
-- **Backend Pattern**: `POST /games` stays the only way to create a game (#731), so the GUI, the CLI and imports are all covered. No client change.
+- **Backend Pattern**: `POST /games` stays the only way to create a game (#731), so the GUI, the CLI and imports are all covered on the server. Client matching is limited to one console (step 4).
 - **Recommendations**: none
 
 ## How a game is chosen when one is added
@@ -22,14 +22,16 @@ A title on a second console becomes its own game, with its own saves, states, lo
 4. No console given: matches the plain slug, as today.
 
 ## Steps
-- [ ] 1. `add_game` looks for this title on this console before inserting, and returns the stored row instead of echoing the request. Insert is retried under the next slug if another device takes it first.
+- [x] 1. `add_game` looks for this title on this console before inserting, and returns the stored row instead of echoing the request. Insert is retried under the next slug if another device takes it first.
   - Files: src/server/store/games.py
   - Reuses: `get_game`; the existing INSERT OR IGNORE and its row count
   - New: slug selection; nothing existing looks at the console
-- [ ] 2. The route passes the title to the store and returns the stored row. A title without Latin letters or digits gets `game-<hash of the title>` instead of an empty slug.
+- [x] 2. The route passes the title to the store and returns the stored row. A title without Latin letters or digits gets `game-<hash of the title>` instead of an empty slug.
   - Files: src/server/api/games.py
-- [ ] 3. Tests: src/tests/test_games.py, cases below. Real server and SQLite.
-- [ ] 4. Docs: CLAUDE.md and src/docs/GOTCHAS.md.
+- [x] 3. Tests: src/tests/test_games.py, cases below. Real server and SQLite.
+- [x] 4. Added while implementing: the import wizard, "Refresh locations" and CLI `console import` skipped or linked a ROM by title or file name against every console, so a second console's game never reached the server. Compare only games of the console being imported; an identical ROM path still counts as imported.
+  - Files: console-import/helpers.ts, scanNewRoms.ts, useConsoleImport.ts, helpers.test.ts, src/cli/console.py
+- [x] 5. Docs: CLAUDE.md and src/docs/GOTCHAS.md.
 
 ## Testing
 - **Test File**: src/tests/test_games.py
@@ -56,3 +58,4 @@ Existing slugs do not change.
 
 ## Log
 - 2026-12-15 plan written
+- 2026-12-15 implement: steps 1-5 done; step 4 added (client matching across consoles). 889 pytest, 29 vitest pass; new tests fail on the old code

@@ -26,3 +26,4 @@ See tools/plans/763-same-title-consoles.md.
 
 ## 12. Log
 - 2026-12-15 design, bplan, tplan: written; waiting for approval
+- 2026-12-15 implement: steps 1-5 done; step 4 added (client matching across consoles). 889 pytest, 29 vitest pass; new tests fail on the old code
