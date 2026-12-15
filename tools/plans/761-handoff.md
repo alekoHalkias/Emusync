@@ -1,10 +1,11 @@
-# Handoff: #761 Stop the save watcher pushing an old save over a newer one
+# Handoff: P1 bug fixes (#761, #766, #765, #767)
 
 ## Metadata
-- Issue: #761
+- Issue: #761 (lead), #766, #765, #767
+- Base: rework-testing
 - Branch: feature/761-watcher-stale-save
 - PR: none
-- Status: planned
+- Status: implementing
 - Created: 2026-12-15
 - Fix attempts: 0
 
@@ -89,7 +90,11 @@ Executable plan: tools/plans/761-watcher-stale-save.md
 2. Failed requests do not push - src/cli/watch.py; follows _locked_by_other
 3. Log once - src/cli/watch.py; new dict because _last_pushed suppresses pushes
 4. Tests - src/tests/test_save_watcher.py; reuses live_server and SyncClient
-5. Docs - CLAUDE.md, src/cli/watch.py docstring
+5. Docs - src/cli/watch.py docstring
+6-8. #766 - src/cli/common.py, src/cli/console.py, emulator/launchCommand.ts, emulator/scan.ts
+9-10. #765 - src/cli/transfer.py
+11-13. #767 - src/server/api/transfers.py, src/cli/transfer.py
+14. Full test run and documentation notes
 
 ## 9. Review
 ### Findings: TBD
@@ -112,3 +117,4 @@ Executable plan: tools/plans/761-watcher-stale-save.md
 - 2026-12-15 design: scope=backend, plan_target=bplan, difficulty=2/10, breaking=no
 - 2026-12-15 bplan: 5 steps written, backend_pattern=existing sync baseline rule
 - 2026-12-15 tplan: test_file=src/tests/test_save_watcher.py, 7 test cases defined
+- 2026-12-15 plan: combined P1 plan; ratings #761 2, #766 2, #765 2, #767 3; automatically approved
