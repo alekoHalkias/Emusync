@@ -3,7 +3,7 @@
 Issue: #778 (roadmap S1)
 Branch: feature/778-save-safety-list
 PR: none
-Status: planned
+Status: implementing
 Fix attempts: 0
 Difficulty: 3 (initial 4). Needs plan approval.
 
@@ -33,3 +33,4 @@ Schema bump: no. New IPC channel: no. New CLI subcommand: no. Config/data file c
 
 ## Log
 - 2026-12-15 plan written
+- 2026-12-15 plan approved by the user

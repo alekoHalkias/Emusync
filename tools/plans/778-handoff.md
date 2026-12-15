@@ -5,7 +5,7 @@
 - Base: rework-testing
 - Branch: feature/778-save-safety-list
 - PR: none
-- Status: planned
+- Status: implementing
 - Created: 2026-12-15
 - Fix attempts: 0
 
@@ -21,3 +21,4 @@ See `778-save-safety-list.md`.
 
 ## 12. Log
 - 2026-12-15 design and plan: awaiting approval
+- 2026-12-15 plan approved by the user
