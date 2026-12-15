@@ -3,7 +3,7 @@
 Issue: #769, #764
 Branch: feature/769-ts-tests-and-rename (base rework-testing)
 PR: none
-Status: implementing
+Status: implemented
 Fix attempts: 0
 
 ## Goal
@@ -36,13 +36,13 @@ One command and a CI step run TypeScript tests, and renaming a game never moves 
   - Files: .github/workflows/ci.yml, .github/workflows/release.yml
   - Reuses: the Set up Node block in release.yml
 ### #764
-- [ ] 3. Move the `files:rename-game-files` body unchanged into `electron/renameGameFiles.ts`; the IPC handler calls it. Add regression tests and confirm the emulator-owned ones fail.
+- [x] 3. Move the `files:rename-game-files` body unchanged into `electron/renameGameFiles.ts`; the IPC handler calls it. Add regression tests and confirm the emulator-owned ones fail.
   - Files: src/gui/electron/files.ts, src/gui/electron/renameGameFiles.ts, src/gui/electron/renameGameFiles.test.ts
   - Reuses: the existing code as is
-- [ ] 4. Add the `isEmulatorOwnedSave` guard in front of the save block; the tests pass.
+- [x] 4. Add the `isEmulatorOwnedSave` guard in front of the save block; the tests pass.
   - Files: src/gui/electron/renameGameFiles.ts
   - New: `isEmulatorOwnedSave` - no existing check tells a title folder from a per-game save
-- [ ] 5. Docs: none here beyond the CLAUDE.md line; the rest is listed in the handoff file.
+- [x] 5. Docs: none here beyond the CLAUDE.md line; the rest is listed in the handoff file.
 
 ## Tests
 Real temporary files, no mocks. Switch, Wii and PS3 folder: untouched, path unchanged, ROM still renamed. Title folder not created
@@ -58,3 +58,4 @@ Schema bump: no. New IPC channel: no. New CLI subcommand: no. Config/data file c
 - The handler's other behaviour, such as replacing an existing file at the target.
 
 ## Log
+Steps 3 and 4: one commit, so no commit has failing tests. Before the guard, the 10 emulator-owned tests failed and the 7 others passed; after it, all 17 pass.
