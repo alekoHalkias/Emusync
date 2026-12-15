@@ -3,7 +3,7 @@
 ## Metadata
 - Issue: #769, #764
 - Branch: feature/769-ts-tests-and-rename
-- PR: none
+- PR: #772
 - Status: shipped
 - Created: 2026-12-15
 - Fix attempts: 0
@@ -53,7 +53,7 @@ See the plan file.
 
 ## 10. Ship
 ### Status: pending
-### PR: none
+### PR: #772
 ### Server Sync: pending
 ### Doc Sync: pending
 
