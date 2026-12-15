@@ -4,7 +4,7 @@
 - Issue: #778
 - Base: rework-testing
 - Branch: feature/778-save-safety-list
-- PR: none
+- PR: #784
 - Status: implemented, step 5 left to the main session
 - Created: 2026-12-15
 - Fix attempts: 0

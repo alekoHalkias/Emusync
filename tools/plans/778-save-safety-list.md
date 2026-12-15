@@ -2,8 +2,8 @@
 
 Issue: #778 (roadmap S1)
 Branch: feature/778-save-safety-list
-PR: none
-Status: implementing
+PR: #784
+Status: shipped
 Fix attempts: 0
 Difficulty: 3 (initial 4). Needs plan approval.
 
