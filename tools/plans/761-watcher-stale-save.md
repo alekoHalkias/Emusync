@@ -67,10 +67,10 @@ Finding: `split_launch_command` is the only place a stored command becomes argv 
 
 # Part 3: #765 received ROM save path (difficulty 2)
 
-- [ ] 9. In `_receive_transfer`, derive a path only when its last component is the reference ROM's stem, or the stem plus an extension. Replace it there and in the direct parent folder if that is exactly the stem; leave the rest of the path alone. Otherwise, or if both ROMs have the same stem, leave it blank. Shared card and shared state folders are copied unchanged.
+- [x] 9. In `_receive_transfer`, derive a path only when its last component is the reference ROM's stem, or the stem plus an extension. Replace it there and in the direct parent folder if that is exactly the stem; leave the rest of the path alone. Otherwise, or if both ROMs have the same stem, leave it blank. Shared card and shared state folders are copied unchanged.
   - Files: src/cli/transfer.py
   - Reuses: `_SHARED_MEMCARD_CONSOLES` / `_SHARED_STATE_CONSOLES` (cli/run_ps2.py), derived from the same flags that seed `console_defs`
-- [ ] 10. Tests in src/tests/test_receive_save_path.py on `live_server`: Wii path blank, filename-based path derived, stem inside an unrelated folder name, same stem, PS2 shared card and states, GameCube shared card with per-game states.
+- [x] 10. Tests in src/tests/test_receive_save_path.py on `live_server`: Wii path blank, filename-based path derived, stem inside an unrelated folder name, same stem, PS2 shared card and states, GameCube shared card with per-game states.
 
 # Part 4: #767 transfers queued during a reconnect (difficulty 3)
 

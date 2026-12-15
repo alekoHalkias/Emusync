@@ -17,6 +17,7 @@ from server.sync_client import (
 from cli import netrom
 from cli.common import _client
 from cli.root import cli
+from cli.run_ps2 import _SHARED_MEMCARD_CONSOLES, _SHARED_STATE_CONSOLES
 
 
 def _parse_selection(raw: str, max_idx: int) -> list[int]:
@@ -390,6 +391,18 @@ def _destination_allowed(dest: str, roots: list[tuple[str, bool]], folder: bool 
     return False
 
 
+def _derive_game_path(path: str, old_stem: str, new_stem: str) -> str:
+    """Another game's save file or state folder *path* with its ROM name replaced, or
+    "" when the path isn't named after that ROM (a title-ID folder, say) and so belongs
+    to the other game (#765). Only the last component and its per-game parent folder
+    (saves/Game/Game.srm) are replaced, so a stem matching a folder further up is left alone."""
+    p = Path(path)
+    if old_stem == new_stem or not (p.name == old_stem or p.name.startswith(old_stem + ".")):
+        return ""
+    parent = p.parent.with_name(new_stem) if p.parent.name == old_stem else p.parent
+    return str(parent / (new_stem + p.name[len(old_stem):]))
+
+
 def _receive_transfer(
     client: "SyncClient",
     transfer_id: str,
@@ -490,22 +503,18 @@ def _receive_transfer(
             )
             if ref and ref.get("launch_command"):
                 launch_command = ref["launch_command"].replace(ref["rom_path"], destination_path)
-            # save_path/state_path copying assumes a filename-based layout
-            # (savesRoot/GameName/GameName.ext) — replacing one game's ROM
-            # filename stem with another's inside the path. A Switch save
-            # path is a NAND folder keyed by title ID
-            # (.../profile-id/0100000011D90000/), which contains neither
-            # game's filename at all, so the replace is a silent no-op and
-            # this game would silently inherit the OTHER game's exact save
-            # folder — two different games' saves pointing at the same data.
-            # Left blank instead, exactly like at import time; the next play
-            # on this device learns this game's own folder (#441).
-            if ref and ref.get("save_path") and kind != "rom-folder":
+            # A folder transfer (Switch) has no filename-based saves: left blank,
+            # the next play on this device learns this game's own folder (#441).
+            if ref and kind != "rom-folder":
                 old_stem = os.path.splitext(os.path.basename(ref["rom_path"]))[0]
                 new_stem = os.path.splitext(os.path.basename(destination_path))[0]
-                save_path = ref["save_path"].replace(old_stem, new_stem)
-                if ref.get("state_path"):
-                    state_path = ref["state_path"].replace(old_stem, new_stem)
+                # A shared card/state folder belongs to the whole console, so it is
+                # copied as it is; anything else must name the other game's ROM (#765).
+                ref_save, ref_state = ref.get("save_path") or "", ref.get("state_path") or ""
+                save_path = (ref_save if console in _SHARED_MEMCARD_CONSOLES
+                             else _derive_game_path(ref_save, old_stem, new_stem))
+                state_path = (ref_state if console in _SHARED_STATE_CONSOLES
+                              else _derive_game_path(ref_state, old_stem, new_stem))
 
         client.set_game_device(slug, GameDeviceConfig(
             rom_path=destination_path,
