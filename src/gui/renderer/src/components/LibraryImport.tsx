@@ -10,6 +10,7 @@ import ConsoleImport from "./ConsoleImport";
 import { Spinner } from "./console-import/Spinner";
 import { CloseIcon, WarningIcon } from "./icons";
 import type { ConsoleOption } from "./console-import/types";
+import { isPcConsole } from "./console-import/helpers";
 import Modal from "./Modal";
 
 const emusync = window.emusync;
@@ -31,7 +32,7 @@ export default function LibraryImport({ onClose, onImported }: Props): ReactElem
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [queueIndex, setQueueIndex] = useState(0);
 
-  useEffect(() => { emusync.emulator.consoles().then(setConsoles); }, []);
+  useEffect(() => { emusync.emulator.consoles().then((list) => setConsoles((list as ConsoleOption[]).filter((c) => !isPcConsole(c.key)))); }, []);
 
   async function pickLibraryRoot(): Promise<void> {
     const folder = await emusync.dialog.openFolder();

@@ -274,6 +274,15 @@ _IMPORT_CONSOLES = [
      "databases": ["Nintendo - Switch"],
      "folder_names": ["switch", "nintendo switch"],
      "standalones": [_EDEN], "suggestions": ["Eden standalone"]},
+    # Standalone PC games and ports (#759): no ROM and no emulator. A PC game's
+    # rom_path is its executable and its save_path a hand-picked file or folder;
+    # the GUI keeps it out of the ROM import wizards.
+    {"key": "pc",      "label": "PC",                         "abbr": "PC",
+     "system_keys": [],
+     "rom_extensions": [],
+     "databases": [],
+     "folder_names": ["pc"],
+     "standalones": [], "suggestions": []},
 ]
 
 _IMPORT_SYSTEMS: dict[str, dict] = {

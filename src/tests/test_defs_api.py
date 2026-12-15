@@ -142,3 +142,15 @@ async def test_standalones_unknown_console_returns_empty_list(seeded_client):
     r = await seeded_client.get("/standalones/does-not-exist", headers=AUTH)
     assert r.status_code == 200
     assert r.json() == []
+
+
+@pytest.mark.asyncio
+async def test_pc_console_is_seeded_without_roms_or_shared_card(seeded_client):
+    """#759: the ROM-less PC console is served like any other console def."""
+    defs = {c["key"]: c for c in (await seeded_client.get("/console-defs", headers=AUTH)).json()}
+    pc = defs["pc"]
+    assert pc["abbr"] == "PC"
+    assert pc["romExtensions"] == [] and pc["systemKeys"] == []
+    assert not pc.get("sharedMemcard")
+    names = (await seeded_client.get("/console-folder-names", headers=AUTH)).json()
+    assert names["pc"] == ["pc"]

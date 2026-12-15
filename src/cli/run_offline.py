@@ -26,10 +26,19 @@ logger = logging.getLogger("emusync.run")
 _child_proc: subprocess.Popen | None = None  # type: ignore[type-arg]
 
 
-def _launch_and_wait(command: tuple[str, ...], game_pid_file: Path) -> int:
+def _launch_cwd(rom_path: str, argv: tuple[str, ...]) -> Optional[str]:
+    """Working directory for a launch: the executable's folder when the "ROM" is
+    the program itself (PC games, #759: run directly, or a .exe via umu/Proton),
+    since many ports load assets relative to it. None (inherit) for emulators."""
+    if rom_path and argv and (argv[0] == rom_path or rom_path.lower().endswith(".exe")):
+        return os.path.dirname(rom_path) or None
+    return None
+
+
+def _launch_and_wait(command: tuple[str, ...], game_pid_file: Path, cwd: Optional[str] = None) -> int:
     """Spawn the emulator, record its PID, and block until it exits."""
     global _child_proc
-    _child_proc = subprocess.Popen(list(command))
+    _child_proc = subprocess.Popen(list(command), cwd=cwd)
     game_pid_file.write_text(f"{os.getpid()}\n{_child_proc.pid}")
     code = _child_proc.wait()
     _child_proc = None
@@ -221,7 +230,7 @@ def _run_offline(cfg, game_slug: str, game_pid_file: Path, command: tuple[str, .
     game_pid_file.write_text(str(os.getpid()))
     exit_code = 0
     try:
-        exit_code = _launch_and_wait(launch_argv, game_pid_file)
+        exit_code = _launch_and_wait(launch_argv, game_pid_file, _launch_cwd(cached.rom_path, launch_argv))
     except Exception as exc:
         click.echo(f"Emulator error: {exc}", err=True)
         game_pid_file.unlink(missing_ok=True)
