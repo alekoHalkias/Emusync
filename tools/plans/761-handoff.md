@@ -4,7 +4,7 @@
 - Issue: #761 (lead), #766, #765, #767
 - Base: rework-testing
 - Branch: feature/761-watcher-stale-save
-- PR: none
+- PR: #774
 - Status: shipped
 - Created: 2026-12-15
 - Fix attempts: 0
@@ -112,7 +112,7 @@ For the main session to apply.
 
 ## 10. Ship
 ### Status: pending
-### PR: none
+### PR: #774
 ### Server Sync: pending
 ### Doc Sync: pending
 
