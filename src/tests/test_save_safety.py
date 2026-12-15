@@ -448,15 +448,25 @@ def _broken(why: str):
     return pytest.mark.xfail(strict=True, raises=AssertionError, reason=why)
 
 
-@_broken("run_reconcile.py:_reconcile_save pushes without _save_is_safe_to_push")
-def test_truncated_save_is_not_pushed_by_the_next_launch(device):
+@pytest.mark.parametrize("bad", [b"", b"x" * 100])
+def test_truncated_save_is_not_pushed_by_the_next_launch(device, bad):
     save = device.dir / "g.srm"
     save.write_bytes(b"G" * 1000)
     slug = device.game("Zelda", save)
     device.client.push_save(slug, str(save))
-    save.write_bytes(b"")  # what a crashed session leaves behind
+    save.write_bytes(bad)  # what a crashed session leaves behind
     device.play(slug)
     assert device.client.get_save_meta(slug)["hash"] == _h(b"G" * 1000)
+    assert save.read_bytes() == b"G" * 1000  # the good save is back, the broken one kept
+    assert save.with_name("g.srm.bak").read_bytes() == bad
+
+
+def test_empty_save_is_not_pushed_when_the_server_has_none(device):
+    save = device.dir / "g.srm"
+    save.write_bytes(b"")
+    slug = device.game("Zelda", save)
+    device.play(slug)
+    assert device.client.get_save_meta(slug) is None
 
 
 class _MetaFailsInSession(SyncClient):
@@ -469,7 +479,6 @@ class _MetaFailsInSession(SyncClient):
         return super().get_save_meta(slug)
 
 
-@_broken("run.py:run_game treats a failed size request as 'no save on the server'")
 def test_truncated_save_is_not_pushed_when_the_size_check_fails(device, live_server, monkeypatch):
     save = device.dir / "g.srm"
     save.write_bytes(b"G" * 1000)
@@ -477,10 +486,17 @@ def test_truncated_save_is_not_pushed_when_the_size_check_fails(device, live_ser
     device.client.push_save(slug, str(save))
     flaky = _MetaFailsInSession(live_server["host"], live_server["port"], "", "dev-a", "dev-a")
     flaky.marker = device.dir / "played"
+    real = run_mod._client
     monkeypatch.setattr(run_mod, "_client", lambda cfg: flaky)
     device.play(slug, f"open({str(save)!r}, 'w').write('x'); open({str(flaky.marker)!r}, 'w')")
     assert flaky.marker.exists()
     assert device.client.get_save_meta(slug)["hash"] == _h(b"G" * 1000)
+
+    # A good save skipped the same way reaches the server at the next launch.
+    save.write_bytes(b"H" * 1000)
+    monkeypatch.setattr(run_mod, "_client", real)
+    device.play(slug)
+    assert device.client.get_save_meta(slug)["hash"] == _h(b"H" * 1000)
 
 
 @_broken("run.py:run_game pushes after the game without checking that the server moved")
@@ -556,7 +572,6 @@ def test_save_chosen_when_linking_survives_the_next_launch(device):
     assert device.client.get_save_meta(root)["hash"] == _h(b"chosen")
 
 
-@_broken("store/blobs.py:_push_blob inserts the row first and does not roll back")
 def test_failed_restore_keeps_the_current_save(tmp_path):
     store = Store(str(tmp_path))
     store.ensure_device("d", "D")
@@ -572,3 +587,4 @@ def test_failed_restore_keeps_the_current_save(tmp_path):
         folder.chmod(0o755)
     store.log_event("any later commit", "g", "d")
     assert store.pull_save("g")[0] == tree(b"two")
+    assert not list((tmp_path / "blobs" / ".uploads").iterdir())

@@ -8,10 +8,10 @@ Fix attempts: 0
 Difficulty: 3 (#781), 2 (#783). Approved automatically.
 
 ## Steps
-- [ ] 1. #783: `_push_blob` writes a staged file and calls `_push_blob_file`, which already undoes a failed write. Files: src/server/store/blobs.py
-- [ ] 2. #781: before a launch, an empty or cut-off local save is not pushed. The server's save is pulled and the local one kept as `.bak`. Without a server save nothing happens. Files: src/cli/run_reconcile.py, src/cli/run_conflicts.py
-- [ ] 3. #781: after a game, a failed size request means no push. The next launch syncs it. Files: src/cli/run.py
-- [ ] 4. Tests: remove the three xfail marks, add the cases below. Docs: SAVE_SAFETY rules 14, 15, 36, GOTCHAS, CLAUDE.md.
+- [x] 1. #783: `_push_blob` writes a staged file and calls `_push_blob_file`, which already undoes a failed write. Files: src/server/store/blobs.py
+- [x] 2. #781: before a launch, an empty or cut-off local save is not pushed. The server's save is pulled and the local one kept as `.bak`. Without a server save nothing happens. Files: src/cli/run_reconcile.py, src/cli/run_conflicts.py
+- [x] 3. #781: after a game, a failed size request means no push. The next launch syncs it. Files: src/cli/run.py
+- [x] 4. Tests: remove the three xfail marks, add the cases below. Docs: SAVE_SAFETY rules 14, 15, 36, GOTCHAS, CLAUDE.md.
 
 ## Testing
 - Empty and cut-off saves at the next launch: server unchanged, local restored, broken file in `.bak`

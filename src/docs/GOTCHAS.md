@@ -10,7 +10,7 @@ One-line rules live in CLAUDE.md; this is the "why". Read the entry for the area
 
 **GUI manual push/pull shells out to the CLI (#479).** `gui/electron/sync/{save,state,memcard}.ts` spawn `emusync game push-save|pull-save|push-state|pull-state <slug> <path>` / `emusync console push-memcard|pull-memcard <key> <path>`; exit `0` ok, `2` nothing on server (`pulled:false`, not an error), else error. No TS tar/envelope logic — extend a CLI subcommand instead. Memcard goes through `_MemcardClient` so GC gets the card-format check (#428).
 
-**Post-game push safety.** `_save_is_safe_to_push` refuses a 0-byte save or one that shrank below 50% of the server copy. Integrity sweep uses the same `_SHRINK_FLOOR`.
+**Post-game push safety.** `_save_is_safe_to_push` refuses a 0-byte save or one that shrank below 50% of the server copy. Integrity sweep uses the same `_SHRINK_FLOOR`. The same guard runs before a launch (#781): the broken save used to be refused after the game and then pushed by the next launch. Now the server's save is pulled and the broken one kept as `.bak`; a save made smaller on purpose needs a manual push. If the server's size can't be read after a game, nothing is pushed, since an unknown size would switch the guard off.
 
 **IGDB metadata endpoint.** `GET /games/{slug}/metadata` fetches and caches metadata from IGDB. Auto‑fetch is enabled by default and can be disabled via `auto_fetch_metadata` config. The endpoint returns cached data if present or fetches from IGDB if allowed.
 

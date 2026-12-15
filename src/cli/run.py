@@ -642,20 +642,22 @@ def run_game(game_slug: str, command: tuple[str, ...], detach: bool = False) -> 
                 # Guard against pushing a truncated/zero-byte save from a crashed
                 # emulator over the good server copy (issue #213). For a shared-
                 # memcard console this pushes the console card (issue #295).
-                server_size: Optional[int] = None
+                size_known, server_size = True, None
                 try:
                     sm = save_client.get_save_meta(save_key)
                     server_size = sm.get("size") if sm else None
-                except Exception:
-                    server_size = None
-                if _save_is_safe_to_push(manifest_size(local_m), server_size):
+                except Exception as exc:
+                    size_known = False  # not "no save on the server": the guard can't decide (#781)
+                    click.echo(f"Warning: couldn't check the server's save ({exc}); "
+                               f"{save_key} will sync at the next launch.", err=True)
+                if size_known and _save_is_safe_to_push(manifest_size(local_m), server_size):
                     try:
                         save_client.push_save(save_key, save_path)
                         click.echo(f"Pushed save for {save_key}.")
                     except Exception as exc:
                         click.echo(f"Warning: failed to push save: {exc}", err=True)
-                else:
-                    _warn_unsafe_save(cfg, save_key, manifest_size(local_m), server_size)
+                elif size_known:
+                    _warn_unsafe_save(save_key, manifest_size(local_m), server_size)
 
         # Push state if configured
         if state_path and not state_pull_failed and _has_states(state_path):

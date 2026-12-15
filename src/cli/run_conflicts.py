@@ -80,13 +80,15 @@ def _save_is_safe_to_push(local_size: int, server_size: Optional[int], floor: fl
     return local_size >= server_size * floor
 
 
-def _warn_unsafe_save(cfg, game_slug: str, local_size: int, server_size: Optional[int]) -> None:
-    """Surface a refused (likely-truncated) save: stderr + desktop notification."""
+def _warn_unsafe_save(game_slug: str, local_size: int, server_size: Optional[int], restoring: bool = False) -> None:
+    """Surface a refused (likely-truncated) save: stderr + desktop notification.
+    *restoring*: found before a launch, so the server's copy replaces it (#781)."""
     detail = (
-        f"the save written this session is {local_size} bytes"
-        + (f" (was {server_size} bytes)" if server_size else "")
-        + " — it looks truncated/corrupt, so it was NOT pushed. The good server copy "
-        "was kept. If this was intentional, re-save in the emulator and play again."
+        f"this device's save is {local_size} bytes"
+        + (f" (the server's is {server_size} bytes)" if server_size else "")
+        + " and looks cut off, so it was NOT uploaded. "
+        + ("The server's save is being put back and this one kept as a .bak file. " if restoring else "")
+        + "If it is meant to be this small, push it by hand from the game's settings."
     )
     msg = f"Refused to sync save for '{game_slug}': {detail}"
     click.echo(f"⚠ {msg}", err=True)
