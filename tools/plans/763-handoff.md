@@ -3,8 +3,8 @@
 ## Metadata
 - Issue: #763
 - Branch: feature/763-same-title-consoles
-- PR: none
-- Status: implementing
+- PR: #777
+- Status: shipped
 - Created: 2026-12-15
 - Fix attempts: 0
 

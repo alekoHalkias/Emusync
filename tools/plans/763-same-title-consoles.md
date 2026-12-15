@@ -2,8 +2,8 @@
 
 Issue: #763
 Branch: feature/763-same-title-consoles
-PR: none
-Status: implementing
+PR: #777
+Status: shipped
 Fix attempts: 0
 Difficulty: 4 (initial 4). Needs plan approval.
 
