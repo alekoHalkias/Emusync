@@ -3,7 +3,7 @@
 Issue: #769, #764
 Branch: feature/769-ts-tests-and-rename (base rework-testing)
 PR: none
-Status: implemented
+Status: shipped
 Fix attempts: 0
 
 ## Goal

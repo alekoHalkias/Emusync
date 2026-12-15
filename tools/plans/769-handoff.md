@@ -4,7 +4,7 @@
 - Issue: #769, #764
 - Branch: feature/769-ts-tests-and-rename
 - PR: none
-- Status: implemented
+- Status: shipped
 - Created: 2026-12-15
 - Fix attempts: 0
 
@@ -74,3 +74,5 @@ None.
 - 2026-12-15 issue: workflow initialized
 - 2026-12-15 plan: 5 steps written, pre-approved (2 and 3)
 - 2026-12-15 implement: steps 1 to 5 done; vitest 17 passed, pytest 836 passed and 3 skipped, no new type errors, build passes
+- 2026-12-15 review: no blocking findings; diff read and all suites rerun by the main session
+- 2026-12-15 ship: documentation notes applied; server sync deferred to merge (REWORK.md)

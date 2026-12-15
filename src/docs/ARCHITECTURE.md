@@ -87,7 +87,7 @@ window.emusync.files.exists(path)          // boolean existsSync; Refresh locati
 window.emusync.files.size(path)            // regular-file size in bytes, 0 for folders/missing; ROM identity (#731)
 window.emusync.files.getLatestInFolder(dir) // {path, time} for the newest file in dir, or null if empty/missing
 window.emusync.files.getPs2LastPlayed()      // {slug: ISO} — PS2 per-game last-played, joining ps2_serials.json with PCSX2's live playtime.dat
-window.emusync.files.renameGameFiles({romPath, savePath, stateFolder, newBase, reorganize, secondaryRomPath?}) // renames a game's ROM (+ optional secondary copy) and its save/state to `newBase`; reorganize=true nests a flat ROM under <dir>/<newBase>/; returns {ok, newRomPath, newSavePath, newStateFolder, newSecondaryRomPath?, error?}
+window.emusync.files.renameGameFiles({romPath, savePath, stateFolder, newBase, reorganize, secondaryRomPath?}) // logic in electron/renameGameFiles.ts; emulator-owned save folders are left in place (#764); renames a game's ROM (+ optional secondary copy) and its save/state to `newBase`; reorganize=true nests a flat ROM under <dir>/<newBase>/; returns {ok, newRomPath, newSavePath, newStateFolder, newSecondaryRomPath?, error?}
 
 // save/state/memcard push+pull (#479) all shell out to the CLI (`emusync game
 // push-save`/`pull-save`/`push-state`/`pull-state <slug> <path>`, `emusync

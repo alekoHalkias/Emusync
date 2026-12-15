@@ -39,6 +39,8 @@ One-line rules live in CLAUDE.md; this is the "why". Read the entry for the area
 
 Import leaves `save_path` blank; it's adopted after a session from whichever single folder was written (more than one written = ambiguous → skip + warn). A filename-derived guess is actively wrong for these.
 
+**A rename never moves these folders (#764).** `electron/renameGameFiles.ts:isEmulatorOwnedSave` decides from the path, because the IPC call does not carry the console: an existing directory, a missing path without an extension, or anything inside a Wii `title/0001xxxx`, PS3 `dev_hdd0` or Switch `nand/user/save` tree keeps its save path unchanged.
+
 **Wii (#431):** `Wii/title/00010000/<hex-game-id>/data/`. Never touch `content/` or `00000001/*` (system titles). No title-ID guessing — wrong guess seeds the wrong NAND folder.
 
 **PS3 (#422):** `dev_hdd0/home/00000001/savedata/<TITLE_ID>/` (native/flatpak/EmuDeck roots). Only `.iso`/`.pkg` scan; `PS3_GAME/` folders don't. Layout from RPCS3 docs, not verified on a real install.
