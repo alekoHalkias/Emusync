@@ -1,4 +1,4 @@
-.PHONY: install dev-server dev-gui build-gui lint test test-changed release install-service uninstall-service
+.PHONY: install dev-server dev-gui build-gui lint test test-gui test-changed release install-service uninstall-service
 
 VENV := .cache/.venv
 PYTHON := $(VENV)/bin/python
@@ -21,6 +21,9 @@ lint:
 
 test:
 	$(PYTHON) -m pytest src/tests/ -v
+
+test-gui:
+	cd src/gui && npm test
 
 test-changed:
 	$(PYTHON) src/scripts/test_changed.py

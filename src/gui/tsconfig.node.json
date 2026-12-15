@@ -12,5 +12,5 @@
     "noUnusedParameters": true,
     "types": ["electron-vite/node"]
   },
-  "include": ["electron.vite.config.*", "electron/**/*", "../shared/*.json"]
+  "include": ["electron.vite.config.*", "vitest.config.mts", "electron/**/*", "../shared/*.json"]
 }

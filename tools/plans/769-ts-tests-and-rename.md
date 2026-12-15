@@ -28,11 +28,11 @@ One command and a CI step run TypeScript tests, and renaming a game never moves 
 
 ## Steps
 ### #769
-- [ ] 1. Add vitest, `vitest.config.ts` (`@` alias, test globs), `npm test`, `make test-gui`, a first renderer test, and the CLAUDE.md line.
-  - Files: src/gui/package.json, src/gui/package-lock.json, src/gui/vitest.config.ts, src/gui/tsconfig.node.json, src/gui/renderer/src/components/console-import/helpers.test.ts, Makefile, CLAUDE.md
+- [x] 1. Add vitest, `vitest.config.mts` (`@` alias, test globs), `npm test`, `make test-gui`, a first renderer test, and the CLAUDE.md line.
+  - Files: src/gui/package.json, src/gui/package-lock.json, src/gui/vitest.config.mts, src/gui/tsconfig.node.json, src/gui/renderer/src/components/console-import/helpers.test.ts, Makefile, CLAUDE.md
   - Reuses: alias from electron.vite.config.ts
   - New: vitest - see Runner choice
-- [ ] 2. CI and release test jobs run it on Node 22. Triggers unchanged.
+- [x] 2. CI and release test jobs run it on Node 22. Triggers unchanged.
   - Files: .github/workflows/ci.yml, .github/workflows/release.yml
   - Reuses: the Set up Node block in release.yml
 ### #764
