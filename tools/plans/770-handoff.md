@@ -1,0 +1,63 @@
+# Handoff: #770 Check that server and client versions are compatible
+
+## Metadata
+- Issue: #770
+- Branch: feature/770-version-check
+- PR: none
+- Status: implementing
+- Created: 2026-12-15
+- Fix attempts: 0
+
+## 1. Issue
+### Summary
+Detect a server and client that are too far apart in version to work together safely.
+### Motivation
+The rework changes the sync protocol; a mismatched pair must refuse to sync rather than risk saves.
+### Proposed Behavior
+The server reports a protocol version. A client that does not support it does not push or pull and says which side to update. Launching still works offline.
+### Affected Area
+`src/server/api/_core.py`, `src/server/sync_client.py`, `src/cli/`, GUI `api.ts`
+### Acceptance Criteria
+See the issue.
+
+## 2. Design
+### Scope: both, small UI part
+### Plan Target: single plan, 770-version-check.md
+### Sub-issues: none
+### Difficulty: 3
+### Backwards Compatibility: a missing version means 1, so deployed servers and clients keep working with this one
+
+## 3. Frontend Plan
+### Visual Pattern: existing server status button and connect error text
+
+## 4. Backend Plan
+### Backend Pattern: check in `SyncClient` request hook plus `_auth`
+
+## 5. Merged Plan
+### Conflicts Resolved: none
+### Unresolved Conflicts: none
+
+## 6. Testing Plan
+### Test File: src/tests/test_protocol_version.py
+
+## 7. Test Design
+### Affected Existing Tests: none expected
+
+## 8. Implementation Steps
+### Steps: see the plan file
+
+## 9. Review
+### Findings: pending
+
+## 10. Ship
+### Status: pending
+### PR: none
+### Server Sync: pending
+### Doc Sync: pending
+
+## 11. Fix Attempts
+### Attempt 1: none
+
+## 12. Log
+- 2026-12-15 issue: workflow initialized
+- 2026-12-15 bplan: 5 steps written, difficulty 3, approved automatically
