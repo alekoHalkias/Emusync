@@ -15,12 +15,22 @@ import server.config as cfg_module
 from server.sync_client import SyncClient
 
 
+_FLATPAK_RUN = "flatpak run "
+
+
+def quote_exec(exec_path: str) -> str:
+    """*exec_path* quoted for a stored launch command. Detection reports a Flatpak
+    as ``flatpak run <id>``, which is three arguments and stays unquoted (#766)."""
+    return exec_path if exec_path.startswith(_FLATPAK_RUN) else f'"{exec_path}"'
+
+
 def split_launch_command(cmd: str, windows: Optional[bool] = None) -> list[str]:
     """Split a stored launch command into argv (#702).
 
     Windows keeps backslashes (non-POSIX tokenizing, quotes stripped). A stored
     command whose executable path has spaces but was never quoted (pre-#702) is
     repaired by joining the shortest run of leading tokens that is a real file.
+    A ``flatpak run <id>`` stored as one quoted program is split again (#766).
     """
     if windows is None:
         windows = os.name == "nt"
@@ -29,6 +39,8 @@ def split_launch_command(cmd: str, windows: Optional[bool] = None) -> list[str]:
                 for t in shlex.split(cmd, posix=False)]
     else:
         argv = shlex.split(cmd)
+    if argv and argv[0].startswith(_FLATPAK_RUN) and not os.path.isfile(argv[0]):
+        argv = argv[0].split() + argv[1:]
     if argv and not (os.path.isfile(argv[0]) or shutil.which(argv[0])):
         for i in range(2, len(argv) + 1):
             if os.path.isfile(" ".join(argv[:i])):

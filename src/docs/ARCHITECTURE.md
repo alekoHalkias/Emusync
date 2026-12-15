@@ -303,7 +303,7 @@ The reverse: this device requests a ROM from a source device, fulfilled by the s
 
 **Staging dir:** `<data dir>/rom_staging/{transfer_id}/{original_filename}` — deleted once the receiver marks the transfer `completed`/`failed`; `api.init()` sweeps stale staging dirs on startup.
 
-**Auto-delivery via `emusync sync-daemon`**: run on any device to handle both sides automatically. On startup drains pending transfers and pull requests, then holds an SSE connection open, handling `rom_transfer_queued` (download + register) and `rom_pull_requested` (upload via `create_rom_transfer`). Reconnects on connection loss. Built into `emusync server start` as a background thread on server devices.
+**Auto-delivery via `emusync sync-daemon`**: run on any device to handle both sides automatically. Holds an SSE connection open and, on every connect and on each `rom_transfer_queued` or `rom_pull_requested` event, works through the server's pending lists: transfers (download + register) and pull requests (upload via `create_rom_transfer`). `/events/stream` sends `{"type": "connected"}` first; events only trigger the fetch (#767). Reconnects 5 s after a connection ends. Built into `emusync server start` as a background thread on server devices.
 
 **`sync_client.py` delivery methods**: `list_pending_transfers()`, `download_transfer(id, dest)`, `complete_transfer(id)`, `list_pending_pull_requests()`, `complete_pull_request(id)`, `list_device_games(device_id)`, `create_pull_request(slug, from_device_id, destination_path)`, `stream_events()` (SSE generator).
 

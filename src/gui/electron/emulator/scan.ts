@@ -3,6 +3,7 @@ import { existsSync, readdirSync, realpathSync, statSync } from "fs";
 import { join, basename, extname, dirname } from "path";
 import { rt } from "../runtime";
 import { findLatestFileInDir } from "../files";
+import { buildLaunchCommand } from "./launchCommand";
 import { ROM_EXTENSIONS, DEFAULT_SAVE_EXTS, RomEntry, EmulatorScanResult, DetectedEmulatorOption } from "./types";
 
 // Whether a console's save/state is a single card/folder shared across every
@@ -301,15 +302,11 @@ export function resolveRomEntry(consoleKey: string, emulatorOption: DetectedEmul
     }
   }
 
-  const standaloneArgs = (emulatorOption.launchArgs ?? []).join(" ");
-  const launchCommand = emulatorOption.corePath
-    ? `"${emulatorOption.execPath}" -L "${emulatorOption.corePath}" "%ROM%"`
-    : `"${emulatorOption.execPath}"${standaloneArgs ? ` ${standaloneArgs}` : ""} "%ROM%"`;
   return {
     name: consoleKey === "switch" ? switchDisplayName(base) : base, romPath,
     savePath: m.path, saveExists: m.exists,
     statePath: sm?.path, stateExists: sm?.exists,
-    launchCommand,
+    launchCommand: buildLaunchCommand(emulatorOption),
     consoleName: system?.name ?? consoleDef?.label ?? consoleKey,
     coreName: emulatorOption.coreFolderName,
     switchSiblingCount: consoleKey === "switch" ? countSwitchSiblingFiles(romPath) : undefined,

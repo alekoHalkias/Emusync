@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 
 import click
+import httpx
 
 import server.config as cfg_module
 from server.sync_client import (
@@ -17,6 +18,7 @@ from server.sync_client import (
 from cli import netrom
 from cli.common import _client
 from cli.root import cli
+from cli.run_ps2 import _SHARED_MEMCARD_CONSOLES, _SHARED_STATE_CONSOLES
 
 
 def _parse_selection(raw: str, max_idx: int) -> list[int]:
@@ -390,6 +392,18 @@ def _destination_allowed(dest: str, roots: list[tuple[str, bool]], folder: bool 
     return False
 
 
+def _derive_game_path(path: str, old_stem: str, new_stem: str) -> str:
+    """Another game's save file or state folder *path* with its ROM name replaced, or
+    "" when the path isn't named after that ROM (a title-ID folder, say) and so belongs
+    to the other game (#765). Only the last component and its per-game parent folder
+    (saves/Game/Game.srm) are replaced, so a stem matching a folder further up is left alone."""
+    p = Path(path)
+    if old_stem == new_stem or not (p.name == old_stem or p.name.startswith(old_stem + ".")):
+        return ""
+    parent = p.parent.with_name(new_stem) if p.parent.name == old_stem else p.parent
+    return str(parent / (new_stem + p.name[len(old_stem):]))
+
+
 def _receive_transfer(
     client: "SyncClient",
     transfer_id: str,
@@ -482,30 +496,31 @@ def _receive_transfer(
         state_path = ""
 
         # Copy save/launch/state patterns from another game of the same console on this device
+        my_games = client.list_my_game_devices()
         if console:
-            my_games = client.list_my_game_devices()
             ref = next(
                 (g for g in my_games if g.get("console") == console and g.get("rom_path") and g["slug"] != slug),
                 None,
             )
             if ref and ref.get("launch_command"):
                 launch_command = ref["launch_command"].replace(ref["rom_path"], destination_path)
-            # save_path/state_path copying assumes a filename-based layout
-            # (savesRoot/GameName/GameName.ext) — replacing one game's ROM
-            # filename stem with another's inside the path. A Switch save
-            # path is a NAND folder keyed by title ID
-            # (.../profile-id/0100000011D90000/), which contains neither
-            # game's filename at all, so the replace is a silent no-op and
-            # this game would silently inherit the OTHER game's exact save
-            # folder — two different games' saves pointing at the same data.
-            # Left blank instead, exactly like at import time; the next play
-            # on this device learns this game's own folder (#441).
-            if ref and ref.get("save_path") and kind != "rom-folder":
+            # A folder transfer (Switch) has no filename-based saves: left blank,
+            # the next play on this device learns this game's own folder (#441).
+            if ref and kind != "rom-folder":
                 old_stem = os.path.splitext(os.path.basename(ref["rom_path"]))[0]
                 new_stem = os.path.splitext(os.path.basename(destination_path))[0]
-                save_path = ref["save_path"].replace(old_stem, new_stem)
-                if ref.get("state_path"):
-                    state_path = ref["state_path"].replace(old_stem, new_stem)
+                # A shared card/state folder belongs to the whole console, so it is
+                # copied as it is; anything else must name the other game's ROM (#765).
+                ref_save, ref_state = ref.get("save_path") or "", ref.get("state_path") or ""
+                save_path = (ref_save if console in _SHARED_MEMCARD_CONSOLES
+                             else _derive_game_path(ref_save, old_stem, new_stem))
+                state_path = (ref_state if console in _SHARED_STATE_CONSOLES
+                              else _derive_game_path(ref_state, old_stem, new_stem))
+
+        # Received again for a game already set up here: its own paths win (#765).
+        own = next((g for g in my_games if g["slug"] == slug), {})
+        save_path = own.get("save_path") or save_path
+        state_path = own.get("state_path") or state_path
 
         client.set_game_device(slug, GameDeviceConfig(
             rom_path=destination_path,
@@ -610,9 +625,50 @@ def _handle_pull_request(
             os.unlink(tmp_tar_path)
 
 
+_RECONNECT_SECONDS = 5
+
+
+def _drain_pending(client: "SyncClient", log, stopping, left_pending: set[str]) -> None:
+    """Handle every transfer and pull request the server lists as pending for this device.
+
+    Stream events only trigger this; the items always come from the server's list,
+    which drops an item once it is handled, so an event for an item that was already
+    fetched does nothing (#767). *left_pending* holds network-upload requests that
+    stay pending after one attempt (waiting for approval in the GUI, or the share is
+    not mounted); they are not tried again until the daemon restarts."""
+    try:
+        pending = client.list_pending_transfers()
+        if pending:
+            log(f"Picking up {len(pending)} queued transfer(s)...")
+        for t in pending:
+            if stopping():
+                return
+            _receive_transfer(client, t["id"], t["destination_path"],
+                              t["slug"], t.get("console", ""), t.get("game_name", t["slug"]), log,
+                              sha256=t.get("sha256"), kind=t.get("kind", "rom"))
+    except httpx.HTTPStatusError as e:  # a lost connection goes to the caller's reconnect
+        log(f"Warning: could not check pending transfers: {e}")
+
+    try:
+        pull_requests = [pr for pr in client.list_pending_pull_requests() if pr["id"] not in left_pending]
+        if pull_requests:
+            log(f"Fulfilling {len(pull_requests)} queued pull request(s)...")
+        for pr in pull_requests:
+            if stopping():
+                return
+            done = _handle_pull_request(client, pr["id"], pr["slug"], pr["to_device_id"],
+                                        pr["destination_path"], pr.get("game_name", pr["slug"]), log,
+                                        kind=pr.get("kind", "rom"))
+            if not done and pr.get("kind") == "network-upload":
+                left_pending.add(pr["id"])
+    except httpx.HTTPStatusError as e:
+        log(f"Warning: could not check pending pull requests: {e}")
+
+
 def _run_transfer_daemon(client: "SyncClient", device_name: str, log=click.echo,
                          shutdown_event=None, watch_cfg=None) -> None:
-    """Core daemon loop: drain pending transfers/pull-requests then hold SSE connection open.
+    """Core daemon loop: hold the SSE connection open and drain pending
+    transfers/pull-requests on every (re)connect and queued event.
 
     If `watch_cfg` is a config with `watch_saves=True`, a background save/state
     watcher thread is started alongside the transfer loop (issue #242).
@@ -632,71 +688,27 @@ def _run_transfer_daemon(client: "SyncClient", device_name: str, log=click.echo,
             daemon=True,
         ).start()
 
-    # Drain any pending incoming transfers
-    try:
-        pending = client.list_pending_transfers()
-        if pending:
-            log(f"Picking up {len(pending)} queued transfer(s)...")
-            for t in pending:
-                if _stopping():
-                    return
-                _receive_transfer(client, t["id"], t["destination_path"],
-                                  t["slug"], t.get("console", ""), t.get("game_name", t["slug"]), log,
-                                  sha256=t.get("sha256"), kind=t.get("kind", "rom"))
-    except Exception as e:
-        log(f"Warning: could not check pending transfers: {e}")
-
-    # Drain any pending pull requests this device needs to fulfill
-    try:
-        pull_requests = client.list_pending_pull_requests()
-        if pull_requests:
-            log(f"Fulfilling {len(pull_requests)} queued pull request(s)...")
-            for pr in pull_requests:
-                if _stopping():
-                    return
-                _handle_pull_request(client, pr["id"], pr["slug"], pr["to_device_id"],
-                                     pr["destination_path"], pr.get("game_name", pr["slug"]), log,
-                                     kind=pr.get("kind", "rom"))
-    except Exception as e:
-        log(f"Warning: could not check pending pull requests: {e}")
-
     log(f"Listening for ROM transfers on {device_name}...")
 
+    left_pending: set[str] = set()
     while not _stopping():
         try:
+            # Also before the stream opens: an older server sends no "connected" event.
+            _drain_pending(client, log, _stopping, left_pending)
             for event in client.stream_events():
                 if _stopping():
                     return
-                if event.get("type") == "rom_transfer_queued":
-                    _receive_transfer(
-                        client,
-                        event["transfer_id"],
-                        event["destination_path"],
-                        event.get("slug", ""),
-                        event.get("console", ""),
-                        event.get("game_name", event.get("slug", event["transfer_id"])),
-                        log,
-                        sha256=event.get("sha256"),
-                        kind=event.get("kind", "rom"),
-                    )
-                elif event.get("type") == "rom_pull_requested":
-                    _handle_pull_request(
-                        client,
-                        event["pull_request_id"],
-                        event.get("slug", ""),
-                        event.get("to_device_id", ""),
-                        event.get("destination_path", ""),
-                        event.get("game_name", event.get("slug", event["pull_request_id"])),
-                        log,
-                        kind=event.get("kind", "rom"),
-                    )
+                if event.get("type") in ("connected", "rom_transfer_queued", "rom_pull_requested"):
+                    _drain_pending(client, log, _stopping, left_pending)
+            reason = "stream closed"
         except KeyboardInterrupt:
             raise
         except Exception as e:
-            if _stopping():
-                return
-            log(f"Connection lost ({e}). Reconnecting in 5s...")
-            time.sleep(5)
+            reason = str(e)
+        if _stopping():
+            return
+        log(f"Connection lost ({reason}). Reconnecting in {_RECONNECT_SECONDS}s...")
+        time.sleep(_RECONNECT_SECONDS)
 
 
 @cli.command("sync-daemon")

@@ -18,6 +18,9 @@ Safety:
   (`_save_is_safe_to_push`), so a 0-byte/shrunk save can't clobber the server copy.
 - A game currently locked by *another* device is skipped — that device is the one
   actively playing, so we don't push this device's stale copy over it.
+- A save is pushed only when the server has none, or still has the one this device
+  last synced (its sync baseline). Otherwise the next launch or a manual sync decides
+  (#761). A failed metadata or baseline request means no push.
 """
 from __future__ import annotations
 
@@ -96,6 +99,8 @@ class SaveWatcher:
         self.settle_seconds = settle_seconds
         # (slug, kind) -> last pushed signature (save hash / state token)
         self._last_pushed: dict[tuple[str, str], str] = {}
+        # slug -> (local hash, server hash) of the last skipped push we logged
+        self._logged_skip: dict[str, tuple[str, str]] = {}
 
     # ── helpers ────────────────────────────────────────────────────────────────
 
@@ -107,13 +112,6 @@ class SaveWatcher:
             logger.debug("watcher: lock check failed for %s", slug, exc_info=True)
             return True
         return bool(lock.get("locked")) and lock.get("device_id") != self.device_id
-
-    def _save_meta(self, slug: str) -> Optional[dict]:
-        try:
-            return self.client.get_save_meta(slug)
-        except Exception:
-            logger.debug("watcher: save meta failed for %s", slug, exc_info=True)
-            return None
 
     # ── per-target checks ──────────────────────────────────────────────────────
 
@@ -136,9 +134,23 @@ class SaveWatcher:
             return False  # nothing new since we last pushed
         if self._locked_by_other(slug):
             return False
-        meta = self._save_meta(slug)
-        if meta and meta.get("hash") == h:
+        try:
+            meta = self.client.get_save_meta(slug)
+            baseline = self.client.get_save_sync_baseline(slug) if meta else None
+        except Exception:
+            logger.debug("watcher: save check failed for %s", slug, exc_info=True)
+            return False  # unknown is not "no save on the server"; the next poll retries
+        if meta and meta["hash"] == h:
             self._last_pushed[key] = h  # already current on the server
+            return False
+        base = baseline["hash"] if baseline else None
+        if meta and meta["hash"] != base:
+            # The server moved past what this device last synced (#761).
+            if h != base and self._logged_skip.get(slug) != (h, meta["hash"]):
+                self._logged_skip[slug] = (h, meta["hash"])
+                why = "both copies changed" if base else "this device has never synced it"
+                self.log(f"save not auto-synced: {name} ({why}); "
+                         "the next launch or a manual sync will resolve it")
             return False
         server_size = meta.get("size") if meta else None
         if not _save_is_safe_to_push(size, server_size):
