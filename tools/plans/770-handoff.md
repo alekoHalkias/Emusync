@@ -3,7 +3,7 @@
 ## Metadata
 - Issue: #770
 - Branch: feature/770-version-check
-- PR: none
+- PR: #773
 - Status: shipped
 - Created: 2026-12-15
 - Fix attempts: 0
@@ -57,7 +57,7 @@ See the issue.
 
 ## 10. Ship
 ### Status: pending
-### PR: none
+### PR: #773
 ### Server Sync: deferred to merge (REWORK.md)
 ### Doc Sync: done
 
