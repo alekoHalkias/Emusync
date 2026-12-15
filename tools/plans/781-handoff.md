@@ -4,8 +4,8 @@
 - Issue: #781 (lead), #783
 - Base: rework-testing
 - Branch: feature/781-broken-save-guards
-- PR: none
-- Status: implementing
+- PR: #785
+- Status: shipped
 - Created: 2026-12-15
 - Fix attempts: 0
 

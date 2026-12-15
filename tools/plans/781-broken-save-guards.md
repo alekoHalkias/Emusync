@@ -2,8 +2,8 @@
 
 Issue: #781 (lead), #783
 Branch: feature/781-broken-save-guards (built on #778)
-PR: none
-Status: implementing
+PR: #785
+Status: shipped
 Fix attempts: 0
 Difficulty: 3 (#781), 2 (#783). Approved automatically.
 
