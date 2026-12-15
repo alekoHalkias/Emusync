@@ -9,7 +9,7 @@ import click
 from server import config as _cfg
 from server.sync_client import GameDeviceConfig
 
-from cli.common import _client, _print_table
+from cli.common import _client, _print_table, quote_exec
 from cli.consoles_data import (
     _DEFAULT_SAVE_EXTS,
     _DEFAULT_STATE_EXTS,
@@ -361,9 +361,9 @@ def console_import() -> None:
                         state_match = root_sm
 
         if emu.get("core_path"):
-            launch_cmd = f'"{emu["exec_path"]}" -L "{emu["core_path"]}" "%ROM%"'
+            launch_cmd = f'{quote_exec(emu["exec_path"])} -L "{emu["core_path"]}" "%ROM%"'
         else:
-            launch_cmd = f'"{emu["exec_path"]}" "%ROM%"'
+            launch_cmd = f'{quote_exec(emu["exec_path"])} "%ROM%"'
 
         # Switch dumps carry bracketed title-ID/version tags in the filename
         # (e.g. "Pokemon Brilliant Diamond [0100000011D90000][v0].nsp") — every

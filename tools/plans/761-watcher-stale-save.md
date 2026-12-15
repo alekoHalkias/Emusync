@@ -58,12 +58,12 @@ Schema bump: no. New IPC channel (+ emusync.d.ts): no. New CLI subcommand: no. C
 
 Finding: `split_launch_command` is the only place a stored command becomes argv (`run.py`, `run_offline.py`). Every other consumer does a literal path replacement or a substring test. `matchOption` tests `cmd.includes(execPath)`, which holds for the quoted and the unquoted form, so it needs no change. Only detection produces a Flatpak exec path, always `flatpak run <id>`.
 
-- [ ] 6. `split_launch_command`: when argv[0] starts with `flatpak run ` and is not a real file, split it into its words. Repairs stored commands, online and offline.
+- [x] 6. `split_launch_command`: when argv[0] starts with `flatpak run ` and is not a real file, split it into its words. Repairs stored commands, online and offline.
   - Files: src/cli/common.py. Reuses: the existing argv repair step for #702.
-- [ ] 7. Stop generating the quoted form: leave a `flatpak run <id>` exec path unquoted, quote everything else as before.
+- [x] 7. Stop generating the quoted form: leave a `flatpak run <id>` exec path unquoted, quote everything else as before.
   - Files: src/cli/common.py (`quote_exec`), src/cli/console.py, src/gui/electron/emulator/launchCommand.ts (new), src/gui/electron/emulator/scan.ts
   - New: `launchCommand.ts` holds the command line already built in `scan.ts`, moved because `scan.ts` imports Electron and cannot be run by a test (same reason as `moveSaves.ts`).
-- [ ] 8. Tests in src/tests/test_launch_command_split.py: stored broken form, RetroArch form with a core, new form, real path with spaces, an existing file whose name starts with `flatpak run `, CLI and GUI generated commands.
+- [x] 8. Tests in src/tests/test_launch_command_split.py: stored broken form, RetroArch form with a core, new form, real path with spaces, an existing file whose name starts with `flatpak run `, CLI and GUI generated commands.
 
 # Part 3: #765 received ROM save path (difficulty 2)
 
