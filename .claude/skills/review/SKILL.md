@@ -5,6 +5,8 @@ description: Review a PR or code diff against EmuSync's rules (CLAUDE.md), gotch
 
 # /review — PR / diff review
 
+**Rework parts:** for any part in `tools/plans/rewrite-roadmap.md`, read `.claude/skills/REWORK.md` first. It overrides the base branch, approval, PR and server sync steps below.
+
 Reads the diff, checks every change against CLAUDE.md rules and docs/GOTCHAS.md, flags bugs, gotcha violations, missing tests, and stale docs. Reports findings ranked most-severe first.
 
 ## Rules

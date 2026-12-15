@@ -5,6 +5,8 @@ description: Reconcile two plan files (e.g., fplan and bplan) into a single unif
 
 # /merge — fplan/bplan reconciliation
 
+**Rework parts:** for any part in `tools/plans/rewrite-roadmap.md`, read `.claude/skills/REWORK.md` first. It overrides the base branch, approval, PR and server sync steps below.
+
 Reads two plan files, identifies conflicts, merges them into a single reconciled plan. This prevents integration hell when two feature branches touch overlapping areas.
 
 ## Rules

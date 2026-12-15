@@ -5,6 +5,8 @@ description: Execute the plan file tools/plans/<issue>-<slug>.md one step at a t
 
 # /implement - work the plan file
 
+**Rework parts:** for any part in `tools/plans/rewrite-roadmap.md`, read `.claude/skills/REWORK.md` first. It overrides the base branch, approval, PR and server sync steps below.
+
 Stage 3 of 4: issue -> plan -> implement -> ship.
 
 ## Rules (all stages)

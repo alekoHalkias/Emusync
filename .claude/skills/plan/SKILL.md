@@ -5,6 +5,8 @@ description: Read a GitHub issue and the code it touches, then write a reuse-fir
 
 # /plan - write the plan file
 
+**Rework parts:** for any part in `tools/plans/rewrite-roadmap.md`, read `.claude/skills/REWORK.md` first. It overrides the base branch, approval, PR and server sync steps below.
+
 Stage 2 of 4: issue -> plan -> implement -> ship. Never edit product code in this skill.
 
 ## Rules (all stages)

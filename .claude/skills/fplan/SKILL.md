@@ -5,6 +5,8 @@ description: Frontend-focused implementation planning. Fork of plan. Includes vi
 
 # /fplan - frontend implementation plan
 
+**Rework parts:** for any part in `tools/plans/rewrite-roadmap.md`, read `.claude/skills/REWORK.md` first. It overrides the base branch, approval, PR and server sync steps below.
+
 Stage 2.1 of 4: issue -> design -> fplan -> implement -> ship.
 
 ## Rules (all stages)
