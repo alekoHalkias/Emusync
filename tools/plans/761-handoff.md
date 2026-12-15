@@ -5,7 +5,7 @@
 - Base: rework-testing
 - Branch: feature/761-watcher-stale-save
 - PR: none
-- Status: implementing
+- Status: implemented
 - Created: 2026-12-15
 - Fix attempts: 0
 
@@ -96,6 +96,15 @@ Executable plan: tools/plans/761-watcher-stale-save.md
 11-13. #767 - src/server/api/transfers.py, src/cli/transfer.py
 14. Full test run and documentation notes
 
+## Documentation notes
+For the main session to apply.
+- CLAUDE.md, Saves / sync: the save watcher pushes only when the server has no save or the server's hash equals this device's sync baseline; a failed metadata or baseline request means no push; a skipped push is logged once per hash pair (#761).
+- CLAUDE.md, Saves / sync (launch commands): a Flatpak exec path (`flatpak run <id>`) is never quoted as one program. `cli/common.py:quote_exec` and `electron/emulator/launchCommand.ts:buildLaunchCommand` build commands; `split_launch_command` repairs stored quoted ones (#766).
+- CLAUDE.md, Saves / sync: a received ROM gets a derived save/state path only when the reference path is named after that game's ROM (`transfer.py:_derive_game_path`), otherwise blank; shared card/state folders are copied unchanged (#765).
+- CLAUDE.md, Saves / sync: the server's pending lists are the only source of transfers and pull requests; stream events only trigger `transfer.py:_drain_pending`. `/events/stream` sends `{"type": "connected"}` first (#767).
+- src/docs/ARCHITECTURE.md line 305 (Auto-delivery): the daemon fetches pending items on every connect and queued event, not only at startup. Line 298/299: the event triggers a fetch of the pending list. Electron module list: add `emulator/launchCommand.ts`.
+- src/docs/GOTCHAS.md: why events are not handled directly (an event can repeat an item already fetched, and receiving it again would mark a completed transfer as failed); network-upload requests left pending are tried once per daemon run.
+
 ## 9. Review
 ### Findings: TBD
 ### Blocked: TBD
@@ -118,3 +127,4 @@ Executable plan: tools/plans/761-watcher-stale-save.md
 - 2026-12-15 bplan: 5 steps written, backend_pattern=existing sync baseline rule
 - 2026-12-15 tplan: test_file=src/tests/test_save_watcher.py, 7 test cases defined
 - 2026-12-15 plan: combined P1 plan; ratings #761 2, #766 2, #765 2, #767 3; automatically approved
+- 2026-12-15 implement: all steps done; full suite 869 passed, 3 skipped

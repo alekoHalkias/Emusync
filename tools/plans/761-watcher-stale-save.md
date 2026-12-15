@@ -5,7 +5,7 @@ Base: rework-testing
 Difficulty after reading the code: #761 2, #766 2, #765 2, #767 3. All automatically approved.
 Branch: feature/761-watcher-stale-save
 PR: none
-Status: implementing
+Status: implemented
 Fix attempts: 0
 
 # Part 1: #761 save watcher (difficulty 2)
@@ -87,8 +87,10 @@ Finding: `SyncClient.stream_events` yields only data events, so the daemon canno
 
 # Finish
 
-- [ ] 14. Full test suite, `make lint`, documentation notes in the handoff file.
+- [x] 14. Full test suite, `make lint`, documentation notes in the handoff file.
 
 ## Log
 - 2026-12-15 plan written
 - 2026-12-15 extended to the combined P1 plan
+- 2026-12-15 implemented. Step 8: the CLI command is checked through the real import wizard. Step 12: both fetches also stay before the stream opens, for servers without the `connected` event.
+- 2026-12-15 full suite 869 passed, 3 skipped; `make lint` passes
