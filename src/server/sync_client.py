@@ -10,6 +10,7 @@ from typing import Optional, Iterator
 
 import httpx
 
+from server.protocol import PROTOCOL_VERSION, UNVERSIONED, mismatch_message
 
 # Whole-blob save/state/memcard/mod transfers: short connect, generous read/write
 # so big saves on slow links don't fail at 30s (#699). Health/lock stay short.
@@ -223,6 +224,11 @@ def _write_memcard(card: Path, data: bytes) -> None:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+class ProtocolMismatch(httpx.HTTPError):
+    """Server and client speak different protocol versions (#770); the message says
+    which side to update. An HTTPError so `emusync run`'s offline fallback covers it."""
+
+
 class SyncClient:
     def __init__(self, host: str, port: int, pin: str, device_id: str, device_name: str) -> None:
         self._base = f"http://{host}:{port}"
@@ -230,8 +236,13 @@ class SyncClient:
             **({"Authorization": f"Bearer {pin}"} if pin else {}),
             "X-Device-ID": device_id,
             "X-Device-Name": device_name,
+            "X-EmuSync-Protocol": str(PROTOCOL_VERSION),
         }
-        self._client = httpx.Client(headers=self._headers)
+        self._protocol_ok = False
+        # Hooks, so no request from any caller can skip the version check (#770).
+        self._client = httpx.Client(headers=self._headers, event_hooks={
+            "request": [self._before_request], "response": [self._after_response],
+        })
 
     def close(self) -> None:
         self._client.close()
@@ -239,8 +250,33 @@ class SyncClient:
     def _url(self, path: str) -> str:
         return f"{self._base}{path}"
 
+    def _before_request(self, request: httpx.Request) -> None:
+        if not self._protocol_ok and request.url.path != "/health":
+            self._check_protocol()
+
+    def _after_response(self, response: httpx.Response) -> None:
+        if response.status_code == 426:  # server updated since our check
+            self._protocol_ok = False
+            response.read()
+            raise ProtocolMismatch(response.json()["detail"])
+
+    def _check_protocol(self) -> None:
+        """Ask the server for its version; raise ProtocolMismatch if it isn't ours.
+        A server that can't be reached raises the plain httpx error instead. Only a
+        match is remembered, so a running daemon recovers after an update."""
+        r = self._client.get(self._url("/health"), timeout=5)
+        r.raise_for_status()
+        try:
+            version = r.json().get("protocol", UNVERSIONED)
+        except (ValueError, AttributeError):  # not a JSON object: no version reported
+            version = UNVERSIONED
+        if version != PROTOCOL_VERSION:
+            raise ProtocolMismatch(mismatch_message(version, PROTOCOL_VERSION))
+        self._protocol_ok = True
+
     def health(self, retries: int = 0, retry_delay: float = 1.5) -> bool:
-        """True if the server answers /health.
+        """True if the server answers /health; raises ProtocolMismatch if it answers
+        with another protocol version (#770).
 
         *retries* defaults to 0 (single attempt, existing behavior) since most
         callers already loop or just want a quick reachability check. `emusync
@@ -252,9 +288,10 @@ class SyncClient:
         """
         for attempt in range(retries + 1):
             try:
-                r = self._client.get(self._url("/health"), timeout=5)
-                if r.status_code == 200:
-                    return True
+                self._check_protocol()
+                return True
+            except ProtocolMismatch:
+                raise
             except Exception:
                 pass
             if attempt < retries:

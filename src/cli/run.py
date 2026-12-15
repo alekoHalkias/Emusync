@@ -27,7 +27,7 @@ import httpx
 
 import server.config as cfg_module
 from server.store import LOCK_TTL_HOURS
-from server.sync_client import GameDeviceConfig, local_manifest, manifest_hash, manifest_size
+from server.sync_client import GameDeviceConfig, ProtocolMismatch, local_manifest, manifest_hash, manifest_size
 
 from cli.common import _client, _get_device_name, _show_game_running_popup, split_launch_command
 from cli.netrom import find_rom_by_name_size, resolve_rom_path
@@ -258,7 +258,15 @@ def run_game(game_slug: str, command: tuple[str, ...], detach: bool = False) -> 
 
     # Server unreachable → launch offline and record the play window instead of
     # bailing out, so the game is still playable away from the LAN (issue #5).
-    if not client.health(retries=2):
+    try:
+        online = client.health(retries=2)
+    except ProtocolMismatch as exc:
+        # Reachable, but not safe to sync with (#770): same offline path.
+        click.echo(f"Warning: {exc} Launching '{game_slug}' offline.", err=True)
+        _notify("EmuSync: update needed", str(exc))
+        _run_offline(cfg, game_slug, game_pid_file, command)
+        return  # _run_offline exits
+    if not online:
         click.echo(
             f"Warning: couldn't reach the EmuSync server after retrying — "
             f"launching '{game_slug}' offline. The save will sync automatically "
