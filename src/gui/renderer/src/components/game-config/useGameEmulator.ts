@@ -1,6 +1,7 @@
 // Emulator picker state for one game's settings form (#753). The switch only
 // edits the form; the save move is queued and run by the form's Save.
 import { useEffect, useRef, useState } from "react";
+import { isPcConsole } from "../console-import/helpers";
 import { CUSTOM, matchOption, useEmulatorOptions, type PickerOption } from "./EmulatorPicker";
 import { pathsChanged, planSwitch, type SwitchPlan } from "./emulatorSwitch";
 
@@ -26,7 +27,8 @@ export function useGameEmulator(a: Args) {
   const [resolved, setResolved] = useState(false);
   useEffect(() => {
     if (!a.ready) return;
-    if (!a.gameConsole) { setConsoleKey(""); setResolved(true); return; }
+    // No console, or a PC game (#759, no emulator): plain launch-command input.
+    if (!a.gameConsole || isPcConsole(a.gameConsole)) { setConsoleKey(""); setResolved(true); return; }
     window.emusync.emulator.consoles().then(defs => {
       const def = defs.find(d => (d.abbr ?? "").toLowerCase() === a.gameConsole.toLowerCase());
       setConsoleKey(def?.key ?? "");

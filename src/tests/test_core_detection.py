@@ -143,6 +143,9 @@ def test_every_console_def_declares_databases():
     """Info-file matching only works for a console that names its libretro
     databases — every seeded console must declare at least one."""
     for console_def in _IMPORT_CONSOLES:
+        # ROM-less consoles (PC games, #759) have nothing to match against.
+        if not console_def.get("rom_extensions") and not console_def.get("system_keys"):
+            continue
         assert console_def.get("databases"), f"{console_def['key']} has no databases"
 
 

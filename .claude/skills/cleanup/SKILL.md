@@ -5,6 +5,8 @@ description: Clean up plan/handoff files and prune the feature branch after a PR
 
 # /cleanup - post-merge/closure cleanup
 
+**Rework parts:** for any part in `tools/plans/rewrite-roadmap.md`, read `.claude/skills/REWORK.md` first. It overrides the base branch, approval, PR and server sync steps below.
+
 Runs after a PR is merged or closed. Cleans up the plan files, handoff, and prunes the feature branch.
 
 ## Rules

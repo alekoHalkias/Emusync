@@ -547,7 +547,7 @@ def test_run_switch_never_pushes_cwd_when_save_path_still_blank(monkeypatch, tmp
             pass
 
     monkeypatch.setattr(run_mod, "_client", lambda c: _C())
-    monkeypatch.setattr(run_mod, "_launch_and_wait", lambda argv, pid_file: 0)
+    monkeypatch.setattr(run_mod, "_launch_and_wait", lambda argv, pid_file, cwd=None: 0)
     # Nothing found this session — the exact trigger: save_path stays blank,
     # but the unguarded code used to fall through to Path("").exists() anyway.
     monkeypatch.setattr(run_mod, "_resolve_written_switch_save", lambda since: None)
@@ -617,7 +617,7 @@ def test_run_seeds_existing_save_before_first_switch_launch(monkeypatch, tmp_pat
         def set_game_device(self, slug, updated_gd):
             pass
 
-    def _fake_launch(argv, pid_file):
+    def _fake_launch(argv, pid_file, cwd=None):
         events.append(("launch", None))
         return 0
 
@@ -697,7 +697,7 @@ def test_run_matches_existing_local_save_by_stored_title_id(monkeypatch, tmp_pat
             persisted_paths.append(updated_gd.save_path)
 
     monkeypatch.setattr(run_mod, "_client", lambda c: _C())
-    monkeypatch.setattr(run_mod, "_launch_and_wait", lambda argv, pid_file: 0)
+    monkeypatch.setattr(run_mod, "_launch_and_wait", lambda argv, pid_file, cwd=None: 0)
     monkeypatch.setattr(run_mod, "_resolve_written_switch_save", lambda since: None)
 
     with pytest.raises(SystemExit) as exc:
@@ -769,7 +769,7 @@ def test_run_backfills_switch_title_id_from_post_launch_discovery(monkeypatch, t
             update_calls.append((slug, name, switch_title_id))
 
     monkeypatch.setattr(run_mod, "_client", lambda c: _C())
-    monkeypatch.setattr(run_mod, "_launch_and_wait", lambda argv, pid_file: 0)
+    monkeypatch.setattr(run_mod, "_launch_and_wait", lambda argv, pid_file, cwd=None: 0)
     monkeypatch.setattr(run_mod, "_resolve_written_switch_save", lambda since: str(discovered_dir))
 
     with pytest.raises(SystemExit) as exc:
@@ -834,7 +834,7 @@ def test_run_syncs_switch_mods_with_resolved_title_id_before_launch(monkeypatch,
 
     monkeypatch.setattr(run_mod, "_client", lambda c: _C())
     monkeypatch.setattr(run_mod, "_sync_switch_mods", _fake_sync_mods)
-    monkeypatch.setattr(run_mod, "_launch_and_wait", lambda argv, pid_file: events.append(("launch", None)) or 0)
+    monkeypatch.setattr(run_mod, "_launch_and_wait", lambda argv, pid_file, cwd=None: events.append(("launch", None)) or 0)
     monkeypatch.setattr(run_mod, "_resolve_written_switch_save", lambda since: None)
 
     with pytest.raises(SystemExit) as exc:
@@ -1126,7 +1126,7 @@ def _switch_backfill_run(monkeypatch, tmp_path, stored_id, save_dir_name):
             update_calls.append(switch_title_id)
 
     monkeypatch.setattr(run_mod, "_client", lambda c: _C())
-    monkeypatch.setattr(run_mod, "_launch_and_wait", lambda argv, pid_file: 0)
+    monkeypatch.setattr(run_mod, "_launch_and_wait", lambda argv, pid_file, cwd=None: 0)
     monkeypatch.setattr(run_mod, "_resolve_written_switch_save", lambda since: None)
     with pytest.raises(SystemExit):
         run_mod.run_game.callback(game_slug="pokemon-legends-z-a", command=())
@@ -1183,7 +1183,7 @@ def test_switch_stored_bak_save_path_is_rematched_to_live_profile(monkeypatch, t
         def update_game(self, slug, name, switch_title_id=""): pass
 
     monkeypatch.setattr(run_mod, "_client", lambda c: _C())
-    monkeypatch.setattr(run_mod, "_launch_and_wait", lambda argv, pid_file: 0)
+    monkeypatch.setattr(run_mod, "_launch_and_wait", lambda argv, pid_file, cwd=None: 0)
     monkeypatch.setattr(run_mod, "_resolve_written_switch_save", lambda since: None)
     with pytest.raises(SystemExit):
         run_mod.run_game.callback(game_slug="pokemon-legends-z-a", command=())
@@ -1234,3 +1234,20 @@ def test_reconcile_folder_card_vs_raw_server_copy_local_wins(tmp_path, live_serv
     assert (save_b / "GAME" / "data.bin").read_bytes() == b"FOLDER-PROGRESS"
     conflicts = json.loads((tmp_path / "save_conflicts.json").read_text())
     assert conflicts[0]["winner"] == "local"
+
+
+# ── launch working directory (#759) ───────────────────────────────────────────
+
+def test_launch_cwd_runs_pc_executables_from_their_folder():
+    from cli.run_offline import _launch_cwd
+    exe = "/home/u/Games/Recomp Library/smb1r/SMB1R.x86_64"
+    assert _launch_cwd(exe, (exe, "--fullscreen")) == "/home/u/Games/Recomp Library/smb1r"
+    win = "/home/u/Games/Recomp Library/metal-arms/ma_win.exe"
+    assert _launch_cwd(win, ("umu-run", win)) == "/home/u/Games/Recomp Library/metal-arms"
+
+
+def test_launch_cwd_leaves_emulators_alone():
+    from cli.run_offline import _launch_cwd
+    rom = "/roms/gba/zelda.gba"
+    assert _launch_cwd(rom, ("retroarch", "-L", "mgba.so", rom)) is None
+    assert _launch_cwd("", ("retroarch",)) is None

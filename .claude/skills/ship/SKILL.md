@@ -5,6 +5,8 @@ description: Run the test suite for a fully implemented plan; on pass, push and 
 
 # /ship - test, PR, or fix loop
 
+**Rework parts:** for any part in `tools/plans/rewrite-roadmap.md`, read `.claude/skills/REWORK.md` first. It overrides the base branch, approval, PR and server sync steps below.
+
 Stage 4 of 4: issue -> plan -> implement -> ship.
 
 ## Rules (all stages)

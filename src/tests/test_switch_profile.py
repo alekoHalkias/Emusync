@@ -196,7 +196,7 @@ def test_run_moves_save_path_from_stray_profile_to_device_profile(monkeypatch, t
         def update_game(self, slug, name, switch_title_id=""): pass
 
     monkeypatch.setattr(run_mod, "_client", lambda c: _C())
-    monkeypatch.setattr(run_mod, "_launch_and_wait", lambda argv, pid_file: 0)
+    monkeypatch.setattr(run_mod, "_launch_and_wait", lambda argv, pid_file, cwd=None: 0)
     monkeypatch.setattr(run_mod, "_resolve_written_switch_save", lambda since: None)
     with pytest.raises(SystemExit):
         run_mod.run_game.callback(game_slug="pokemon-legends-z-a", command=())

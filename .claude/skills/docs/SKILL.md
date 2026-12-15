@@ -5,6 +5,8 @@ description: Update EmuSync's documentation (ARCHITECTURE.md, GOTCHAS.md, CLAUDE
 
 # /docs — keep documentation in sync with code
 
+**Rework parts:** for any part in `tools/plans/rewrite-roadmap.md`, read `.claude/skills/REWORK.md` first. It overrides the base branch, approval, PR and server sync steps below.
+
 Follows CLAUDE.md's "Execution approval policy" — updating docs is a normal commit, pre-approved. No need to ask whether to update docs; if code and docs diverge, fix the docs.
 
 ## Rules

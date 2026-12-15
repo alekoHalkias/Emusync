@@ -5,6 +5,8 @@ description: Analyze an issue to split it into UI/Backend parts and potential su
 
 # /design - analyze and decompose
 
+**Rework parts:** for any part in `tools/plans/rewrite-roadmap.md`, read `.claude/skills/REWORK.md` first. It overrides the base branch, approval, PR and server sync steps below.
+
 Stage 1.5 of 4: issue -> design -> plan -> implement -> ship.
 
 ## Rules (all stages)
