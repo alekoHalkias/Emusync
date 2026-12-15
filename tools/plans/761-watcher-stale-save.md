@@ -76,14 +76,14 @@ Finding: `split_launch_command` is the only place a stored command becomes argv 
 
 Finding: `SyncClient.stream_events` yields only data events, so the daemon cannot tell when the stream is open. The server registers the event queue before it answers, so an event sent first on the stream marks a point after which nothing is missed. An event can also describe an item the daemon already fetched; handling it again would mark a completed transfer as failed. The server's pending list is written before the event is sent, so it is the reliable source.
 
-- [ ] 11. Server: `/events/stream` sends `{"type": "connected"}` first. Older clients ignore unknown types.
+- [x] 11. Server: `/events/stream` sends `{"type": "connected"}` first. Older clients ignore unknown types.
   - Files: src/server/api/transfers.py
-- [ ] 12. Daemon: move the two startup fetches into `_drain_pending` and run it before opening the stream (covers servers without the new event), on `connected`, and on each queued event. Items come only from the pending list, so a finished one is never handled twice.
+- [x] 12. Daemon: move the two startup fetches into `_drain_pending` and run it before opening the stream (covers servers without the new event), on `connected`, and on each queued event. Items come only from the pending list, so a finished one is never handled twice.
   - A network-upload request left pending (waiting for GUI approval or an unmounted share) is remembered and not retried until the daemon restarts, as today.
   - A stream that ends cleanly waits before reconnecting, like a failed one.
   - A failed connection during a fetch goes to the same reconnect path; an HTTP error status is logged and the stream still opens.
   - Files: src/cli/transfer.py
-- [ ] 13. Tests in src/tests/test_daemon_reconnect.py on `live_server`: item queued while disconnected, item queued between the fetch and the stream opening, live event, item in both the list and an event handled once, clean stream end, oversize network upload handled once. Update test_sse_reconnect_700.py for the first event.
+- [x] 13. Tests in src/tests/test_daemon_reconnect.py on `live_server`: item queued while disconnected, item queued between the fetch and the stream opening, live event, item in both the list and an event handled once, clean stream end, oversize network upload handled once. Update test_sse_reconnect_700.py for the first event.
 
 # Finish
 

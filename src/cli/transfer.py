@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 
 import click
+import httpx
 
 import server.config as cfg_module
 from server.sync_client import (
@@ -619,9 +620,50 @@ def _handle_pull_request(
             os.unlink(tmp_tar_path)
 
 
+_RECONNECT_SECONDS = 5
+
+
+def _drain_pending(client: "SyncClient", log, stopping, left_pending: set[str]) -> None:
+    """Handle every transfer and pull request the server lists as pending for this device.
+
+    Stream events only trigger this; the items always come from the server's list,
+    which drops an item once it is handled, so an event for an item that was already
+    fetched does nothing (#767). *left_pending* holds network-upload requests that
+    stay pending after one attempt (waiting for approval in the GUI, or the share is
+    not mounted); they are not tried again until the daemon restarts."""
+    try:
+        pending = client.list_pending_transfers()
+        if pending:
+            log(f"Picking up {len(pending)} queued transfer(s)...")
+        for t in pending:
+            if stopping():
+                return
+            _receive_transfer(client, t["id"], t["destination_path"],
+                              t["slug"], t.get("console", ""), t.get("game_name", t["slug"]), log,
+                              sha256=t.get("sha256"), kind=t.get("kind", "rom"))
+    except httpx.HTTPStatusError as e:  # a lost connection goes to the caller's reconnect
+        log(f"Warning: could not check pending transfers: {e}")
+
+    try:
+        pull_requests = [pr for pr in client.list_pending_pull_requests() if pr["id"] not in left_pending]
+        if pull_requests:
+            log(f"Fulfilling {len(pull_requests)} queued pull request(s)...")
+        for pr in pull_requests:
+            if stopping():
+                return
+            done = _handle_pull_request(client, pr["id"], pr["slug"], pr["to_device_id"],
+                                        pr["destination_path"], pr.get("game_name", pr["slug"]), log,
+                                        kind=pr.get("kind", "rom"))
+            if not done and pr.get("kind") == "network-upload":
+                left_pending.add(pr["id"])
+    except httpx.HTTPStatusError as e:
+        log(f"Warning: could not check pending pull requests: {e}")
+
+
 def _run_transfer_daemon(client: "SyncClient", device_name: str, log=click.echo,
                          shutdown_event=None, watch_cfg=None) -> None:
-    """Core daemon loop: drain pending transfers/pull-requests then hold SSE connection open.
+    """Core daemon loop: hold the SSE connection open and drain pending
+    transfers/pull-requests on every (re)connect and queued event.
 
     If `watch_cfg` is a config with `watch_saves=True`, a background save/state
     watcher thread is started alongside the transfer loop (issue #242).
@@ -641,71 +683,27 @@ def _run_transfer_daemon(client: "SyncClient", device_name: str, log=click.echo,
             daemon=True,
         ).start()
 
-    # Drain any pending incoming transfers
-    try:
-        pending = client.list_pending_transfers()
-        if pending:
-            log(f"Picking up {len(pending)} queued transfer(s)...")
-            for t in pending:
-                if _stopping():
-                    return
-                _receive_transfer(client, t["id"], t["destination_path"],
-                                  t["slug"], t.get("console", ""), t.get("game_name", t["slug"]), log,
-                                  sha256=t.get("sha256"), kind=t.get("kind", "rom"))
-    except Exception as e:
-        log(f"Warning: could not check pending transfers: {e}")
-
-    # Drain any pending pull requests this device needs to fulfill
-    try:
-        pull_requests = client.list_pending_pull_requests()
-        if pull_requests:
-            log(f"Fulfilling {len(pull_requests)} queued pull request(s)...")
-            for pr in pull_requests:
-                if _stopping():
-                    return
-                _handle_pull_request(client, pr["id"], pr["slug"], pr["to_device_id"],
-                                     pr["destination_path"], pr.get("game_name", pr["slug"]), log,
-                                     kind=pr.get("kind", "rom"))
-    except Exception as e:
-        log(f"Warning: could not check pending pull requests: {e}")
-
     log(f"Listening for ROM transfers on {device_name}...")
 
+    left_pending: set[str] = set()
     while not _stopping():
         try:
+            # Also before the stream opens: an older server sends no "connected" event.
+            _drain_pending(client, log, _stopping, left_pending)
             for event in client.stream_events():
                 if _stopping():
                     return
-                if event.get("type") == "rom_transfer_queued":
-                    _receive_transfer(
-                        client,
-                        event["transfer_id"],
-                        event["destination_path"],
-                        event.get("slug", ""),
-                        event.get("console", ""),
-                        event.get("game_name", event.get("slug", event["transfer_id"])),
-                        log,
-                        sha256=event.get("sha256"),
-                        kind=event.get("kind", "rom"),
-                    )
-                elif event.get("type") == "rom_pull_requested":
-                    _handle_pull_request(
-                        client,
-                        event["pull_request_id"],
-                        event.get("slug", ""),
-                        event.get("to_device_id", ""),
-                        event.get("destination_path", ""),
-                        event.get("game_name", event.get("slug", event["pull_request_id"])),
-                        log,
-                        kind=event.get("kind", "rom"),
-                    )
+                if event.get("type") in ("connected", "rom_transfer_queued", "rom_pull_requested"):
+                    _drain_pending(client, log, _stopping, left_pending)
+            reason = "stream closed"
         except KeyboardInterrupt:
             raise
         except Exception as e:
-            if _stopping():
-                return
-            log(f"Connection lost ({e}). Reconnecting in 5s...")
-            time.sleep(5)
+            reason = str(e)
+        if _stopping():
+            return
+        log(f"Connection lost ({reason}). Reconnecting in {_RECONNECT_SECONDS}s...")
+        time.sleep(_RECONNECT_SECONDS)
 
 
 @cli.command("sync-daemon")

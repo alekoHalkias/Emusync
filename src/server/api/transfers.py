@@ -307,6 +307,9 @@ async def stream_events_sse(device_id: str = Depends(_auth)) -> StreamingRespons
     if old is not None:
         old.put_nowait(None)  # close the superseded stream (#700)
     _device_event_queues[device_id] = queue
+    # First event: nothing queued from here on is missed, so the device fetches
+    # whatever is still pending now (#767).
+    queue.put_nowait({"type": "connected"})
 
     async def generator():
         try:
