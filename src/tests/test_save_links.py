@@ -219,3 +219,33 @@ async def test_console_change_leaves_group(client):
     assert await _current(client, b) == _h(b"shared")
     r = await client.put(f"/games/{a}", json={"name": "Emerald", "console": "gba"}, headers=AUTH)
     assert r.status_code == 200  # same console, not in a group: plain update
+
+
+@pytest.mark.parametrize("kind", ["save", "state"])
+def test_each_linked_game_keeps_its_own_baseline(live_server, tmp_path, kind):
+    """Linked games have separate local files, so progress in one must not make the
+    other's old copy look like a local change (#762)."""
+    from types import SimpleNamespace
+
+    from cli.run import _reconcile_save, _reconcile_state
+    from server.sync_client import SyncClient
+
+    c = SyncClient(live_server["host"], live_server["port"], "", "dev-a", "A")
+    push = getattr(c, f"push_{kind}")
+    slugs, files = [], []
+    for name in ("one", "two"):
+        slugs.append(c.add_game(name, "GBA")["slug"])
+        files.append(tmp_path / name)
+        files[-1].mkdir()
+        (files[-1] / "slot").write_bytes(b"old " + name.encode())
+        push(slugs[-1], str(files[-1]))
+    c._client.put(c._url("/games/two/save-link"), json={"target": "one", "keep": "target"}).raise_for_status()
+    cfg = SimpleNamespace(data_dir=str(tmp_path), device_id="dev-a")
+    launch = _reconcile_save if kind == "save" else _reconcile_state
+
+    launch(c, cfg, "two", str(files[1]))  # the save chosen when linking wins
+    assert (files[1] / "slot").read_bytes() == b"old one"
+    (files[0] / "slot").write_bytes(b"progress")
+    push("one", str(files[0]))
+    launch(c, cfg, "two", str(files[1]))  # and "two" then picks up progress made in "one"
+    assert (files[1] / "slot").read_bytes() == b"progress"

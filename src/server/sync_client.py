@@ -66,6 +66,11 @@ def _legacy_format(f, states: bool) -> int:
     return _FMT_TARGZ if gz else _FMT_TAR
 
 
+def name_prefix_filter(prefix: Optional[str]):
+    """`include` for pack_tree/local_manifest: names starting with *prefix*, None = all."""
+    return None if prefix is None else (lambda rel: rel.rsplit("/", 1)[-1].startswith(prefix))
+
+
 def _extract_state_folder(content: bytes, folder: Path) -> None:
     """Overwrite a states folder with a tar.gz archive, keeping a one-generation
     ``.bak`` backup of every file it replaces.
@@ -650,8 +655,7 @@ class SyncClient:
         # A SHARED states dir (PCSX2 sstates/) packs only files whose name starts
         # with name_prefix, i.e. this game's serial (#294). Subfolders sync too
         # (#734); .bak backups never do.
-        include = None if name_prefix is None else (lambda rel: rel.rsplit("/", 1)[-1].startswith(name_prefix))
-        data = pack_tree(Path(state_path), include)
+        data = pack_tree(Path(state_path), name_prefix_filter(name_prefix))
         r = self._client.post(
             self._url(f"/games/{slug}/state"),
             content=data,
@@ -760,6 +764,13 @@ class SyncClient:
 
     def restore_save(self, slug: str, version_id: str) -> dict:
         return self._restore("save", slug, version_id)
+
+    def get_state_meta(self, slug: str) -> Optional[dict]:
+        return self._get_json_or_none(f"/games/{slug}/state/meta")
+
+    def get_state_sync_baseline(self, slug: str) -> Optional[dict]:
+        """The state hash this device last agreed with the server on (#762)."""
+        return self._get_json_or_none(f"/games/{slug}/state/sync-baseline")
 
     def list_state_history(self, slug: str) -> list[dict]:
         return self._list_history("state", slug)

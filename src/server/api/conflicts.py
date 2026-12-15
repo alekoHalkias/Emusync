@@ -58,71 +58,36 @@ def dismiss_conflict(conflict_id: str, device_id: str = Depends(_auth)) -> dict:
     return {"ok": True}
 
 
-@router.get("/games/{slug}/conflicts/check")
-def check_save_conflict(
-    slug: str,
-    local_hash: str = Query(),
-    device_id: str = Depends(_auth),
-) -> dict:
-    """Check whether the local save hash diverges from the server (issue #579).
+def _check_conflict(kind: str, slug: str, local_hash: str, device_id: str) -> dict:
+    """Divergence info the GUI uses for a side-by-side conflict modal (#579).
 
-    Returns divergence info the GUI uses for a side-by-side conflict modal.
-    A true divergence = BOTH sides moved past the sync baseline and have
-    different hashes (same logic as ``cli/run_reconcile.py``).
-    """
+    A true divergence = BOTH sides moved past this device's sync baseline and
+    differ (same logic as ``cli/run_reconcile.py``). *kind* is "save" or "state"."""
     store = _get_store()
     if not store.get_game(slug):
         raise HTTPException(status_code=404, detail="Game not found")
-    owner = store.save_owner(slug)  # shared save group (#756)
-    server_meta = store.get_save_meta(owner)
-    baseline = store.get_save_sync_baseline(owner, device_id)
+    meta = getattr(store, f"get_{kind}_meta")(store.save_owner(slug))  # shared save group (#756)
+    baseline = getattr(store, f"get_{kind}_sync_baseline")(slug, device_id) or {}
+    base = baseline.get("hash")
+    if not meta or local_hash in (base, meta.hash) or meta.hash == base:
+        return {"diverged": False}
+    return {
+        "diverged": True,
+        "local_hash": local_hash,
+        "server_hash": meta.hash,
+        "server_pushed_at": meta.pushed_at,
+        "baseline_hash": base,
+        "baseline_synced_at": baseline.get("synced_at"),
+    }
 
-    baseline_hash = baseline.get("hash") if baseline else None
-    server_hash = server_meta.hash if server_meta else None
 
-    # True divergence: both sides moved past baseline and differ.
-    local_changed = local_hash != baseline_hash
-    server_changed = server_hash is not None and server_hash != baseline_hash
-    diverged = local_changed and server_changed and local_hash != server_hash
-
-    if diverged:
-        return {
-            "diverged": True,
-            "local_hash": local_hash,
-            "server_hash": server_hash,
-            "server_pushed_at": server_meta.pushed_at if server_meta else None,
-            "baseline_hash": baseline_hash,
-            "baseline_synced_at": baseline.get("synced_at") if baseline else None,
-        }
-    return {"diverged": False}
+@router.get("/games/{slug}/conflicts/check")
+def check_save_conflict(slug: str, local_hash: str = Query(), device_id: str = Depends(_auth)) -> dict:
+    """Whether the local save hash diverges from the server's (#579)."""
+    return _check_conflict("save", slug, local_hash, device_id)
 
 
 @router.get("/games/{slug}/state/conflicts/check")
-def check_state_conflict(
-    slug: str,
-    local_hash: str = Query(),
-    device_id: str = Depends(_auth),
-) -> dict:
-    """Check whether the local state hash diverges from the server (issue #579).
-
-    Same logic as ``check_save_conflict`` but for state blobs.
-    States don't have a per-device baseline table, so divergence is
-    detected by hash mismatch only.
-    """
-    store = _get_store()
-    if not store.get_game(slug):
-        raise HTTPException(status_code=404, detail="Game not found")
-    server_meta = store.get_state_meta(store.save_owner(slug))
-    server_hash = server_meta.hash if server_meta else None
-    diverged = local_hash != server_hash
-
-    if diverged and server_meta:
-        return {
-            "diverged": True,
-            "local_hash": local_hash,
-            "server_hash": server_hash,
-            "server_pushed_at": server_meta.pushed_at,
-            "baseline_hash": None,
-            "baseline_synced_at": None,
-        }
-    return {"diverged": False}
+def check_state_conflict(slug: str, local_hash: str = Query(), device_id: str = Depends(_auth)) -> dict:
+    """Same for states (#762)."""
+    return _check_conflict("state", slug, local_hash, device_id)

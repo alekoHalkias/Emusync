@@ -30,10 +30,12 @@ def _notify(title: str, msg: str) -> None:
         pass
 
 
-def _log_save_conflict(cfg, game_slug: str, winner: str, local_hash: Optional[str], server_meta: Optional[dict]) -> None:
+def _log_save_conflict(cfg, game_slug: str, winner: str, local_hash: Optional[str], server_meta: Optional[dict],
+                       kind: str = "save") -> None:
     """Append a record of an auto-resolved save divergence to save_conflicts.json."""
     entry = {
         "slug": game_slug,
+        "kind": kind,
         "resolved_at": datetime.now(timezone.utc).isoformat(),
         "winner": winner,  # "local" or "server"
         "local_hash": local_hash,
@@ -127,3 +129,14 @@ def _warn_save_conflict(client, cfg, game_slug: str, winner: str, local_hash: Op
     _log_save_conflict(cfg, game_slug, winner, local_hash, server_meta)
     _report_conflict_to_server(client, cfg, game_slug, winner, local_hash, server_meta)
     _notify("EmuSync — save conflict resolved", msg)
+
+
+def _warn_state_conflict(cfg, game_slug: str, winner: str, local_hash: Optional[str], server_meta: Optional[dict]) -> None:
+    """A state divergence (#762): stderr + notification + local log. Not reported to the
+    server, whose Conflicts panel only recovers saves; both copies are in state history."""
+    whose = "this device's" if winner == "local" else "the server's"
+    msg = (f"Save states for '{game_slug}' changed both here and on the server. {whose.capitalize()} newer "
+           "states were kept; the other version can be restored from the game's state history.")
+    click.echo(f"⚠ {msg}", err=True)
+    _log_save_conflict(cfg, game_slug, winner, local_hash, server_meta, kind="state")
+    _notify("EmuSync — save state conflict resolved", msg)

@@ -34,6 +34,9 @@ class _FakeClient:
     def get_save_sync_baseline(self, slug):
         return self._baseline
 
+    def get_state_meta(self, slug):
+        return None
+
     def push_save(self, slug, path):
         self.pushed_saves.append(path)
         return "pushed-hash"
@@ -229,6 +232,33 @@ def test_state_folder_pushed_when_changed_and_settled(tmp_path):
     # Unchanged on the next pass → no re-push.
     assert w.check_state("g", "Game", str(folder)) is False
     assert len(client.pushed_states) == 1
+
+
+def test_state_is_pushed_only_from_the_synced_baseline(tmp_path, live_server):
+    """#762: an out-of-date or diverged state is left for the next launch."""
+    a = SyncClient(live_server["host"], live_server["port"], "", "dev-a", "A")
+    b = SyncClient(live_server["host"], live_server["port"], "", "dev-b", "B")
+    a.add_game("g")
+    fa, fb, log = tmp_path / "a", tmp_path / "b", []
+    _write(fa / "g.state", b"v1")
+    a.push_state("g", str(fa))
+    b.pull_state("g", str(fb))
+    w = SaveWatcher(b, "dev-b", log.append, settle_seconds=5)
+
+    _write(fa / "g.state", b"v2")
+    v2 = a.push_state("g", str(fa))
+    _write(fb / "g.state", b"v1", age_seconds=30)  # merely behind
+    assert w.check_state("g", "Game", str(fb)) is False and log == []
+    _write(fb / "g.state", b"v3!", age_seconds=30)  # both changed
+    assert w.check_state("g", "Game", str(fb)) is False
+    assert w.check_state("g", "Game", str(fb)) is False
+    assert a.get_state_meta("g")["hash"] == v2
+    assert len(log) == 1 and "both copies changed" in log[0]
+
+    b.pull_state("g", str(fb))
+    _write(fb / "g.state", b"v4!!", age_seconds=30)  # only this device changed
+    assert w.check_state("g", "Game", str(fb)) is True
+    assert a.get_state_meta("g")["hash"] != v2
 
 
 def test_state_token_ignores_bak_files(tmp_path):

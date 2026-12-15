@@ -31,7 +31,7 @@ _DEVICE_REFS = (
     ("rom_transfers", "from_device_id"), ("rom_transfers", "to_device_id"),
     ("rom_pull_requests", "from_device_id"), ("rom_pull_requests", "to_device_id"),
     ("switch_mods", "pushed_by"), ("save_sync_baseline", "device_id"),
-    ("console_saves", "device_id"), ("console_save_history", "device_id"),
+    ("state_sync_baseline", "device_id"), ("console_saves", "device_id"), ("console_save_history", "device_id"),
     ("console_save_sync_baseline", "device_id"),
     ("save_conflicts", "winner_device_id"), ("save_conflicts", "loser_device_id"),
     ("console_save_conflicts", "winner_device_id"), ("console_save_conflicts", "loser_device_id"),
@@ -43,6 +43,7 @@ _DEVICE_ONLY_REFS = (
     ("rom_transfers", "from_device_id"), ("rom_transfers", "to_device_id"),
     ("rom_pull_requests", "from_device_id"), ("rom_pull_requests", "to_device_id"),
     ("save_sync_baseline", "device_id"), ("console_save_sync_baseline", "device_id"),
+    ("state_sync_baseline", "device_id"),
 )
 
 

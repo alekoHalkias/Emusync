@@ -17,6 +17,7 @@ from typing import Optional
 import click
 
 from cli.common import split_launch_command
+from cli.run_ps2 import _learn_ps2_serial
 from server.sync_client import GameDeviceConfig
 
 logger = logging.getLogger("emusync.run")
@@ -237,5 +238,7 @@ def _run_offline(cfg, game_slug: str, game_pid_file: Path, command: tuple[str, .
         sys.exit(1)
     ended_at = datetime.now(timezone.utc).isoformat()
     _log_offline_play(cfg, game_slug, started_at, ended_at, save_path)
+    # No-op unless PCSX2 ran: lets the next launch tell this game's states apart (#762).
+    _learn_ps2_serial(cfg, game_slug, datetime.fromisoformat(started_at).timestamp() - 1.0)
     game_pid_file.unlink(missing_ok=True)
     sys.exit(exit_code)

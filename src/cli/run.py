@@ -13,7 +13,6 @@ and tests.
 from __future__ import annotations
 
 import copy
-import hashlib
 import os
 import signal
 import sys
@@ -53,6 +52,7 @@ from cli.run_offline import (  # noqa: F401 — re-exported for existing callers
 )
 from cli.run_ps2 import (  # noqa: F401 — re-exported for existing callers/tests
     _MemcardClient,
+    _known_ps2_state_prefix,
     _learn_ps2_serial,
     _ps2_state_serial_prefix,
     _read_pcsx2_playtime,
@@ -64,6 +64,8 @@ from cli.run_reconcile import (  # noqa: F401 — re-exported for existing calle
     _decide_save_action,
     _reconcile_save,
     _resolve_written_save,
+    _has_states,
+    _reconcile_state,
     _resolve_written_state,
     _saves_root,
     _SAVE_EXTS,
@@ -524,24 +526,24 @@ def run_game(game_slug: str, command: tuple[str, ...], detach: bool = False) -> 
             if mods_pulled:
                 click.echo(f"Pulled {len(mods_pulled)} mod(s) from the shared pool: {', '.join(mods_pulled)}")
 
-        # Pull state if configured. For a shared sstates folder (PS2) use the
+        # Reconcile states like saves (#762). For a shared sstates folder (PS2) use the
         # merge pull so other games' states in the folder aren't disturbed (#294).
         state_path = gd.state_path
-        server_state_hash = None
         state_pull_failed = False
         if state_path:
             try:
-                if shared_state:
-                    pulled, server_state_hash = client.pull_state_merge(game_slug, state_path)
+                prefix = _known_ps2_state_prefix(cfg, game_slug) if shared_state else None
+                if shared_state and prefix is None:
+                    # Which files are this game's is unknown, so local states can't be compared.
+                    if client.pull_state_merge(game_slug, state_path)[0]:
+                        click.echo(f"Pulled state for {game_slug}.")
                 else:
-                    pulled, server_state_hash = client.pull_state(game_slug, state_path)
-                if pulled:
-                    click.echo(f"Pulled state for {game_slug}.")
+                    _reconcile_state(client, cfg, game_slug, state_path, prefix)
             except Exception as exc:
                 # A failed state pull must not block the launch (#734). Skip the
                 # post-game state push too: the server's state wasn't read, so
                 # pushing local over it could clobber newer progress.
-                click.echo(f"Warning: couldn't pull state for {game_slug} ({exc}); "
+                click.echo(f"Warning: couldn't sync state for {game_slug} ({exc}); "
                            f"launching without state sync this session.", err=True)
                 state_pull_failed = True
 
@@ -656,8 +658,7 @@ def run_game(game_slug: str, command: tuple[str, ...], detach: bool = False) -> 
                     _warn_unsafe_save(cfg, save_key, manifest_size(local_m), server_size)
 
         # Push state if configured
-        if state_path and not state_pull_failed and Path(state_path).exists():
-            sp = Path(state_path)
+        if state_path and not state_pull_failed and _has_states(state_path):
             if shared_state:
                 # Shared sstates folder (PS2): push only THIS game's serial files,
                 # and only when a state was written this session (#294).
@@ -668,22 +669,13 @@ def run_game(game_slug: str, command: tuple[str, ...], detach: bool = False) -> 
                         click.echo(f"Pushed state for {game_slug}.")
                     except Exception as exc:
                         click.echo(f"Warning: failed to push state: {exc}", err=True)
-            elif sp.is_dir():
-                # For folder-based states, always push after the game exits so
-                # all slots (game.state, game.state1, …) are synced.
+            else:
+                # Always push: the server dedupes, and it records this device's baseline.
                 try:
                     client.push_state(game_slug, state_path)
                     click.echo(f"Pushed state for {game_slug}.")
                 except Exception as exc:
                     click.echo(f"Warning: failed to push state: {exc}", err=True)
-            else:
-                local_state_hash = hashlib.sha256(sp.read_bytes()).hexdigest()
-                if local_state_hash != server_state_hash:
-                    try:
-                        client.push_state(game_slug, state_path)
-                        click.echo(f"Pushed state for {game_slug}.")
-                    except Exception as exc:
-                        click.echo(f"Warning: failed to push state: {exc}", err=True)
 
         # Learn this PS2 game's serial from PCSX2's freshly-updated playtime.dat so
         # the GUI can show a real per-game last-played despite the shared card (#301).
