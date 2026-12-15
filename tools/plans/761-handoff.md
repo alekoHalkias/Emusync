@@ -5,7 +5,7 @@
 - Base: rework-testing
 - Branch: feature/761-watcher-stale-save
 - PR: none
-- Status: implemented
+- Status: shipped
 - Created: 2026-12-15
 - Fix attempts: 0
 
@@ -128,3 +128,5 @@ For the main session to apply.
 - 2026-12-15 tplan: test_file=src/tests/test_save_watcher.py, 7 test cases defined
 - 2026-12-15 plan: combined P1 plan; ratings #761 2, #766 2, #765 2, #767 3; automatically approved
 - 2026-12-15 implement: all steps done; full suite 869 passed, 3 skipped
+- 2026-12-15 review: diff read by the main session; one gap fixed (#765, a configured game keeps its own paths when its ROM is received again)
+- 2026-12-15 ship: documentation applied; server sync deferred to merge (REWORK.md)

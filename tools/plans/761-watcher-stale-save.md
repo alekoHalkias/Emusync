@@ -5,7 +5,7 @@ Base: rework-testing
 Difficulty after reading the code: #761 2, #766 2, #765 2, #767 3. All automatically approved.
 Branch: feature/761-watcher-stale-save
 PR: none
-Status: implemented
+Status: shipped
 Fix attempts: 0
 
 # Part 1: #761 save watcher (difficulty 2)

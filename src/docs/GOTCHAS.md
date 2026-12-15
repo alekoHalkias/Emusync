@@ -195,6 +195,12 @@ Import leaves `save_path` blank; it's adopted after a session from whichever sin
 - Searches are bounded: `emulator/scan.ts:findRomByNameSize` caches each root's walk for 10s so one auto-link/Refresh pass reads a share once (it runs synchronously in the main process), and `cli/netrom.py:find_rom_by_name_size` drops roots failing `path_is_reachable(root, is_dir=True)` so a dead NFS mount cannot hang `emusync run`.
 - `rom_size` is `Optional[int] = None` on the device PUT and in `GameDeviceConfig`: callers that PUT the whole row without it (older clients, `run.py` post-launch updates) keep the stored value instead of zeroing it.
 
+## Pending transfers after a reconnect (#767)
+
+- Events are not handled directly: one can repeat an item that was already fetched, and receiving it again would mark a completed transfer as failed. The pending list drops an item once it is handled, so a late event does nothing.
+- The daemon fetches the list before opening the stream (for servers that send no `connected` event) and again on `connected`, so an item queued in between is not missed.
+- A network-upload request that stays pending (GUI approval, or share not mounted) is tried once per daemon run, not on every reconnect.
+
 ## Sync audit fixes (#734)
 
 - Server-side blob hashes are envelope-free everywhere. `_stage_upload` always recorded `sha256(payload)` (no `ES1\0`+format header), but `_classify_blob`, `_last_good_version`, `_push_blob` (restore path) and `restore_console_save` hashed the full file, so every post-#478 save was reported `damaged`/`hash_mismatch` and restored generations got hashes no client could match. All of them used `_payload_sha256`; since #739 they use the manifest hash (`blob_tree.verify_blob`). Generations restored before the fix keep their old hash; clients converge after one re-push.
