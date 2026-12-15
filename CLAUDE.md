@@ -2,7 +2,7 @@
 
 LAN save-file sync for emulators: one machine runs a Python/FastAPI server; other devices pair and sync automatically. GUI = Electron + React wrapping the Python CLI. No cloud/accounts.
 
-Deep references (read on demand, don't preload): **[docs/ARCHITECTURE.md](src/docs/ARCHITECTURE.md)** (modules, IPC, config/data paths, lifecycle, auth, ROM transfer, envelope) and **[docs/GOTCHAS.md](src/docs/GOTCHAS.md)** (long write-ups behind the rules below, with issue numbers).
+Deep references (read on demand, don't preload): **[docs/ARCHITECTURE.md](src/docs/ARCHITECTURE.md)** (modules, IPC, config/data paths, lifecycle, auth, ROM transfer, envelope) and **[docs/GOTCHAS.md](src/docs/GOTCHAS.md)** (long write-ups behind the rules below, with issue numbers), and **[docs/SAVE_SAFETY.md](src/docs/SAVE_SAFETY.md)** (every rule that protects saves, what is lost if it breaks, and its tests; update it with any sync change).
 
 ## Layout
 

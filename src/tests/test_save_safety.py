@@ -533,10 +533,7 @@ def _linked_pair(device, a_save: bytes, b_save: bytes, keep: str = "self") -> tu
     return root, member, a, b
 
 
-_ONE_BASELINE = "one sync baseline per group and device, but each linked game has its own save file"
 
-
-@_broken(_ONE_BASELINE)
 def test_linked_game_starts_from_the_progress_of_the_other_game(device):
     root, member, a, b = _linked_pair(device, b"level 1", b"level 1")
     device.play(root, f"open({str(a)!r}, 'w').write('level 2')")
@@ -544,7 +541,6 @@ def test_linked_game_starts_from_the_progress_of_the_other_game(device):
     assert device.client.get_save_meta(root)["hash"] == _h(b"level 2")
 
 
-@_broken(_ONE_BASELINE)
 def test_watcher_does_not_push_a_linked_games_old_save(device):
     root, member, a, b = _linked_pair(device, b"level 1", b"level 1")
     a.write_bytes(b"level 2")
@@ -553,7 +549,6 @@ def test_watcher_does_not_push_a_linked_games_old_save(device):
     assert device.client.get_save_meta(root)["hash"] == _h(b"level 2")
 
 
-@_broken(_ONE_BASELINE)
 def test_save_chosen_when_linking_survives_the_next_launch(device):
     root, member, a, b = _linked_pair(device, b"chosen", b"unkept", keep="target")
     assert device.client.get_save_meta(root)["hash"] == _h(b"chosen")
