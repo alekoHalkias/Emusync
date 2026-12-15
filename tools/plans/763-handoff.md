@@ -4,7 +4,7 @@
 - Issue: #763
 - Branch: feature/763-same-title-consoles
 - PR: none
-- Status: planned
+- Status: implementing
 - Created: 2026-12-15
 - Fix attempts: 0
 

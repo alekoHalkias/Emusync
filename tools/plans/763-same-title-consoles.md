@@ -3,7 +3,7 @@
 Issue: #763
 Branch: feature/763-same-title-consoles
 PR: none
-Status: planned
+Status: implementing
 Fix attempts: 0
 Difficulty: 4 (initial 4). Needs plan approval.
 
@@ -47,8 +47,8 @@ A title on a second console becomes its own game, with its own saves, states, lo
 Schema bump: no. New IPC channel (+ emusync.d.ts): no. New CLI subcommand: no. Config/data file change: no.
 Existing slugs do not change.
 
-## Open decision
-1. An existing game has no console, and the same title is added with one. Recommended: create a separate game. A duplicate can be removed; mixed saves cannot be undone easily.
+## Decision (approved by the user 2026-12-15)
+1. An existing game has no console, and the same title is added with one. A separate game is created. A duplicate can be removed; mixed saves cannot be undone easily.
 
 ## Not in this plan
 - Splitting games that were already merged. The server cannot tell which past save belongs to which console.
