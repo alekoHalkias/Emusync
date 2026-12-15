@@ -13,6 +13,8 @@ export type RenameGameFilesParams = {
 };
 export type RenameGameFilesResult = { ok: boolean; newRomPath: string; newSavePath: string; newStateFolder: string; newSecondaryRomPath?: string; error?: string };
 
+const STATE_EXTS = ["state", "state.auto", "state1", "state2", "state3", "state4", "state5"];
+
 // Wii NAND titles, PS3 savedata and the Switch NAND save area.
 const EMULATOR_SAVE_TREE = /[\\/](title[\\/]0001[0-9a-f]{4}|dev_hdd0|nand[\\/]user[\\/]save)[\\/]/i;
 
@@ -27,6 +29,25 @@ function isEmulatorOwnedSave(savePath: string): boolean {
   return st ? st.isDirectory() : !extname(savePath);
 }
 
+/** True when moving `from` to `to` would replace a different file (#775). The same
+ *  file under both names is a case-only rename on a case-insensitive disk. */
+function isTaken(from: string, to: string): boolean {
+  const b = statSync(to, { throwIfNoEntry: false, bigint: true });
+  if (!b) return false;
+  const a = statSync(from, { throwIfNoEntry: false, bigint: true });
+  return !a || a.ino !== b.ino || a.dev !== b.dev;
+}
+
+const SAVES_DIR = /^(saves?|savefiles)$/i;
+
+/** True when the save sits directly in the saves root (saves/Old.srm) instead of in a
+ *  per-game or core folder below it. Going up two levels would leave the root (#775). */
+function isFlatSave(savePath: string, gameFolders: string[]): boolean {
+  const parent = basename(dirname(savePath));
+  if (SAVES_DIR.test(parent)) return true;
+  return !gameFolders.includes(parent) && !SAVES_DIR.test(basename(dirname(dirname(savePath))));
+}
+
 // Rename a game's on-disk artifacts to a cleaned title (issue #283), and/or
 // organise a flat ROM into a per-game subfolder. Generalises the old
 // move-to-subfolder migration: the ROM file (and an optional second copy, e.g.
@@ -35,6 +56,8 @@ function isEmulatorOwnedSave(savePath: string): boolean {
 // `newBase` under the same roots; the current paths (and legacy locations) are
 // migrated into them. Renames are best-effort no-ops when a source is missing
 // or already at the target, so calling with an unchanged name is safe.
+// Nothing is moved when a current file would replace another one; files found in
+// legacy locations are moved only into a free place (#775).
 export function renameGameFiles(
   { romPath, savePath, stateFolder, newBase, reorganize, secondaryRomPath }: RenameGameFilesParams,
 ): RenameGameFilesResult {
@@ -43,46 +66,62 @@ export function renameGameFiles(
   try {
     const oldBase = basename(romPath, extname(romPath));
 
-    // ── ROM ───────────────────────────────────────────────────────────────────
-    const newRomDir = reorganize ? join(dirname(romPath), newBase) : dirname(romPath);
-    mkdirSync(newRomDir, { recursive: true });
-    const newRomPath = join(newRomDir, newBase + extname(romPath));
-    if (newRomPath !== romPath && existsSync(romPath)) renameSync(romPath, newRomPath);
+    // ── Targets, checked before anything moves ────────────────────────────────
+    const newRomPath = join(reorganize ? join(dirname(romPath), newBase) : dirname(romPath), newBase + extname(romPath));
+    const newSecondaryRomPath = secondaryRomPath
+      ? join(dirname(secondaryRomPath), newBase + extname(secondaryRomPath)) : undefined;
+    const moveSave = !!savePath && !isEmulatorOwnedSave(savePath);
+    const flatSave = moveSave
+      && isFlatSave(savePath, [oldBase, basename(savePath, extname(savePath)), basename(dirname(romPath))]);
+    const savesRoot = dirname(dirname(savePath));   // …/OldName/old.ext → …/
+    if (moveSave) {
+      newSavePath = flatSave
+        ? join(dirname(savePath), newBase + extname(savePath))
+        : join(savesRoot, newBase, newBase + extname(savePath));
+    }
+    if (stateFolder) newStateFolder = join(dirname(stateFolder), newBase);
 
-    // ── Secondary ROM copy (e.g. a "both" network ROM's local copy) ───────────
-    let newSecondaryRomPath: string | undefined;
-    if (secondaryRomPath) {
-      newSecondaryRomPath = join(dirname(secondaryRomPath), newBase + extname(secondaryRomPath));
-      if (newSecondaryRomPath !== secondaryRomPath && existsSync(secondaryRomPath)) {
-        renameSync(secondaryRomPath, newSecondaryRomPath);
+    const current: [string, string | undefined][] = [
+      [romPath, newRomPath], [secondaryRomPath ?? "", newSecondaryRomPath], [savePath, newSavePath],
+      ...STATE_EXTS.map((ext): [string, string] =>
+        [stateFolder && join(stateFolder, `${oldBase}.${ext}`), join(newStateFolder, `${newBase}.${ext}`)]),
+    ];
+    for (const [from, to] of current) {
+      if (from && to && from !== to && existsSync(from) && isTaken(from, to)) {
+        throw new Error(`${to} already exists. Nothing was renamed.`);
       }
     }
 
+    // ── ROM ───────────────────────────────────────────────────────────────────
+    mkdirSync(dirname(newRomPath), { recursive: true });
+    if (newRomPath !== romPath && existsSync(romPath)) renameSync(romPath, newRomPath);
+
+    // ── Secondary ROM copy (e.g. a "both" network ROM's local copy) ───────────
+    if (secondaryRomPath && newSecondaryRomPath && newSecondaryRomPath !== secondaryRomPath && existsSync(secondaryRomPath)) {
+      renameSync(secondaryRomPath, newSecondaryRomPath);
+    }
+
     // ── Save file ─────────────────────────────────────────────────────────────
-    // Target: savesRoot/newBase/newBase.ext. Migrate the current save if present,
-    // else search common legacy locations (by the OLD base) and migrate.
-    if (savePath && !isEmulatorOwnedSave(savePath)) {
-      const saveExt   = extname(savePath);
-      const savesRoot = dirname(dirname(savePath));   // …/OldName/old.ext → …/
-      newSavePath     = join(savesRoot, newBase, newBase + saveExt);
-      if (newSavePath !== savePath) {
-        mkdirSync(dirname(newSavePath), { recursive: true });
-        if (existsSync(savePath)) {
-          renameSync(savePath, newSavePath);
+    // Target: savesRoot/newBase/newBase.ext, or next to the old one for a flat save.
+    // Migrate the current save if present, else search common legacy locations (by
+    // the OLD base) and migrate.
+    if (moveSave && newSavePath !== savePath) {
+      mkdirSync(dirname(newSavePath), { recursive: true });
+      if (existsSync(savePath)) {
+        renameSync(savePath, newSavePath);
+      } else if (!flatSave && !existsSync(newSavePath)) {
+        const oldFile = oldBase + (extname(savePath) || ".");
+        const flatLegacy = join(savesRoot, oldFile);
+        if (existsSync(flatLegacy)) {
+          renameSync(flatLegacy, newSavePath);
         } else {
-          const ext = saveExt.slice(1);
-          const flatLegacy = join(savesRoot, `${oldBase}.${ext}`);
-          if (existsSync(flatLegacy)) {
-            renameSync(flatLegacy, newSavePath);
-          } else {
-            try {
-              for (const e of readdirSync(savesRoot, { withFileTypes: true })) {
-                if (!e.isDirectory()) continue;
-                const candidate = join(savesRoot, e.name, `${oldBase}.${ext}`);
-                if (existsSync(candidate)) { renameSync(candidate, newSavePath); break; }
-              }
-            } catch {}
-          }
+          try {
+            for (const e of readdirSync(savesRoot, { withFileTypes: true })) {
+              if (!e.isDirectory()) continue;
+              const candidate = join(savesRoot, e.name, oldFile);
+              if (existsSync(candidate)) { renameSync(candidate, newSavePath); break; }
+            }
+          } catch {}
         }
       }
     }
@@ -92,27 +131,27 @@ export function renameGameFiles(
     // the current folder and legacy locations (matched by the OLD base).
     if (stateFolder) {
       const statesRoot = dirname(stateFolder);
-      newStateFolder   = join(statesRoot, newBase);
       mkdirSync(newStateFolder, { recursive: true });
-      const stateExts  = ["state", "state.auto", "state1", "state2", "state3", "state4", "state5"];
+      const moveLegacy = (src: string, ext: string): void => {
+        const target = join(newStateFolder, `${newBase}.${ext}`);
+        if (existsSync(src) && !existsSync(target)) renameSync(src, target);
+      };
       // From the current folder: statesRoot/OldName/oldBase.stateN → newBase.stateN
-      for (const ext of stateExts) {
+      for (const ext of STATE_EXTS) {
         const src = join(stateFolder, `${oldBase}.${ext}`);
         if (stateFolder !== newStateFolder && existsSync(src)) {
           renameSync(src, join(newStateFolder, `${newBase}.${ext}`));
         }
       }
       // Legacy flat root + core subfolders: statesRoot/[core/]oldBase.stateN
-      for (const ext of stateExts) {
-        const src = join(statesRoot, `${oldBase}.${ext}`);
-        if (existsSync(src)) renameSync(src, join(newStateFolder, `${newBase}.${ext}`));
+      for (const ext of STATE_EXTS) {
+        moveLegacy(join(statesRoot, `${oldBase}.${ext}`), ext);
       }
       try {
         for (const e of readdirSync(statesRoot, { withFileTypes: true })) {
           if (!e.isDirectory() || e.name === newBase) continue;
-          for (const ext of stateExts) {
-            const src = join(statesRoot, e.name, `${oldBase}.${ext}`);
-            if (existsSync(src)) renameSync(src, join(newStateFolder, `${newBase}.${ext}`));
+          for (const ext of STATE_EXTS) {
+            moveLegacy(join(statesRoot, e.name, `${oldBase}.${ext}`), ext);
           }
         }
       } catch {}
@@ -120,6 +159,6 @@ export function renameGameFiles(
 
     return { ok: true, newRomPath, newSavePath, newStateFolder, newSecondaryRomPath };
   } catch (e: any) {
-    return { ok: false, newRomPath: romPath, newSavePath, newStateFolder, newSecondaryRomPath: secondaryRomPath, error: e.message };
+    return { ok: false, newRomPath: romPath, newSavePath: savePath, newStateFolder: stateFolder, newSecondaryRomPath: secondaryRomPath, error: e.message };
   }
 }

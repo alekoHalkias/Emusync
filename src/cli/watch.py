@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Optional
 
 from cli.run import _save_is_safe_to_push
+from cli.run_ps2 import _SHARED_MEMCARD_CONSOLES, _SHARED_STATE_CONSOLES
 
 logger = logging.getLogger("emusync.watch")
 
@@ -183,8 +184,9 @@ class SaveWatcher:
 
 
 def _build_targets(client) -> Optional[list[tuple[str, str, str, str]]]:
-    """(slug, name, kind, path) for every local game with a save/state path, or
-    None if the game list couldn't be fetched this cycle."""
+    """(slug, name, kind, path) for every local game with its own save/state path, or
+    None if the game list couldn't be fetched this cycle. A card or state folder
+    shared by a whole console is never pushed under one game (#775)."""
     try:
         games = client.list_my_game_devices()
     except Exception:
@@ -194,9 +196,9 @@ def _build_targets(client) -> Optional[list[tuple[str, str, str, str]]]:
     for g in games:
         slug = g["slug"]
         name = g.get("name", slug)
-        if g.get("save_path"):
+        if g.get("save_path") and g.get("console") not in _SHARED_MEMCARD_CONSOLES:
             targets.append((slug, name, "save", g["save_path"]))
-        if g.get("state_path"):
+        if g.get("state_path") and g.get("console") not in _SHARED_STATE_CONSOLES:
             targets.append((slug, name, "state", g["state_path"]))
     return targets
 
