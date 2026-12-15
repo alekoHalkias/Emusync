@@ -4,7 +4,7 @@
 - Issue: #775
 - Branch: feature/775-rename-and-watcher-gaps
 - PR: none
-- Status: implementing
+- Status: shipped
 - Created: 2026-12-15
 - Fix attempts: 0
 
@@ -19,3 +19,4 @@ See tools/plans/775-rename-and-watcher-gaps.md.
 
 ## 12. Log
 - 2026-12-15 issue, design, plan: written; automatically approved
+- 2026-12-15 implement, review, ship: done; server sync after merge

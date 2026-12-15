@@ -41,6 +41,8 @@ Import leaves `save_path` blank; it's adopted after a session from whichever sin
 
 **A rename never moves these folders (#764).** `electron/renameGameFiles.ts:isEmulatorOwnedSave` decides from the path, because the IPC call does not carry the console: an existing directory, a missing path without an extension, or anything inside a Wii `title/0001xxxx`, PS3 `dev_hdd0` or Switch `nand/user/save` tree keeps its save path unchanged.
 
+**Rename targets (#775).** A refused rename returns `ok: false` with the paths unchanged: game settings shows the error, import keeps the original file names. A flat save (`saves/Old.srm`) is renamed in place because the emulator was already reading that folder. The path alone cannot tell a saves root from a core folder, so a folder named `saves`, `save` or `savefiles` is taken as the root; any other unknown layout is also renamed in place.
+
 **Wii (#431):** `Wii/title/00010000/<hex-game-id>/data/`. Never touch `content/` or `00000001/*` (system titles). No title-ID guessing — wrong guess seeds the wrong NAND folder.
 
 **PS3 (#422):** `dev_hdd0/home/00000001/savedata/<TITLE_ID>/` (native/flatpak/EmuDeck roots). Only `.iso`/`.pkg` scan; `PS3_GAME/` folders don't. Layout from RPCS3 docs, not verified on a real install.
