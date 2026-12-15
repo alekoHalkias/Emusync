@@ -5,6 +5,8 @@ description: Testing-focused implementation planning. Reads fplan/bplan output a
 
 # /tplan - testing implementation plan
 
+**Rework parts:** for any part in `tools/plans/rewrite-roadmap.md`, read `.claude/skills/REWORK.md` first. It overrides the base branch, approval, PR and server sync steps below.
+
 Stage 2.3 of 4: issue -> design -> fplan/bplan -> implement -> ship.
 
 ## Rules (all stages)

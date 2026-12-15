@@ -5,6 +5,8 @@ description: Turn a feature idea or bug description into a professionally format
 
 # /issue - file the issue
 
+**Rework parts:** for any part in `tools/plans/rewrite-roadmap.md`, read `.claude/skills/REWORK.md` first. It overrides the base branch, approval, PR and server sync steps below.
+
 Stage 1 of 4: issue -> plan -> implement -> ship.
 
 ## Rules (all stages)

@@ -5,6 +5,8 @@ description: Backend-focused implementation planning. Fork of plan. Includes bac
 
 # /bplan - backend implementation plan
 
+**Rework parts:** for any part in `tools/plans/rewrite-roadmap.md`, read `.claude/skills/REWORK.md` first. It overrides the base branch, approval, PR and server sync steps below.
+
 Stage 2.2 of 4: issue -> design -> bplan -> implement -> ship.
 
 ## Rules (all stages)
