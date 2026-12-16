@@ -65,9 +65,9 @@ def _warn_card_format_mismatch(cfg, local_format: str, remote_format: str) -> No
     misconfiguration, not a one-off event like save_conflicts.json) (#428)."""
     msg = (
         f"GameCube memory card sync skipped: this device's Dolphin is configured for "
-        f"'{local_format}' but the last-synced card is '{remote_format}'. Saves won't "
-        f"sync until every device's Dolphin uses the same Config -> GameCube -> Slot A/B "
-        f"setting (or you convert the card via Dolphin's own 'Convert File' feature)."
+        f"'{local_format}' but the last-synced card is '{remote_format}'. GameCube saves stay "
+        f"on this device until every device's Dolphin uses the same Config -> GameCube -> "
+        f"Slot A/B setting. To make this device's card the shared one, push it by hand."
     )
     click.echo(f"⚠ {msg}", err=True)
     _notify("EmuSync — GC memory card format mismatch", msg)
@@ -104,14 +104,21 @@ class _MemcardClient:
         card_format = _dolphin_card_format(path) if self._key == "GC" else ""
         return self._client.push_console_memcard(self._key, path, card_format=card_format)
 
+    def format_mismatch(self, path: str) -> bool:
+        """Whether the server's card (as of the last get_save_meta) has a GameCube format
+        this device can't use; warns if so. `run` then syncs the card in neither direction (#782)."""
+        if self._key != "GC":
+            return False
+        remote_format = (self._last_meta or {}).get("card_format") or ""
+        local_format = _dolphin_card_format(path)
+        if remote_format in ("", "unknown") or local_format in ("", "unknown") or remote_format == local_format:
+            return False
+        _warn_card_format_mismatch(self._cfg, local_format, remote_format)
+        return True
+
     def pull_save(self, _slug: str, path: str):
-        if self._key == "GC":
-            remote_format = (self._last_meta or {}).get("card_format") or ""
-            local_format = _dolphin_card_format(path)
-            if (remote_format not in ("", "unknown") and local_format not in ("", "unknown")
-                    and remote_format != local_format):
-                _warn_card_format_mismatch(self._cfg, local_format, remote_format)
-                return False, None
+        if self.format_mismatch(path):
+            return False, None
         return self._client.pull_console_memcard(self._key, path)
 
     def report_conflict(self, _slug: str, winner_device_id: str, loser_device_id: str,
