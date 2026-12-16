@@ -2,8 +2,8 @@
 
 Issue: #782
 Branch: feature/782-shared-card-conflicts (built on #781)
-PR: none
-Status: implementing
+PR: #786
+Status: shipped
 Fix attempts: 0
 Difficulty: 4 (initial 4, 3 before step 4 was added). Approved by the user 2026-12-16 with the rule in step 4.
 
