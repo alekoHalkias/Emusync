@@ -19,6 +19,8 @@ One row is one PR into `rework-testing`, unless noted. PRs in the same wave can 
 | P4 | 1 | B6 | Plan | Approve the plan |
 | P5 | 2 | B7 | Plan | Approve the plan. Back up the server before it is synced (database change) |
 | P6 | 2 | S1 | Plan | Approve the plan |
+| P6a | 2 | B8, B9 | Auto | - |
+| P6b | 2 | B10 | Plan | Approve the plan |
 | P7 | 3 | S4 | You decide | Merge the bug fixes into `main` and release them |
 | P8 | 4 | D1 | Auto | - |
 | P9 | 4 | D2, D5 | Plan | Approve the plan |
@@ -67,9 +69,12 @@ B4 waits for B3 only because both edit the same file.
 | Part | Work | Needs | Difficulty |
 |---|---|---|---|
 | S1 | Protection checklist: list every save-safety rule in GOTCHAS.md, link each to a test, write the missing tests | B1, B6 | 4 |
+| B8 | #781 A broken save can replace the good one at the next launch (found by S1) | cli/run_reconcile.py, cli/run.py | B7, S1 | 3 |
+| B9 | #783 A failed restore loses track of the current save (found by S1) | server/store/blobs.py | S1 | 2 |
+| B10 | #782 A shared memory card can be replaced without a warning (found by S1) | cli/run.py, cli/run_ps2.py | B8 | 4 |
 | S2 | #769 Add a TypeScript test runner and run it in CI | - | 2 |
 | S3 | #770 Version check between server and client. None exists today, so an old client could talk to a new server. | - | 3 |
-| S4 | Checkpoint: PR from `rework-testing` to `main` with the bug fixes and version check, before any rewrite code lands | B1, B2, B3, B4, B5, B6, B7, S1, S2, S3 | 1 |
+| S4 | Checkpoint: PR from `rework-testing` to `main` with the bug fixes and version check, before any rewrite code lands | B1 to B10, S1, S2, S3 | 1 |
 
 ## Step 2: database, server, sync rule, importer
 
