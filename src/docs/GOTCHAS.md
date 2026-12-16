@@ -235,6 +235,16 @@ Import leaves `save_path` blank; it's adopted after a session from whichever sin
 
 `_write_memcard_raw_bytes` used to skip a directory target silently, so `pull_save` reported `(True, hash)` with nothing written and the mismatch was never surfaced. It now raises `sync_client.CardFormatMismatch` (a `ValueError`). In `emusync run`, `run_reconcile._reconcile_save` catches it on the pre-launch pull and resolves it as local wins: it pushes the local folder (the server's old single-file copy stays in save history), then reports through `_warn_save_conflict` with a format-mismatch message (stderr, notification, `save_conflicts.json`, server conflict record). This keeps the old folder-migration behaviour but makes it visible. Manual pull (`game pull-save`, `console pull-memcard`), sync restore and Switch seeding already catch exceptions, so they report a failed pull. The server still records the pull baseline once the body is sent (#715); the local-wins push supersedes it straight away.
 
+## Same title on several consoles (#763)
+
+The slug used to come from the title alone, so adding Tetris for the NES joined the GB game and the two overwrote each other's save. `store.add_game` now looks at the console. The first game keeps the plain slug (`tetris`), so no existing slug changed; a later one on another console gets `tetris--nes`. A title never produces a double hyphen, so "Tetris GB" (`tetris-gb`) can't collide with "Tetris" on GB (`tetris--gb`). If that slug is held by a game that was since moved to another console, a number is added.
+
+- A game without a console is its own game: adding the same title with a console creates a second one. A duplicate can be deleted, mixed saves can't be separated.
+- An add without a console matches the plain slug, whatever its console.
+- A title without Latin letters or digits gets `game-<hash of the title>`; it used to get an empty slug, which made the game unreachable.
+- The import wizard, Refresh locations and CLI `console import` must compare titles and file names only with games of the console being imported, otherwise the ROM is skipped or linked before the server sees it. An identical ROM path counts as imported whatever the console.
+- Games merged before #763 stay merged: the server can't tell which past save belongs to which console.
+
 ## Shared save groups (#756)
 
 Linked games resolve to one root slug on the server only (`games.save_owner`, `store.save_owner`, applied in `api/blobs.py:_resolve`, `api/locks.py`, `api/conflicts.py` and the `games_overview` joins). Clients were deliberately left unaware: `emusync run`, manual push/pull and the GUI keep calling their own slug and writing their own `save_path`, so old clients join a group with no update. Consequences:

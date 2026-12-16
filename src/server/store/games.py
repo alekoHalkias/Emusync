@@ -1,6 +1,8 @@
 """Game CRUD (`games`) and per-device game configuration (`game_devices`)."""
 from __future__ import annotations
 
+import hashlib
+import re
 from typing import Optional
 
 from server.store.locks import _lock_cutoff
@@ -12,6 +14,15 @@ def rom_basename(path: str) -> str:
     return path.replace("\\", "/").rstrip("/").rsplit("/", 1)[-1].casefold()
 
 
+def _slugify(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def title_slug(name: str) -> str:
+    """Slug for a title; one without Latin letters or digits gets a stable hash (#763)."""
+    return _slugify(name) or "game-" + hashlib.sha256(name.casefold().encode()).hexdigest()[:8]
+
+
 def _game(row) -> Game:
     """Row to Game; SQLite stores `favorite` as 0/1."""
     return Game(**{**dict(row), "favorite": bool(row["favorite"])})
@@ -21,12 +32,34 @@ class GameMixin:
     """Operates on `self._conn`; mixed into Store."""
 
     def add_game(self, slug: str, name: str, console: str = "", switch_title_id: str = "") -> Game:
-        self._conn.execute(
-            "INSERT OR IGNORE INTO games (slug, name, console, switch_title_id) VALUES (?, ?, ?, ?)",
-            (slug, name, console, switch_title_id),
-        )
-        self._conn.commit()
-        return Game(slug=slug, name=name, console=console, switch_title_id=switch_title_id)
+        """Create a game, or return the one already stored for this title and console.
+
+        *slug* is the title's (`title_slug`). A title already used on another console
+        gets `<slug>--<console>`, then `-2`, `-3`... A title never yields a double
+        hyphen, so these can't be mistaken for another title's slug (#763). Without a
+        console the plain slug decides, whatever its console."""
+        own = f"{slug}--{_slugify(console) or 'other'}"
+        candidates = [slug] if not console else [slug, own]
+        # An existing match first: the plain slug may have become free since.
+        for candidate in candidates:
+            game = self.get_game(candidate)
+            if game and (not console or game.console.casefold() == console.casefold()):
+                return game
+        n = 1
+        while True:
+            cur = self._conn.execute(
+                "INSERT OR IGNORE INTO games (slug, name, console, switch_title_id) VALUES (?, ?, ?, ?)",
+                (candidates[0], name, console, switch_title_id),
+            )
+            self._conn.commit()
+            game = self.get_game(candidates[0])
+            if game and (cur.rowcount or not console or game.console.casefold() == console.casefold()):
+                return game
+            if len(candidates) > 1:
+                candidates.pop(0)
+            else:
+                n += 1
+                candidates = [f"{own}-{n}"]
 
     def update_game_name(self, slug: str, name: str) -> None:
         """Rename a game without touching its saves, locks, or device config."""
