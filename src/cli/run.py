@@ -72,6 +72,9 @@ from cli.run_reconcile import (  # noqa: F401 — re-exported for existing calle
     _STATE_RE,
 )
 from cli.run_ps3 import _resolve_written_ps3_save  # noqa: F401
+from cli.run_second_game import (
+    hold_card, other_game_on_card, pull_for_second_game, restore_card, restore_leftover_cards, warn_second_game,
+)
 from cli.run_wii import _resolve_written_wii_save  # noqa: F401 — re-exported for existing callers/tests
 from cli.run_switch import (  # noqa: F401 — re-exported for existing callers/tests
     _find_local_switch_save,
@@ -257,6 +260,7 @@ def run_game(game_slug: str, command: tuple[str, ...], detach: bool = False) -> 
     cfg = cfg_module.load()
     client = _client(cfg)
     game_pid_file = Path(cfg.data_dir) / ".game_pid"
+    restore_leftover_cards(cfg)
 
     # Server unreachable → launch offline and record the play window instead of
     # bailing out, so the game is still playable away from the LAN (issue #5).
@@ -420,6 +424,14 @@ def run_game(game_slug: str, command: tuple[str, ...], detach: bool = False) -> 
     except Exception:
         pass  # can't reach server yet; let acquire_lock report the real error
 
+    # Checked before taking our own lock, and not again: what the dialog said stays true
+    # for the whole session, even if the first game ends meanwhile (#782).
+    other = other_game_on_card(client, cfg, console_abbr) if shared_memcard and save_path else None
+    if other:
+        warn_second_game(client, other)
+    held_card: Optional[Path] = None
+    sync_card = not other
+
     try:
         client.acquire_lock(game_slug)
     except ValueError:
@@ -491,7 +503,18 @@ def run_game(game_slug: str, command: tuple[str, ...], detach: bool = False) -> 
         # as .bak). server_hash = what's authoritative on the server afterwards.
         # For a shared-memcard console this reconciles the console card (#295).
         try:
-            server_hash = _reconcile_save(save_client, cfg, save_key, save_path)
+            server_hash = None
+            if other:
+                pull_for_second_game(save_client, save_key, save_path)
+                try:
+                    held_card = hold_card(cfg, save_key, save_path)
+                except OSError as exc:
+                    click.echo(f"Warning: couldn't set the memory card aside ({exc}); changes to it "
+                               f"may be synced at the next launch.", err=True)
+            elif shared_memcard and save_client.get_save_meta(save_key) and save_client.format_mismatch(save_path):
+                sync_card = False
+            else:
+                server_hash = _reconcile_save(save_client, cfg, save_key, save_path)
         except httpx.HTTPError as exc:
             # Server state couldn't be read: never guess "no save" (#717). Launch
             # offline with no push/pull; the next online run reconciles.
@@ -635,14 +658,14 @@ def run_game(game_slug: str, command: tuple[str, ...], detach: bool = False) -> 
         # learned if this session's write was unambiguous (#441); Path("")
         # resolves to the cwd, which must never be treated as a save (mirrors
         # the identical guard in _reconcile_save).
-        if save_path and Path(save_path).exists():
+        if sync_card and save_path and Path(save_path).exists():
             local_m = local_manifest(Path(save_path))
             local_hash = manifest_hash(local_m)
             if local_hash != server_hash:
                 # Guard against pushing a truncated/zero-byte save from a crashed
                 # emulator over the good server copy (issue #213). For a shared-
                 # memcard console this pushes the console card (issue #295).
-                size_known, server_size = True, None
+                size_known, server_size, sm = True, None, None
                 try:
                     sm = save_client.get_save_meta(save_key)
                     server_size = sm.get("size") if sm else None
@@ -650,10 +673,17 @@ def run_game(game_slug: str, command: tuple[str, ...], detach: bool = False) -> 
                     size_known = False  # not "no save on the server": the guard can't decide (#781)
                     click.echo(f"Warning: couldn't check the server's save ({exc}); "
                                f"{save_key} will sync at the next launch.", err=True)
-                if size_known and _save_is_safe_to_push(manifest_size(local_m), server_size):
+                if shared_memcard and sm and save_client.format_mismatch(save_path):
+                    pass  # another device changed the card's format during the session; already warned
+                elif size_known and _save_is_safe_to_push(manifest_size(local_m), server_size):
                     try:
                         save_client.push_save(save_key, save_path)
                         click.echo(f"Pushed save for {save_key}.")
+                        if sm and sm["hash"] not in (server_hash, local_hash) and sm["device_id"] != cfg.device_id:
+                            _warn_save_conflict(save_client, cfg, save_key, "local", local_hash, sm, msg=(
+                                f"Save conflict for '{save_key}': another device changed the save while you "
+                                "were playing. This device's save was kept; the other one can be restored "
+                                "from the save history."))
                     except Exception as exc:
                         click.echo(f"Warning: failed to push save: {exc}", err=True)
                 elif size_known:
@@ -685,6 +715,11 @@ def run_game(game_slug: str, command: tuple[str, ...], detach: bool = False) -> 
             _learn_ps2_serial(cfg, game_slug, launch_start)
     finally:
         stop_heartbeat.set()
+        if held_card:
+            try:
+                restore_card(held_card)
+            except Exception as exc:  # the copy stays; the next launch tries again
+                click.echo(f"Warning: couldn't put the memory card back ({exc}).", err=True)
         _release()
         game_pid_file.unlink(missing_ok=True)
 

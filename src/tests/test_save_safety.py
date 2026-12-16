@@ -2,7 +2,7 @@
 tests is src/docs/SAVE_SAFETY.md.
 
 `emusync run` is exercised whole: real server, real SQLite, and a real child process as
-the emulator. The strict xfail tests at the end reproduce rules that are broken today."""
+the emulator."""
 from __future__ import annotations
 
 import hashlib
@@ -442,11 +442,7 @@ def test_pruned_files_are_still_there_when_the_rows_are_committed(tmp_path):
     assert at_commit == [6] and len(list(folder.iterdir())) == 5
 
 
-# ── rules that are broken today (details in tools/plans/778-handoff.md) ────────
-
-def _broken(why: str):
-    return pytest.mark.xfail(strict=True, raises=AssertionError, reason=why)
-
+# ── rules found broken by #778 and fixed since (#780 to #783) ─────────────────
 
 @pytest.mark.parametrize("bad", [b"", b"x" * 100])
 def test_truncated_save_is_not_pushed_by_the_next_launch(device, bad):
@@ -499,7 +495,6 @@ def test_truncated_save_is_not_pushed_when_the_size_check_fails(device, live_ser
     assert device.client.get_save_meta(slug)["hash"] == _h(b"H" * 1000)
 
 
-@_broken("run.py:run_game pushes after the game without checking that the server moved")
 def test_save_changed_on_both_sides_during_a_session_is_reported(device, live_server):
     """Two devices play two different PS2 games at once: locks are per game, the card is shared."""
     card, theirs = device.dir / "Mcd001.ps2", device.dir / "theirs.ps2"
@@ -519,7 +514,6 @@ open({str(card)!r}, "w").write("from-a")
     assert device.client._client.get(device.client._url("/conflicts")).json()
 
 
-@_broken("run.py:run_game pushes the card right after the format mismatch skipped the pull")
 def test_mismatched_gc_card_is_not_replaced_after_the_game(device, live_server, monkeypatch, tmp_path):
     ini = tmp_path / "Dolphin.ini"
     ini.write_text("[Core]\nSlotA = GCIFolder\n")

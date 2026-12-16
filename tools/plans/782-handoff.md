@@ -5,7 +5,7 @@
 - Base: rework-testing
 - Branch: feature/782-shared-card-conflicts
 - PR: none
-- Status: planned
+- Status: implementing
 - Created: 2026-12-15
 - Fix attempts: 0
 
@@ -17,3 +17,4 @@ See `782-shared-card-conflicts.md`.
 
 ## 12. Log
 - 2026-12-15 plan: awaiting approval
+- 2026-12-16 plan: approved; second game on a card is allowed, warned about and not kept (step 4)

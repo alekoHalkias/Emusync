@@ -33,7 +33,7 @@ One-line rules live in CLAUDE.md; this is the "why". Read the entry for the area
 
 **PCSX2 nests saves one level down.** `memcard_bytes` walks the whole tree (`rglob`), deterministic tar (sorted, mtime=0). A top-level walk drops every game. `_write_memcard` backs up the whole card as `<card>.bak` and extracts through `_safe_extract_tar`.
 
-**Dolphin GC card format comes from `Dolphin.ini` (#428).** `MemoryCard` file vs `GCIFolder` tree is per-device (`[Core] SlotA/SlotB`). Pulls extract on top without clearing, so mismatched devices silently pile up both formats. `_dolphin_card_format` reads the ini (native + flatpak paths), never guesses from disk. Pushes send `X-Card-Format` (stored in `console_saves.card_format`); a pull with a known, differing format skips extraction and reports via stderr, a notification and `card_format_mismatch.json`. `"unknown"` never blocks. No conversion — that's Dolphin's "Convert File".
+**Dolphin GC card format comes from `Dolphin.ini` (#428).** `MemoryCard` file vs `GCIFolder` tree is per-device (`[Core] SlotA/SlotB`). Pulls extract on top without clearing, so mismatched devices silently pile up both formats. `_dolphin_card_format` reads the ini (native + flatpak paths), never guesses from disk. Pushes send `X-Card-Format` (stored in `console_saves.card_format`); a pull with a known, differing format skips extraction and reports via stderr, a notification and `card_format_mismatch.json`. `emusync run` then doesn't push the card either, before or after the game (`_MemcardClient.format_mismatch`, #782); only a manual push replaces the server's card, which is how all devices move to another format. `"unknown"` never blocks. No conversion — that's Dolphin's "Convert File".
 
 ## Learned save paths (Switch / Wii / PS3)
 
@@ -230,6 +230,18 @@ Import leaves `save_path` blank; it's adopted after a session from whichever sin
 - A failed state pull in `run_game` warns and launches anyway, and skips the post-game state push for that session (the server state was not read, so pushing local could clobber it). It uses a `state_pull_failed` flag, not a blank `state_path`, so the post-game path-adoption PUT never blanks the stored state path.
 - State folders push and back up recursively (`rglob`, relative arcnames), matching extraction. Raw save writes go through `<card>.part` + `os.replace`. A raw blob arriving for a directory card raises `CardFormatMismatch` (#718, see below).
 - Console memcards: history files pruned on push are unlinked after commit (#704 ordering), and `pull_console_save_path` streams the newest `console_save_history` file (written once, never replaced) so a concurrent push can't swap bytes under a `FileResponse`. There is no live-slot fallback after #737; a card with no history row pulls as 204.
+
+## Two devices on one shared memory card (#782)
+
+Locks are per game, a shared-memcard console has one card, so two devices can play different games on the same card at once. The second one is allowed, but its card changes are not kept (user decision; locking the whole console was rejected). `cli/run_second_game.py`:
+
+- "Second" = another device holds a lock on any game of this console (`GET /games/overview`) just before this launch takes its own lock. It is decided once, because the dialog already told the player. If the check fails, or both start at the same moment, or the first device's lock was released after it went offline, both play normally and the later push is reported as a conflict (both cards stay in history).
+- Not pushing is not enough: the changed card would be uploaded by the next launch. So the card is copied to `<data_dir>/held-cards/<console>/` before the game and put back after it; the session's card is kept as `<card>.bak`.
+- Before the copy, the server's card is pulled only if the local one equals this device's baseline. Progress not synced yet stays in place and syncs at a later launch.
+- A copy left by a crash is put back at the start of the next `run_game`, offline or not. `owner.json` is written last, so a half-made copy is dropped; a copy whose session is still running is left alone (checked through `/proc`, so not on Windows).
+- Save states are per game and locked per game, so they sync as usual.
+
+After any session, a save or card that another device changed meanwhile is still replaced by this device's, but reported through `_warn_save_conflict`.
 
 ## Folder card vs raw server copy (#718)
 

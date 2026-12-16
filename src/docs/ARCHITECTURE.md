@@ -185,6 +185,7 @@ Three roots, resolved by `server/paths.py` (Python) and mirrored by `gui/electro
 | `<data dir>/ps2_serials.json` | `{slug: serial}` map for PS2 games, learned from PCSX2's `playtime.dat`; joined with the live file so the GUI shows per-game last-played despite the shared card |
 | `<data dir>/art/<consoleKey>/<slug>/<type>.png` | Cached artwork, one file per SteamGridDB asset type |
 | `<data dir>/save_conflicts.json` | Append-only log of auto-resolved save divergences |
+| `<data dir>/held-cards/<console>/` | Copy of a shared memory card, kept while this device plays as the second game on it (#782); removed once the card is put back |
 
 Config fields: `server_host`, `server_port`, `data_dir`, `device_id`, `device_name`, `is_server`, `server_pin` (optional — blank = open access), `recent_import_folders`, `watch_saves` (opt-in background save/state watcher), `import_rom_source`/`import_local_folder` (network-ROM config), `network_upload_auto_max_mb` (default 512; ROMs above it wait for GUI approval of a network-upload request, #660), `art_type_by_console` (`"grid"`/`"wide_grid"`/`"hero"`/`"logo"`/`"icon"`, default `"grid"`).
 

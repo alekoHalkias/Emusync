@@ -203,13 +203,15 @@ def _find_touched_path(configured: str, since: float, match, search_root: Option
 
 
 def _show_game_running_popup(game_name: str, device_name: str) -> None:
-    """Show a blocking 'game already running' dialog using the best available method.
+    _show_popup(f"{game_name} is already running.\nPlease close it on {device_name}.")
+
+
+def _show_popup(msg: str) -> None:
+    """Show a blocking dialog using the best available method.
 
     Tries zenity → kdialog → xmessage (all Wayland-safe) before falling back to
     tkinter, so it works even when libtk is missing or X11 is unavailable.
     """
-    msg = f"{game_name} is already running.\nPlease close it on {device_name}."
-
     cmds = [
         # notify-send is non-blocking but works inside gamescope (Steam Deck Gaming Mode)
         # where zenity/kdialog cannot create windows; run it and also continue to a

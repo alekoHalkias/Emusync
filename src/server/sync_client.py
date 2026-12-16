@@ -311,6 +311,12 @@ class SyncClient:
         r.raise_for_status()
         return r.json()
 
+    def games_overview(self) -> list[dict]:
+        """Every game with its lock holder and this device's config, in one request."""
+        r = self._client.get(self._url("/games/overview"), timeout=10)
+        r.raise_for_status()
+        return r.json()
+
     def list_games(self) -> list[dict]:
         r = self._client.get(self._url("/games"), timeout=10)
         r.raise_for_status()
