@@ -10,8 +10,9 @@ from typing import Optional
 import click
 
 from cli.common import _mtime, _newest_matching, _parse_iso_utc, _find_touched_path
-from cli.run_conflicts import _warn_save_conflict
-from server.sync_client import CardFormatMismatch, content_hash
+from cli.run_conflicts import _warn_save_conflict, _warn_state_conflict
+from server.blob_tree import local_manifest, manifest_hash
+from server.sync_client import CardFormatMismatch, content_hash, name_prefix_filter
 
 
 def _decide_save_action(
@@ -124,6 +125,55 @@ def _reconcile_save(client, cfg, game_slug: str, save_path: str) -> Optional[str
             click.echo(f"Pulled save for {game_slug}.")
         return server_hash
     return meta.get("hash") if meta else local_hash
+
+
+def _has_states(state_path: str) -> bool:
+    """True if *state_path* holds a state worth pushing (an empty folder never is, #762)."""
+    p = Path(state_path)
+    return p.is_file() or any(f.is_file() and not f.name.endswith(".bak") for f in p.rglob("*"))
+
+
+def _reconcile_state(client, cfg, game_slug: str, state_path: str, name_prefix: Optional[str] = None) -> None:
+    """Reconcile the local states with the server's before launch (#762), by the same
+    rule as saves. Raises on a failed request; the caller then skips state sync.
+
+    With *name_prefix* the folder is shared by a console (PCSX2 sstates/) and only
+    this game's files are compared, pushed or replaced."""
+    p = Path(state_path)
+    include = name_prefix_filter(name_prefix)
+    meta = client.get_state_meta(game_slug)
+    files = local_manifest(p, include) if p.exists() else {"files": []}
+    local_hash: Optional[str] = None
+    local_mtime: Optional[datetime] = None
+    if files["files"]:  # an empty folder is "no states", never a deletion to push
+        local_hash = manifest_hash(files)
+        newest = max((p / f["path"] if f["path"] else p).stat().st_mtime for f in files["files"])
+        local_mtime = datetime.fromtimestamp(newest, tz=timezone.utc)
+    try:
+        baseline = client.get_state_sync_baseline(game_slug)
+    except Exception:
+        baseline = None
+    base = baseline.get("hash") if baseline else None
+    diverged = bool(local_hash and meta and local_hash not in (base, meta["hash"]) and meta["hash"] != base)
+
+    action = _decide_save_action(local_hash, local_mtime, meta, base)
+    if action == "push":
+        client.push_state(game_slug, state_path, name_prefix=name_prefix)
+        if not diverged:
+            click.echo(f"Local states are newer — pushed {game_slug} to server.")
+    elif action == "pull":
+        if diverged:
+            # Keep the losing local set in the server's history, then make the server's
+            # version current again. Interrupted in between, both are still stored.
+            current = client.list_state_history(game_slug)[0]["id"]
+            client.push_state(game_slug, state_path, name_prefix=name_prefix)
+            client.restore_state(game_slug, current)
+        pull = client.pull_state if name_prefix is None else client.pull_state_merge
+        pulled, _ = pull(game_slug, state_path)
+        if pulled and not diverged:
+            click.echo(f"Pulled state for {game_slug}.")
+    if diverged:
+        _warn_state_conflict(cfg, game_slug, "local" if action == "push" else "server", local_hash, meta)
 
 
 # RetroArch names save/state files after the *content name*, which differs by

@@ -10,7 +10,7 @@ from __future__ import annotations
 import sqlite3
 
 # Bump whenever a new migration block is added below.
-_SCHEMA_VERSION = 40
+_SCHEMA_VERSION = 41
 
 # Full current schema — used for fresh databases only.  Columns added via
 # ALTER TABLE migrations are included here so new installs never run migrations.
@@ -185,6 +185,13 @@ CREATE TABLE IF NOT EXISTS switch_mods (
     PRIMARY KEY (title_id, mod_name)
 );
 CREATE TABLE IF NOT EXISTS save_sync_baseline (
+    game_slug  TEXT NOT NULL,
+    device_id  TEXT NOT NULL,
+    hash       TEXT NOT NULL,
+    synced_at  TEXT NOT NULL,
+    PRIMARY KEY (game_slug, device_id)
+);
+CREATE TABLE IF NOT EXISTS state_sync_baseline (
     game_slug  TEXT NOT NULL,
     device_id  TEXT NOT NULL,
     hash       TEXT NOT NULL,
@@ -621,6 +628,21 @@ def _migrate(conn: sqlite3.Connection, from_version: int, blob_dir=None) -> None
     if from_version < 40:
         # Shared save groups (#756): '' = own timeline, else the group root's slug.
         _try(conn, "ALTER TABLE games ADD COLUMN save_owner TEXT NOT NULL DEFAULT ''")
+    if from_version < 41:
+        # Per-device baseline for states, like save_sync_baseline (#762). Starts empty:
+        # guessing it from past pushes could let a device push over a restored state.
+        _try(conn, """CREATE TABLE IF NOT EXISTS state_sync_baseline (
+            game_slug  TEXT NOT NULL,
+            device_id  TEXT NOT NULL,
+            hash       TEXT NOT NULL,
+            synced_at  TEXT NOT NULL,
+            PRIMARY KEY (game_slug, device_id)
+        )""")
+        # Linked games used to share the root's save baseline, which made one game's old
+        # file look like a local change. Forget those; the next sync records one per game.
+        _try(conn, """DELETE FROM save_sync_baseline WHERE game_slug IN (
+            SELECT slug FROM games WHERE save_owner <> ''
+            UNION SELECT save_owner FROM games WHERE save_owner <> '')""")
     conn.execute(f"PRAGMA user_version = {_SCHEMA_VERSION}")
 
 

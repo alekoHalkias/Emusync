@@ -142,11 +142,11 @@ async def test_state_no_baseline_not_diverged(client):
 
 @pytest.mark.asyncio
 async def test_state_both_changed_different_hashes_diverged(client):
-    """State endpoint: both have states, different hashes → diverged."""
+    """State endpoint: another device pushed and the local states changed → diverged."""
     await client.post("/games", json={"name": "Test Game", "slug": "test-game"}, headers=AUTH)
     # Push a state via the state push endpoint
     state_v1 = b"state version 1"
-    await client.post("/games/test-game/state", content=tree(state_v1), headers=AUTH)
+    await client.post("/games/test-game/state", content=tree(state_v1), headers=_device_auth("device-2", "other-pc"))
     server_hash = _sha256(state_v1)
     # Client sends a different local state hash
     local_hash = _sha256(b"state version 2 - local edited")
@@ -158,6 +158,19 @@ async def test_state_both_changed_different_hashes_diverged(client):
     assert data["diverged"] is True
     assert data["local_hash"] == local_hash
     assert data["server_hash"] == server_hash
+
+
+@pytest.mark.asyncio
+async def test_state_changed_on_one_side_not_diverged(client):
+    """Only one side moved past this device's baseline (#762) → not diverged."""
+    await client.post("/games", json={"name": "Test Game"}, headers=AUTH)
+    await client.post("/games/test-game/state", content=tree(b"v1"), headers=AUTH)
+    url = "/games/test-game/state/conflicts/check"
+    r = await client.get(url, params={"local_hash": _sha256(b"local edit")}, headers=AUTH)
+    assert r.json() == {"diverged": False}
+    await client.post("/games/test-game/state", content=tree(b"v2"), headers=_device_auth("device-2", "other-pc"))
+    r = await client.get(url, params={"local_hash": _sha256(b"v1")}, headers=AUTH)
+    assert r.json() == {"diverged": False}
 
 
 @pytest.mark.asyncio

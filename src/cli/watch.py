@@ -18,9 +18,9 @@ Safety:
   (`_save_is_safe_to_push`), so a 0-byte/shrunk save can't clobber the server copy.
 - A game currently locked by *another* device is skipped — that device is the one
   actively playing, so we don't push this device's stale copy over it.
-- A save is pushed only when the server has none, or still has the one this device
+- A save or state is pushed only when the server has none, or still has the one this device
   last synced (its sync baseline). Otherwise the next launch or a manual sync decides
-  (#761). A failed metadata or baseline request means no push.
+  (#761, #762). A failed metadata or baseline request means no push.
 """
 from __future__ import annotations
 
@@ -32,6 +32,7 @@ from typing import Optional
 
 from cli.run import _save_is_safe_to_push
 from cli.run_ps2 import _SHARED_MEMCARD_CONSOLES, _SHARED_STATE_CONSOLES
+from server.blob_tree import content_hash
 
 logger = logging.getLogger("emusync.watch")
 
@@ -100,8 +101,10 @@ class SaveWatcher:
         self.settle_seconds = settle_seconds
         # (slug, kind) -> last pushed signature (save hash / state token)
         self._last_pushed: dict[tuple[str, str], str] = {}
-        # slug -> (local hash, server hash) of the last skipped push we logged
-        self._logged_skip: dict[str, tuple[str, str]] = {}
+        # (slug, kind) -> (local hash, server hash) of the last skipped push we logged
+        self._logged_skip: dict[tuple[str, str], tuple[str, str]] = {}
+        # slug -> (token, content hash), so an unsynced folder isn't rehashed every poll
+        self._state_hash: dict[str, tuple[str, str]] = {}
 
     # ── helpers ────────────────────────────────────────────────────────────────
 
@@ -113,6 +116,29 @@ class SaveWatcher:
             logger.debug("watcher: lock check failed for %s", slug, exc_info=True)
             return True
         return bool(lock.get("locked")) and lock.get("device_id") != self.device_id
+
+    def _compare(self, slug: str, name: str, kind: str, h: str) -> tuple[str, Optional[dict]]:
+        """("push" | "same" | "skip", server metadata) for local content *h*. Push only
+        when the server has nothing, or still has what this device last synced (#761, #762)."""
+        try:
+            meta = getattr(self.client, f"get_{kind}_meta")(slug)
+            baseline = getattr(self.client, f"get_{kind}_sync_baseline")(slug) if meta else None
+        except Exception:
+            logger.debug("watcher: %s check failed for %s", kind, slug, exc_info=True)
+            return "skip", None  # unknown is not "nothing on the server"; the next poll retries
+        if not meta:
+            return "push", None
+        if meta["hash"] == h:
+            return "same", meta
+        base = baseline["hash"] if baseline else None
+        if meta["hash"] == base:
+            return "push", meta
+        if h != base and self._logged_skip.get((slug, kind)) != (h, meta["hash"]):
+            self._logged_skip[(slug, kind)] = (h, meta["hash"])
+            why = "both copies changed" if base else "this device has never synced it"
+            self.log(f"{kind} not auto-synced: {name} ({why}); "
+                     "the next launch or a manual sync will resolve it")
+        return "skip", meta
 
     # ── per-target checks ──────────────────────────────────────────────────────
 
@@ -135,23 +161,10 @@ class SaveWatcher:
             return False  # nothing new since we last pushed
         if self._locked_by_other(slug):
             return False
-        try:
-            meta = self.client.get_save_meta(slug)
-            baseline = self.client.get_save_sync_baseline(slug) if meta else None
-        except Exception:
-            logger.debug("watcher: save check failed for %s", slug, exc_info=True)
-            return False  # unknown is not "no save on the server"; the next poll retries
-        if meta and meta["hash"] == h:
+        verdict, meta = self._compare(slug, name, "save", h)
+        if verdict == "same":
             self._last_pushed[key] = h  # already current on the server
-            return False
-        base = baseline["hash"] if baseline else None
-        if meta and meta["hash"] != base:
-            # The server moved past what this device last synced (#761).
-            if h != base and self._logged_skip.get(slug) != (h, meta["hash"]):
-                self._logged_skip[slug] = (h, meta["hash"])
-                why = "both copies changed" if base else "this device has never synced it"
-                self.log(f"save not auto-synced: {name} ({why}); "
-                         "the next launch or a manual sync will resolve it")
+        if verdict != "push":
             return False
         server_size = meta.get("size") if meta else None
         if not _save_is_safe_to_push(size, server_size):
@@ -163,9 +176,9 @@ class SaveWatcher:
         return True
 
     def check_state(self, slug: str, name: str, state_path: str, now: Optional[float] = None) -> bool:
-        """Push the state if it changed, is settled, and not locked elsewhere.
-        Returns True iff a push happened. No truncation guard (states vary in size);
-        the server dedupes identical content."""
+        """Push the state if it changed, is settled, not locked elsewhere, and the server
+        still has what this device last synced (#762). Returns True iff a push happened.
+        No truncation guard (states vary in size)."""
         now = time.time() if now is None else now
         token, mtime = _state_token(Path(state_path))
         if token is None:
@@ -176,6 +189,13 @@ class SaveWatcher:
         if self._last_pushed.get(key) == token:
             return False
         if self._locked_by_other(slug):
+            return False
+        if self._state_hash.get(slug, ("", ""))[0] != token:
+            self._state_hash[slug] = (token, content_hash(state_path))
+        verdict, _ = self._compare(slug, name, "state", self._state_hash[slug][1])
+        if verdict == "same":
+            self._last_pushed[key] = token
+        if verdict != "push":
             return False
         self.client.push_state(slug, str(state_path))
         self._last_pushed[key] = token
