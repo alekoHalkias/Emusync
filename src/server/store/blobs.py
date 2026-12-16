@@ -117,22 +117,13 @@ class SaveStateMixin:
         """Store blob *data* as a new generation, writing the bytes to disk.
         ValueError if *data* is not a valid format-3 blob (#739)."""
         m, h = verify_blob(data)
-        size = manifest_size(m)
-        now = datetime.now(timezone.utc).isoformat()
-        current = self._newest_row(table, game_slug, owner_col)
-        # Dedupe: identical to the current blob → don't create another generation.
-        if current and current["hash"] == h:
-            return SaveMeta(
-                game_slug=game_slug, device_id=current["device_id"],
-                hash=current["hash"], pushed_at=current["pushed_at"], size=current["size"],
-            )
-        blob_id = self._insert_blob_row(table, game_slug, device_id, h, size, now, owner_col, card_format)
-        # Write the file before committing so a crash never leaves a row without bytes.
-        self._blob_path(table, blob_id).write_bytes(data)
-        stale = self._prune_history(table, game_slug, owner_col)
-        self._conn.commit()
-        self._unlink_blobs(table, stale)
-        return SaveMeta(game_slug=game_slug, device_id=device_id, hash=h, pushed_at=now, size=size)
+        src = self.new_upload_path()
+        try:
+            src.write_bytes(data)
+            # One implementation, which undoes the row when the file can't be stored (#783).
+            return self._push_blob_file(table, game_slug, device_id, src, h, manifest_size(m), owner_col, card_format)
+        finally:
+            src.unlink(missing_ok=True)
 
     def _push_blob_file(self, table: str, game_slug: str, device_id: str, src: Path, h: str, size: int,
                         owner_col: str = "game_slug", card_format: Optional[str] = None) -> SaveMeta:

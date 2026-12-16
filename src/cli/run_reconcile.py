@@ -10,8 +10,8 @@ from typing import Optional
 import click
 
 from cli.common import _mtime, _newest_matching, _parse_iso_utc, _find_touched_path
-from cli.run_conflicts import _warn_save_conflict, _warn_state_conflict
-from server.blob_tree import local_manifest, manifest_hash
+from cli.run_conflicts import _save_is_safe_to_push, _warn_save_conflict, _warn_state_conflict, _warn_unsafe_save
+from server.blob_tree import local_manifest, manifest_hash, manifest_size
 from server.sync_client import CardFormatMismatch, content_hash, name_prefix_filter
 
 
@@ -100,6 +100,14 @@ def _reconcile_save(client, cfg, game_slug: str, save_path: str) -> Optional[str
     diverged = local_changed and server_changed and local_hash != server_hash_now
 
     action = _decide_save_action(local_hash, local_mtime, meta, baseline_hash)
+    broken = False
+    if action == "push":
+        size, server_size = manifest_size(local_manifest(p)), meta.get("size") if meta else None
+        broken = not _save_is_safe_to_push(size, server_size)
+    if broken:
+        # Left by a crash: take the good copy back, never push this one (#781).
+        _warn_unsafe_save(game_slug, size, server_size, restoring=bool(meta))
+        action, diverged = "pull" if meta else "noop", False
     if action == "push":
         client.push_save(game_slug, save_path)
         if diverged:
@@ -111,6 +119,8 @@ def _reconcile_save(client, cfg, game_slug: str, save_path: str) -> Optional[str
         try:
             pulled, server_hash = client.pull_save(game_slug, save_path)
         except CardFormatMismatch:
+            if broken:
+                return server_hash_now
             # Local folder card vs a single-file server copy (#718): local wins
             # (the server's copy stays in save history), surfaced as a conflict.
             pushed_hash = client.push_save(game_slug, save_path)
